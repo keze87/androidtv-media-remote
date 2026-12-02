@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        Limitación de Android: <network-security-config> no soporta rangos CIDR en <domain-config>.
+        Por eso base-config habilita HTTP cleartext para IPs arbitrarias de la LAN doméstica
+        (Dufs, Dr@gón, Rockola, Links), mientras que los dominios externos obligan HTTPS estricto.
+        Ver CarpinchoNetwork.esHostPrivadoOLocal(host) para validación explícita en código.
+    -->
+    <base-config cleartextTrafficPermitted="true" />
+    <!-- Dominios externos (YouTube / Google Auth) deben usar HTTPS estricto -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">youtube-nocookie.com</domain>
+        <domain includeSubdomains="true">googlevideo.com</domain>
+        <domain includeSubdomains="true">ytimg.com</domain>
+        <domain includeSubdomains="true">google.com</domain>
+        <domain includeSubdomains="true">gstatic.com</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,260 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:BrowserViewModel.kt:BrowserViewModel$estadoPrevio != null &amp;&amp; UrlAuthHelper.normalizarUrlDirectorio(estadoPrevio.urlBase) == urlBase &amp;&amp; UrlAuthHelper.esDescendienteOIgual(urlBase, estadoPrevio.urlActual) &amp;&amp; UrlAuthHelper.normalizarUrlDirectorio(estadoPrevio.urlActual) != urlBase</ID>
+    <ID>ComplexCondition:DataStoreAppPreferences.kt:DataStoreAppPreferences$srv.requiereReingresarCredenciales &amp;&amp; userInput == null &amp;&amp; passInput == null &amp;&amp; blobPrevio != null</ID>
+    <ID>ComplexCondition:DragonScreen.kt:!mostrarBuscador &amp;&amp; uiState.scrollTargetFileIndex == null &amp;&amp; (series.isNotEmpty() || folderContents.subfolders.isNotEmpty() || episodios.isNotEmpty())</ID>
+    <ID>ComplexCondition:DragonViewModel.kt:DragonViewModel$posSeg == null || durSeg == null || durSeg &lt;= 0L || posSeg &lt; 0L</ID>
+    <ID>ComplexCondition:LinksViewModel.kt:LinksViewModel$posSeg != null &amp;&amp; durSeg != null &amp;&amp; durSeg &gt; 0L &amp;&amp; posSeg &gt;= 0L</ID>
+    <ID>ComplexCondition:MediaInspector.kt:MediaTechInfo$width != null &amp;&amp; height != null &amp;&amp; width &gt; 0 &amp;&amp; height &gt; 0</ID>
+    <ID>ComplexCondition:PlaybackProgressPolicy.kt:PlaybackProgressPolicy$posSeg == null || durSeg == null || durSeg &lt;= 0L || posSeg &lt; 0L</ID>
+    <ID>ComplexCondition:PlayerActivity.kt:PlayerActivity$osdVisible &amp;&amp; !pausado &amp;&amp; tipoModalPistas == null &amp;&amp; !mostrarEncuadre</ID>
+    <ID>ComplexCondition:RockolaModels.kt:RockolaUrlHelper$(parsed.scheme == "http" &amp;&amp; parsed.port != 80) || (parsed.scheme == "https" &amp;&amp; parsed.port != 443)</ID>
+    <ID>ComplexCondition:RockolaViewModel.kt:RockolaViewModel$!forzar &amp;&amp; state.apiBaseUrl.isNotBlank() &amp;&amp; state.tracks.isNotEmpty() &amp;&amp; state.wsConectado</ID>
+    <ID>ComplexCondition:YouTubeEmbedActivity.kt:YouTubeEmbedActivity$base.isBlank() || key.isBlank() || dur &lt;= 0L || pos &lt; 0L</ID>
+    <ID>ComplexCondition:YouTubeEmbedActivity.kt:YouTubeEmbedActivity$cursorVisible &amp;&amp; embedError == null &amp;&amp; cursorX &gt;= 0f &amp;&amp; cursorY &gt;= 0f</ID>
+    <ID>CyclomaticComplexMethod:BrowserComponents.kt:@Composable internal fun BrowserItemsList</ID>
+    <ID>CyclomaticComplexMethod:BrowserScreen.kt:@Composable fun BrowserScreen</ID>
+    <ID>CyclomaticComplexMethod:DataStoreAppPreferences.kt:DataStoreAppPreferences$override fun guardarServidores: Boolean</ID>
+    <ID>CyclomaticComplexMethod:DragonComponents.kt:@Composable internal fun DragonEpisodesList</ID>
+    <ID>CyclomaticComplexMethod:DragonScreen.kt:@Composable fun DragonScreen</ID>
+    <ID>CyclomaticComplexMethod:DragonViewModel.kt:DragonViewModel$private fun iniciarPollingEstado</ID>
+    <ID>CyclomaticComplexMethod:DufsClient.kt:OkHttpDufsClient$override suspend fun probarConexion: ProbeResult</ID>
+    <ID>CyclomaticComplexMethod:ExoPlayerActivity.kt:ExoPlayerActivity$override fun onCreate</ID>
+    <ID>CyclomaticComplexMethod:ExoPlayerActivity.kt:ExoPlayerActivity$override fun onKeyDown: Boolean</ID>
+    <ID>CyclomaticComplexMethod:ExoPlayerOverlay.kt:ExoPlayerUtils$fun construirStatsExo: List&lt;String&gt;</ID>
+    <ID>CyclomaticComplexMethod:LinksComponents.kt:@Composable internal fun LinksHeroPanel</ID>
+    <ID>CyclomaticComplexMethod:LinksComponents.kt:@Composable internal fun LinksList</ID>
+    <ID>CyclomaticComplexMethod:LinksScreen.kt:@Composable fun LinksScreen</ID>
+    <ID>CyclomaticComplexMethod:LinksViewModel.kt:LinksViewModel$fun alVolverDeEmbed</ID>
+    <ID>CyclomaticComplexMethod:MainActivity.kt:MainActivity$override fun onCreate</ID>
+    <ID>CyclomaticComplexMethod:MediaInspector.kt:MediaInspector$private fun extraerMetadata: MediaTechInfo?</ID>
+    <ID>CyclomaticComplexMethod:MediaInspector.kt:MediaInspector.Companion$fun etiquetaCodec: String?</ID>
+    <ID>CyclomaticComplexMethod:PlayerActivity.kt:PlayerActivity$override fun onCreate</ID>
+    <ID>CyclomaticComplexMethod:PlayerDialogs.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun PlayerSettingsDialog</ID>
+    <ID>CyclomaticComplexMethod:PlayerSharedComponents.kt:@Composable fun &lt;T&gt; PlayerTrackSelectorDialog</ID>
+    <ID>CyclomaticComplexMethod:PlayerSharedLogic.kt:PlayerKeyHandler$fun resolverAccion: PlayerKeyAction?</ID>
+    <ID>CyclomaticComplexMethod:RockolaComponents.kt:@Composable internal fun RockolaActionsCapsule</ID>
+    <ID>CyclomaticComplexMethod:RockolaComponents.kt:@Composable internal fun RockolaNowPlayingPanel</ID>
+    <ID>CyclomaticComplexMethod:RockolaFogonView.kt:@Composable private fun FogonPlayerColumn</ID>
+    <ID>CyclomaticComplexMethod:RockolaModels.kt:RockolaLrcParser$private fun parsearLrc: List&lt;RockolaLrcLine&gt;</ID>
+    <ID>CyclomaticComplexMethod:RockolaScreen.kt:@Composable fun RockolaScreen</ID>
+    <ID>CyclomaticComplexMethod:ServerDialogs.kt:@Composable fun ServerEditorDialog</ID>
+    <ID>CyclomaticComplexMethod:ServerSelectScreen.kt:@Composable fun ServerSelectScreen</ID>
+    <ID>CyclomaticComplexMethod:SystemFontScanner.kt:SystemFontScanner$fun leerFamiliaDesdeArchivo: String?</ID>
+    <ID>CyclomaticComplexMethod:YouTubeEmbedActivity.kt:YouTubeEmbedActivity$override fun onCreate</ID>
+    <ID>CyclomaticComplexMethod:YouTubeEmbedActivity.kt:YouTubeEmbedActivity$private fun manejarTeclaEmbed: Boolean</ID>
+    <ID>EmptyFunctionBlock:BrowserViewModelTest.kt:BrowserViewModelTest.FakeDufsApi${}</ID>
+    <ID>EmptyFunctionBlock:PlayerActivity.kt:PlayerActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:RockolaClientTest.kt:RockolaClientTest.&lt;no name provided&gt;${}</ID>
+    <ID>ExplicitItLambdaMultipleParameters:BrowserComponents.kt:{ _, it -&gt; it.url }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:DragonComponents.kt:{ _, it -&gt; "${serie.md5}_${it.index}" }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:DragonComponents.kt:{ _, it -&gt; "folder_${serie.md5}_${it.name}" }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:DragonComponents.kt:{ _, it -&gt; it.md5 }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:LinksComponents.kt:{ _, it -&gt; it.id }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:RockolaComponents.kt:{ idx, it -&gt; "${idx}_${it.path}" }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:RockolaComponents.kt:{ idx, it -&gt; "q_${idx}_${it.path}" }</ID>
+    <ID>FunctionNaming:BrowserComponents.kt:@Composable internal fun BreadcrumbsBar</ID>
+    <ID>FunctionNaming:BrowserComponents.kt:@Composable internal fun BrowserActionsCapsule</ID>
+    <ID>FunctionNaming:BrowserComponents.kt:@Composable internal fun BrowserItemsList</ID>
+    <ID>FunctionNaming:BrowserComponents.kt:@Composable internal fun HeroPreviewPanel</ID>
+    <ID>FunctionNaming:BrowserScreen.kt:@Composable fun BrowserScreen</ID>
+    <ID>FunctionNaming:CarpinchoNavComponents.kt:@Composable fun CarpinchoBadgeChip</ID>
+    <ID>FunctionNaming:CarpinchoNavComponents.kt:@Composable fun CarpinchoFilterChip</ID>
+    <ID>FunctionNaming:CarpinchoNavComponents.kt:@Composable fun CarpinchoModeSwitcherHeader</ID>
+    <ID>FunctionNaming:CarpinchoNavComponents.kt:@Composable fun CarpinchoSearchField</ID>
+    <ID>FunctionNaming:CarpinchoNavComponents.kt:@Composable fun CarpinchoStatusBanner</ID>
+    <ID>FunctionNaming:CarpinchoNavComponents.kt:@Composable fun CarpinchoViewControlsBar</ID>
+    <ID>FunctionNaming:CarpinchoTheme.kt:@Composable fun CarpinchoAmbientBackground</ID>
+    <ID>FunctionNaming:CarpinchoTheme.kt:@Composable fun CarpinchoSeekBar</ID>
+    <ID>FunctionNaming:CarpinchoTheme.kt:@Composable fun CarpinchoTheme</ID>
+    <ID>FunctionNaming:CarpinchoTheme.kt:@OptIn(ExperimentalTvMaterial3Api::class) @Composable fun CarpinchoTvButton</ID>
+    <ID>FunctionNaming:CarpinchoTheme.kt:@OptIn(ExperimentalTvMaterial3Api::class) @Composable fun CarpinchoTvSurface</ID>
+    <ID>FunctionNaming:Dialogs.kt:@Composable fun DeleteConfirmDialog</ID>
+    <ID>FunctionNaming:Dialogs.kt:@Composable fun SortMenuDialog</ID>
+    <ID>FunctionNaming:Dialogs.kt:@Composable internal fun CarpinchoDialogFrame</ID>
+    <ID>FunctionNaming:DragonComponents.kt:@Composable internal fun DragonActionsCapsule</ID>
+    <ID>FunctionNaming:DragonComponents.kt:@Composable internal fun DragonDownloadBanner</ID>
+    <ID>FunctionNaming:DragonComponents.kt:@Composable internal fun DragonEpisodesList</ID>
+    <ID>FunctionNaming:DragonComponents.kt:@Composable internal fun DragonHeroPanel</ID>
+    <ID>FunctionNaming:DragonComponents.kt:@Composable internal fun DragonSeriesList</ID>
+    <ID>FunctionNaming:DragonDialogs.kt:@Composable fun DragonDescargaListaDialog</ID>
+    <ID>FunctionNaming:DragonDialogs.kt:@Composable fun DragonEpisodeContextDialog</ID>
+    <ID>FunctionNaming:DragonScreen.kt:@Composable fun DragonScreen</ID>
+    <ID>FunctionNaming:ExoPlayerOverlay.kt:@Composable internal fun ExoOsdOverlay</ID>
+    <ID>FunctionNaming:ExoPlayerOverlay.kt:@OptIn(UnstableApi::class) @Composable internal fun ExoTrackSelectionOverlay</ID>
+    <ID>FunctionNaming:LinksComponents.kt:@Composable internal fun LinksActionsCapsule</ID>
+    <ID>FunctionNaming:LinksComponents.kt:@Composable internal fun LinksHeroPanel</ID>
+    <ID>FunctionNaming:LinksComponents.kt:@Composable internal fun LinksList</ID>
+    <ID>FunctionNaming:LinksDialogs.kt:@Composable fun LinkContextMenuDialog</ID>
+    <ID>FunctionNaming:LinksDialogs.kt:@Composable fun LinksPostPlaybackDialog</ID>
+    <ID>FunctionNaming:LinksDialogs.kt:@Composable fun SetLinkPositionDialog</ID>
+    <ID>FunctionNaming:LinksScreen.kt:@Composable fun LinksScreen</ID>
+    <ID>FunctionNaming:MainPlaybackDialogs.kt:@Composable internal fun DragonModalsOverlay</ID>
+    <ID>FunctionNaming:MainPlaybackDialogs.kt:@Composable internal fun DufsModalsOverlay</ID>
+    <ID>FunctionNaming:MainPlaybackDialogs.kt:@Composable internal fun LinksModalsOverlay</ID>
+    <ID>FunctionNaming:PlayerDialogs.kt:@Composable fun ChoosePlayerDialog</ID>
+    <ID>FunctionNaming:PlayerDialogs.kt:@Composable fun ContinueWatchingDialog</ID>
+    <ID>FunctionNaming:PlayerDialogs.kt:@Composable fun PostPlaybackDialog</ID>
+    <ID>FunctionNaming:PlayerDialogs.kt:@Composable fun ResumeStateDialog</ID>
+    <ID>FunctionNaming:PlayerDialogs.kt:@Composable fun ResumeVideoDialog</ID>
+    <ID>FunctionNaming:PlayerDialogs.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun PlayerSettingsDialog</ID>
+    <ID>FunctionNaming:PlayerMpvOverlay.kt:@Composable internal fun MpvTrackSelectorOverlay</ID>
+    <ID>FunctionNaming:PlayerMpvOverlay.kt:@Composable internal fun PlayerOsdOverlay</ID>
+    <ID>FunctionNaming:PlayerMpvOverlay.kt:@Composable internal fun VideoGeometryDialog</ID>
+    <ID>FunctionNaming:PlayerSharedComponents.kt:@Composable fun &lt;T&gt; PlayerTrackSelectorDialog</ID>
+    <ID>FunctionNaming:PlayerSharedComponents.kt:@Composable fun PlayerLoadingOverlay</ID>
+    <ID>FunctionNaming:PlayerSharedComponents.kt:@Composable fun PlayerOsdScaffold</ID>
+    <ID>FunctionNaming:PlayerSharedComponents.kt:@Composable fun PlayerSeekSection</ID>
+    <ID>FunctionNaming:PlayerSharedComponents.kt:@Composable fun PlayerTopBar</ID>
+    <ID>FunctionNaming:PlayerSharedComponents.kt:@Composable fun PlayerTransportControls</ID>
+    <ID>FunctionNaming:RockolaComponents.kt:@Composable internal fun RockolaActionsCapsule</ID>
+    <ID>FunctionNaming:RockolaComponents.kt:@Composable internal fun RockolaCompactPlayerBar</ID>
+    <ID>FunctionNaming:RockolaComponents.kt:@Composable internal fun RockolaEmptyState</ID>
+    <ID>FunctionNaming:RockolaComponents.kt:@Composable internal fun RockolaLyricsCard</ID>
+    <ID>FunctionNaming:RockolaComponents.kt:@Composable internal fun RockolaNowPlayingPanel</ID>
+    <ID>FunctionNaming:RockolaComponents.kt:@Composable internal fun RockolaQueueList</ID>
+    <ID>FunctionNaming:RockolaComponents.kt:@Composable internal fun RockolaTrackList</ID>
+    <ID>FunctionNaming:RockolaFogonView.kt:@Composable internal fun RockolaFogonView</ID>
+    <ID>FunctionNaming:RockolaFogonView.kt:@Composable private fun FogonCompactLyricsPreview</ID>
+    <ID>FunctionNaming:RockolaFogonView.kt:@Composable private fun FogonLyricsStage</ID>
+    <ID>FunctionNaming:RockolaFogonView.kt:@Composable private fun FogonPlayerColumn</ID>
+    <ID>FunctionNaming:RockolaScreen.kt:@Composable fun RockolaScreen</ID>
+    <ID>FunctionNaming:ServerDialogs.kt:@Composable fun ConfirmRemoveServerDialog</ID>
+    <ID>FunctionNaming:ServerDialogs.kt:@Composable fun ManualIpDialog</ID>
+    <ID>FunctionNaming:ServerDialogs.kt:@Composable fun ServerEditorDialog</ID>
+    <ID>FunctionNaming:ServerModeChoiceScreen.kt:@Composable fun ServerModeChoiceScreen</ID>
+    <ID>FunctionNaming:ServerModeChoiceScreen.kt:@Composable internal fun CarpinchoChoiceCard</ID>
+    <ID>FunctionNaming:ServerModeChoiceScreen.kt:@Composable internal fun ServerHeaderActions</ID>
+    <ID>FunctionNaming:ServerModeChoiceScreen.kt:@Composable internal fun ServerHeaderTitle</ID>
+    <ID>FunctionNaming:ServerSelectScreen.kt:@Composable fun ServerSelectScreen</ID>
+    <ID>FunctionNaming:YouTubeEmbedOverlay.kt:@Composable internal fun YouTubeCursorOverlay</ID>
+    <ID>FunctionNaming:YouTubeEmbedOverlay.kt:@Composable internal fun YouTubeErrorOverlay</ID>
+    <ID>FunctionNaming:YouTubeEmbedOverlay.kt:@Composable internal fun YouTubeZoomBadge</ID>
+    <ID>LargeClass:BrowserViewModel.kt:BrowserViewModel : ViewModel</ID>
+    <ID>LongMethod:BrowserComponents.kt:@Composable internal fun BrowserActionsCapsule</ID>
+    <ID>LongMethod:BrowserComponents.kt:@Composable internal fun BrowserItemsList</ID>
+    <ID>LongMethod:BrowserComponents.kt:@Composable internal fun HeroPreviewPanel</ID>
+    <ID>LongMethod:BrowserScreen.kt:@Composable fun BrowserScreen</ID>
+    <ID>LongMethod:BrowserViewModel.kt:BrowserViewModel$private suspend fun cargarDirectorio</ID>
+    <ID>LongMethod:CarpinchoTheme.kt:@Composable fun CarpinchoSeekBar</ID>
+    <ID>LongMethod:DataStoreAppPreferences.kt:DataStoreAppPreferences$override fun guardarServidores: Boolean</ID>
+    <ID>LongMethod:DragonComponents.kt:@Composable internal fun DragonDownloadBanner</ID>
+    <ID>LongMethod:DragonComponents.kt:@Composable internal fun DragonEpisodesList</ID>
+    <ID>LongMethod:DragonComponents.kt:@Composable internal fun DragonHeroPanel</ID>
+    <ID>LongMethod:DragonComponents.kt:@Composable internal fun DragonSeriesList</ID>
+    <ID>LongMethod:DragonDialogs.kt:@Composable fun DragonEpisodeContextDialog</ID>
+    <ID>LongMethod:DragonModelsTest.kt:DragonModelsTest$@Test fun `deserializa torrents y status reales del backend Dragon`</ID>
+    <ID>LongMethod:DragonScreen.kt:@Composable fun DragonScreen</ID>
+    <ID>LongMethod:ExoPlayerActivity.kt:ExoPlayerActivity$override fun onCreate</ID>
+    <ID>LongMethod:LinksComponents.kt:@Composable internal fun LinksActionsCapsule</ID>
+    <ID>LongMethod:LinksComponents.kt:@Composable internal fun LinksHeroPanel</ID>
+    <ID>LongMethod:LinksComponents.kt:@Composable internal fun LinksList</ID>
+    <ID>LongMethod:LinksDialogs.kt:@Composable fun LinkContextMenuDialog</ID>
+    <ID>LongMethod:LinksDialogs.kt:@Composable fun LinksPostPlaybackDialog</ID>
+    <ID>LongMethod:LinksDialogs.kt:@Composable fun SetLinkPositionDialog</ID>
+    <ID>LongMethod:LinksModels.kt:YouTubeEmbedHelper$fun construirHtmlEmbed: String</ID>
+    <ID>LongMethod:LinksScreen.kt:@Composable fun LinksScreen</ID>
+    <ID>LongMethod:LinksViewModel.kt:LinksViewModel$fun alVolverDeEmbed</ID>
+    <ID>LongMethod:MainActivity.kt:MainActivity$override fun onCreate</ID>
+    <ID>LongMethod:MainPlaybackDialogs.kt:@Composable internal fun DufsModalsOverlay</ID>
+    <ID>LongMethod:MainPlaybackDialogs.kt:@Composable internal fun LinksModalsOverlay</ID>
+    <ID>LongMethod:MediaInspector.kt:MediaInspector$private fun extraerMetadata: MediaTechInfo?</ID>
+    <ID>LongMethod:PlayerActivity.kt:PlayerActivity$override fun onCreate</ID>
+    <ID>LongMethod:PlayerDialogs.kt:@Composable fun ContinueWatchingDialog</ID>
+    <ID>LongMethod:PlayerDialogs.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun PlayerSettingsDialog</ID>
+    <ID>LongMethod:PlayerMpvOverlay.kt:@Composable internal fun MpvTrackSelectorOverlay</ID>
+    <ID>LongMethod:PlayerMpvOverlay.kt:@Composable internal fun VideoGeometryDialog</ID>
+    <ID>LongMethod:PlayerSharedComponents.kt:@Composable fun &lt;T&gt; PlayerTrackSelectorDialog</ID>
+    <ID>LongMethod:PlayerSharedComponents.kt:@Composable fun PlayerOsdScaffold</ID>
+    <ID>LongMethod:PlayerSharedLogicTest.kt:PlayerSharedLogicTest$@Test fun `PlayerKeyHandler resuelve teclas media, D-Pad y bloqueo con modales`</ID>
+    <ID>LongMethod:RockolaComponents.kt:@Composable internal fun RockolaActionsCapsule</ID>
+    <ID>LongMethod:RockolaComponents.kt:@Composable internal fun RockolaLyricsCard</ID>
+    <ID>LongMethod:RockolaComponents.kt:@Composable internal fun RockolaNowPlayingPanel</ID>
+    <ID>LongMethod:RockolaComponents.kt:@Composable internal fun RockolaQueueList</ID>
+    <ID>LongMethod:RockolaComponents.kt:@Composable internal fun RockolaTrackList</ID>
+    <ID>LongMethod:RockolaFogonView.kt:@Composable internal fun RockolaFogonView</ID>
+    <ID>LongMethod:RockolaFogonView.kt:@Composable private fun FogonPlayerColumn</ID>
+    <ID>LongMethod:RockolaScreen.kt:@Composable fun RockolaScreen</ID>
+    <ID>LongMethod:ServerDialogs.kt:@Composable fun ServerEditorDialog</ID>
+    <ID>LongMethod:ServerModeChoiceScreen.kt:@Composable fun ServerModeChoiceScreen</ID>
+    <ID>LongMethod:ServerModeChoiceScreen.kt:@Composable internal fun CarpinchoChoiceCard</ID>
+    <ID>LongMethod:ServerSelectScreen.kt:@Composable fun ServerSelectScreen</ID>
+    <ID>LongMethod:SystemFontScanner.kt:SystemFontScanner$fun leerFamiliaDesdeArchivo: String?</ID>
+    <ID>LongMethod:YouTubeAuthActivity.kt:YouTubeAuthActivity$override fun onCreate</ID>
+    <ID>LongMethod:YouTubeEmbedActivity.kt:YouTubeEmbedActivity$override fun onCreate</ID>
+    <ID>LongMethod:YouTubeEmbedActivity.kt:YouTubeEmbedActivity$private fun manejarTeclaEmbed: Boolean</ID>
+    <ID>LoopWithTooManyJumpStatements:RockolaModels.kt:RockolaLrcParser$for</ID>
+    <ID>LoopWithTooManyJumpStatements:RockolaViewModel.kt:RockolaViewModel$while</ID>
+    <ID>LoopWithTooManyJumpStatements:SystemFontScanner.kt:SystemFontScanner$while</ID>
+    <ID>MatchingDeclarationName:CarpinchoNavComponents.kt:AppSection</ID>
+    <ID>MatchingDeclarationName:CarpinchoTheme.kt:CarpinchoColors</ID>
+    <ID>MaxLineLength:DragonClientTest.kt:DragonClientTest$"""[{"md5":"m1","title":"Frieren","original_title":"Frieren","files":[{"index":1,"filename":"ep01.mkv","downloaded":true}]}]"""</ID>
+    <ID>MaxLineLength:LinksClientTest.kt:LinksClientTest$"""[{"id":5,"url":"https://youtu.be/xyz","title":"Video 1","is_youtube":1,"youtube_id":"xyz","is_playlist":0,"is_short":0,"has_image":1}]"""</ID>
+    <ID>NestedBlockDepth:PlayerSharedComponents.kt:PlayerFontHelper$fun asegurarFuentesEmbebidas: File?</ID>
+    <ID>NestedBlockDepth:SubnetDetector.kt:SubnetDetector$fun obtenerPrefijoRed: String</ID>
+    <ID>ReturnCount:BrowserDirectoryHelper.kt:BrowserDirectoryHelper$fun subtitulosPara: List&lt;ExternalSubtitle&gt;</ID>
+    <ID>ReturnCount:BrowserViewModel.kt:BrowserViewModel$fun guardarServidor: String?</ID>
+    <ID>ReturnCount:BrowserViewModel.kt:BrowserViewModel$fun navegarAtras: Boolean</ID>
+    <ID>ReturnCount:CredentialVault.kt:AndroidKeystoreCredentialVault$override fun decrypt: VaultResult</ID>
+    <ID>ReturnCount:DataStoreAppPreferences.kt:DataStoreAppPreferences$override fun guardarServidores: Boolean</ID>
+    <ID>ReturnCount:DragonClient.kt:OkHttpDragonClient$override fun urlCaratula: String?</ID>
+    <ID>ReturnCount:DragonModels.kt:DragonUrlHelper$fun compararNatural: Int</ID>
+    <ID>ReturnCount:DragonViewModel.kt:DragonViewModel$fun alVolverDeReproductor</ID>
+    <ID>ReturnCount:DragonViewModel.kt:DragonViewModel$fun navegarAtras: Boolean</ID>
+    <ID>ReturnCount:DufsClient.kt:OkHttpDufsClient$override suspend fun buscarUrlActiva: ConnectionOutcome</ID>
+    <ID>ReturnCount:DufsClient.kt:OkHttpDufsClient$private fun parsearProbeDufs: ProbeResult</ID>
+    <ID>ReturnCount:ExoPlayerActivity.kt:ExoPlayerActivity.&lt;no name provided&gt;$override fun onTracksChanged</ID>
+    <ID>ReturnCount:LinksDialogs.kt:fun parsearSegundos: Long?</ID>
+    <ID>ReturnCount:LinksModels.kt:IntOrBooleanSerializer$override fun deserialize: Boolean</ID>
+    <ID>ReturnCount:LinksViewModel.kt:LinksViewModel$fun construirColaYouTube: YouTubeQueue</ID>
+    <ID>ReturnCount:LinksViewModel.kt:LinksViewModel$fun navegarAtras: Boolean</ID>
+    <ID>ReturnCount:LinksViewModel.kt:LinksViewModel$fun siguienteLinkPara: LinkItem?</ID>
+    <ID>ReturnCount:MediaClassifier.kt:MediaClassifier$fun formatearTamano: String</ID>
+    <ID>ReturnCount:Models.kt:SubtitleAutoSelector$fun elegirMejorIndice: Int?</ID>
+    <ID>ReturnCount:MpvLauncher.kt:MpvLauncher$fun crearIntentReproduccion: Intent?</ID>
+    <ID>ReturnCount:MpvLauncher.kt:MpvLauncher$private fun resolverUrlConCache: String</ID>
+    <ID>ReturnCount:PlaybackProgressPolicy.kt:PlaybackProgressPolicy$fun esReanudable: Boolean</ID>
+    <ID>ReturnCount:PlaybackProgressPolicy.kt:PlaybackProgressPolicy$fun resolverNuevoProgreso: VideoProgress?</ID>
+    <ID>ReturnCount:PlaybackQueue.kt:PlaybackQueueBuilder$fun construirCola: BuiltQueue</ID>
+    <ID>ReturnCount:PlaybackQueue.kt:PlaybackQueueBuilder$fun reordenarConShuffle: BuiltQueue</ID>
+    <ID>ReturnCount:PlayerSharedComponents.kt:PlayerFontHelper$fun buscarArchivoFuenteEmbebida: File?</ID>
+    <ID>ReturnCount:RockolaAudioEngine.kt:ExoRockolaAudioEngine$override fun duracionSeg: Double</ID>
+    <ID>ReturnCount:RockolaAudioEngine.kt:ExoRockolaAudioEngine$override fun posicionSeg: Double</ID>
+    <ID>ReturnCount:RockolaModels.kt:RockolaLrcParser$private fun parsearTiempoAss: Double?</ID>
+    <ID>ReturnCount:RockolaViewModel.kt:RockolaViewModel$fun navegarAtras: Boolean</ID>
+    <ID>ReturnCount:RockolaViewModel.kt:RockolaViewModel$fun urlCaratulaPara: String?</ID>
+    <ID>ReturnCount:SubnetDetector.kt:SubnetDetector$fun extraerPrefijoDeIp: String?</ID>
+    <ID>ReturnCount:SubnetDetector.kt:SubnetDetector$fun obtenerPrefijoRed: String</ID>
+    <ID>ReturnCount:SystemFontScanner.kt:SystemFontScanner$private fun esArchivoAptoParaSubtitulos: Boolean</ID>
+    <ID>ReturnCount:ThumbnailManager.kt:ThumbnailManager$fun estaEnCache: Boolean</ID>
+    <ID>ReturnCount:ThumbnailManager.kt:ThumbnailManager$private fun descargarImagen: Bitmap?</ID>
+    <ID>ReturnCount:ThumbnailManager.kt:ThumbnailManager.Companion$fun calcularTimestampMicros: Long</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun construirUrlConAuth: String</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun despojarAuthUrl: DespojarResult</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun esDescendienteOIgual: Boolean</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun extraerNombreArchivo: String</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun normalizarUrlDirectorio: String</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun obtenerRutaRelativa: String</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun reemplazarHostPorIp: String</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$fun unirUrl: String</ID>
+    <ID>ReturnCount:UrlAuthHelper.kt:UrlAuthHelper$private fun tienePuertoExplicito: Boolean</ID>
+    <ID>ReturnCount:YouTubeEmbedActivity.kt:YouTubeEmbedActivity$private fun manejarTeclaEmbed: Boolean</ID>
+    <ID>TooGenericExceptionCaught:CarpinchoNetwork.kt:CarpinchoNetwork$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:CredentialVault.kt:AndroidKeystoreCredentialVault$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DataStoreAppPreferences.kt:DataStoreAppPreferences$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DataStoreAppPreferences.kt:DataStoreAppPreferences.Companion$e: Exception</ID>
+    <ID>TooManyFunctions:AppPreferences.kt:AppPreferences</ID>
+    <ID>TooManyFunctions:BrowserViewModel.kt:BrowserViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:DataStoreAppPreferences.kt:DataStoreAppPreferences : AppPreferences</ID>
+    <ID>TooManyFunctions:DragonViewModel.kt:DragonViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:LinksViewModel.kt:LinksViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:RockolaViewModel.kt:RockolaViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:ThumbnailManager.kt:ThumbnailManager</ID>
+    <ID>TooManyFunctions:UrlAuthHelper.kt:UrlAuthHelper</ID>
+    <ID>TooManyFunctions:YouTubeEmbedActivity.kt:YouTubeEmbedActivity : ComponentActivity</ID>
+    <ID>UnnecessaryInheritance:MainModalState.kt:&lt;no name provided&gt; : Any</ID>
+    <ID>UnusedParameter:MpvLauncher.kt:MpvLauncher$nombreArchivo: String</ID>
+  </CurrentIssues>
+</SmellBaseline>

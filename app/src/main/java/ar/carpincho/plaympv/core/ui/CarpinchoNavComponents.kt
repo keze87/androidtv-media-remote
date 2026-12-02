@@ -1,0 +1,426 @@
+/**
+ * CarpinchoNavComponents.kt — Componentes compartidos de navegación y controles de vista.
+ *
+ * Unifica la cabecera izquierda (`[ Archivos | Links ]` + chip de servidor) y los controles
+ * secundarios de orden/cola entre `BrowserScreen` y `LinksScreen` para mantener una UI
+ * cohesiva sin barras saturadas.
+ *
+ * Uso: invocar desde `BrowserScreen` y `LinksScreen`.
+ */
+@file:Suppress("FunctionNaming")
+
+package ar.carpincho.plaympv.core.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
+import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
+
+enum class AppSection {
+    FILES,
+    DRAGON,
+    LINKS,
+    ROCKOLA,
+}
+
+object CarpinchoNavHelper {
+    const val SPLIT_LIST_WEIGHT = 0.57f
+    const val SPLIT_HERO_WEIGHT = 0.43f
+    private const val MIN_WIDTH_FOR_PLAYBACK_TOGGLES_DP = 520f
+
+    fun descripcionServidor(serverAlias: String): String {
+        val limpio = serverAlias.trim()
+        return if (limpio.isEmpty()) "Cambiar servidor" else "Cambiar servidor ($limpio)"
+    }
+
+    fun etiquetaSeccion(seccion: AppSection): String =
+        when (seccion) {
+            AppSection.FILES -> "Archivos"
+            AppSection.DRAGON -> "Dr@gón"
+            AppSection.LINKS -> "Links"
+            AppSection.ROCKOLA -> "Rockola"
+        }
+
+    fun mostrarControlesPlaybackEnBarra(
+        maxWidthDp: Float,
+        reproduciblesCount: Int,
+    ): Boolean = reproduciblesCount > 1 && maxWidthDp >= MIN_WIDTH_FOR_PLAYBACK_TOGGLES_DP
+}
+
+/** Barra superior unificada con switcher de secciones a la izquierda y cápsula de acciones a la derecha. */
+@Composable
+fun CarpinchoTopBar(
+    esPantallaAncha: Boolean,
+    seccionActiva: AppSection,
+    serverAlias: String,
+    onSeleccionarArchivos: () -> Unit,
+    onSeleccionarDragon: () -> Unit,
+    onSeleccionarLinks: () -> Unit,
+    onSeleccionarRockola: () -> Unit,
+    onVolverServidores: () -> Unit,
+    modifier: Modifier = Modifier,
+    actionsCapsule: @Composable () -> Unit,
+) {
+    if (esPantallaAncha) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CarpinchoModeSwitcherHeader(
+                seccionActiva = seccionActiva,
+                serverAlias = serverAlias,
+                onSeleccionarArchivos = onSeleccionarArchivos,
+                onSeleccionarDragon = onSeleccionarDragon,
+                onSeleccionarLinks = onSeleccionarLinks,
+                onSeleccionarRockola = onSeleccionarRockola,
+                onVolverServidores = onVolverServidores,
+            )
+            Spacer(Modifier.weight(1f))
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                actionsCapsule()
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            CarpinchoModeSwitcherHeader(
+                seccionActiva = seccionActiva,
+                serverAlias = serverAlias,
+                onSeleccionarArchivos = onSeleccionarArchivos,
+                onSeleccionarDragon = onSeleccionarDragon,
+                onSeleccionarLinks = onSeleccionarLinks,
+                onSeleccionarRockola = onSeleccionarRockola,
+                onVolverServidores = onVolverServidores,
+            )
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+            ) {
+                actionsCapsule()
+            }
+        }
+    }
+}
+
+/** Contenedor glass uniforme para el panel derecho (Hero / Now Playing) de todas las secciones. */
+@Composable
+inline fun CarpinchoHeroCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(20.dp))
+                .background(CarpinchoColors.BgElevated.copy(alpha = 0.56f))
+                .border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(20.dp))
+                .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+/** Cabecera izquierda compartida con switcher de íconos `[ Servidor | Archivos | Dr@gón | Links | Rockola ]`. */
+@Composable
+fun CarpinchoModeSwitcherHeader(
+    seccionActiva: AppSection,
+    serverAlias: String,
+    onSeleccionarArchivos: () -> Unit,
+    onSeleccionarDragon: () -> Unit,
+    onSeleccionarLinks: () -> Unit,
+    onVolverServidores: () -> Unit,
+    modifier: Modifier = Modifier,
+    onSeleccionarRockola: () -> Unit = {},
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .background(CarpinchoColors.GlassBg, RoundedCornerShape(999.dp))
+                    .border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(999.dp))
+                    .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CarpinchoTvButton(
+                onClick = onVolverServidores,
+                containerColor = CarpinchoColors.BgElevated.copy(alpha = 0.72f),
+                contentColor = CarpinchoColors.TextSecondary,
+                borderColor = CarpinchoColors.Hairline,
+                contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.Dns,
+                    contentDescription = CarpinchoNavHelper.descripcionServidor(serverAlias),
+                    modifier = Modifier.size(15.dp),
+                )
+            }
+
+            val botones =
+                listOf(
+                    Triple(AppSection.FILES, Icons.Rounded.Folder, onSeleccionarArchivos),
+                    Triple(AppSection.DRAGON, Icons.Rounded.Movie, onSeleccionarDragon),
+                    Triple(AppSection.LINKS, Icons.Rounded.Link, onSeleccionarLinks),
+                    Triple(AppSection.ROCKOLA, Icons.Rounded.MusicNote, onSeleccionarRockola),
+                )
+            botones.forEach { (sec, icon, onClick) ->
+                val activo = seccionActiva == sec
+                CarpinchoTvButton(
+                    onClick = onClick,
+                    containerColor = if (activo) CarpinchoColors.AmberMiel else Color.Transparent,
+                    contentColor = if (activo) CarpinchoColors.BgCanvas else CarpinchoColors.TextSecondary,
+                    borderColor = Color.Transparent,
+                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = CarpinchoNavHelper.etiquetaSeccion(sec),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Controles compactos de orden y archivos ocultos para el panel desplegable de búsqueda/filtros. */
+@Composable
+fun CarpinchoViewControlsBar(
+    etiquetaOrden: String,
+    onAlternarOrden: () -> Unit,
+    modifier: Modifier = Modifier,
+    mostrarToggleOcultos: Boolean = false,
+    ocultosActivos: Boolean = false,
+    onAlternarOcultos: (() -> Unit)? = null,
+) {
+    Row(
+        modifier =
+            modifier
+                .background(CarpinchoColors.GlassBg, RoundedCornerShape(999.dp))
+                .border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(999.dp))
+                .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CarpinchoTvButton(
+            onClick = onAlternarOrden,
+            containerColor = Color.Transparent,
+            contentColor = CarpinchoColors.TextSecondary,
+            borderColor = Color.Transparent,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
+        ) {
+            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = null, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(5.dp))
+            Text(etiquetaOrden, fontSize = 12.sp, maxLines = 1)
+        }
+
+        if (mostrarToggleOcultos && onAlternarOcultos != null) {
+            CarpinchoTvButton(
+                onClick = onAlternarOcultos,
+                containerColor = if (ocultosActivos) CarpinchoColors.MateGreenSoft else Color.Transparent,
+                contentColor = if (ocultosActivos) CarpinchoColors.TextPrimary else CarpinchoColors.TextSecondary,
+                borderColor = if (ocultosActivos) CarpinchoColors.MateGreen.copy(alpha = 0.55f) else Color.Transparent,
+                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp),
+            ) {
+                Icon(
+                    if (ocultosActivos) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                    contentDescription = "Ocultos",
+                    modifier = Modifier.size(15.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Chip informativo reutilizable (metadatos, categorías, cola, progreso). */
+@Composable
+fun CarpinchoBadgeChip(
+    texto: String,
+    modifier: Modifier = Modifier,
+    destacado: Boolean = false,
+    usarVerdeMate: Boolean = false,
+) {
+    val bg =
+        when {
+            !destacado -> CarpinchoColors.BgGrouped
+            usarVerdeMate -> CarpinchoColors.MateGreenSoft
+            else -> CarpinchoColors.AmberMielSoft
+        }
+    val border =
+        when {
+            !destacado -> CarpinchoColors.Hairline
+            usarVerdeMate -> CarpinchoColors.MateGreen.copy(alpha = 0.45f)
+            else -> CarpinchoColors.AmberMiel.copy(alpha = 0.45f)
+        }
+    val fg =
+        when {
+            !destacado -> CarpinchoColors.TextSecondary
+            usarVerdeMate -> CarpinchoColors.MateGreen
+            else -> CarpinchoColors.AmberMiel
+        }
+    Box(
+        modifier =
+            modifier
+                .background(bg, RoundedCornerShape(8.dp))
+                .border(1.dp, border, RoundedCornerShape(8.dp))
+                .padding(horizontal = 9.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = texto,
+            color = fg,
+            fontSize = 11.sp,
+            fontWeight = if (destacado) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Chip seleccionable compartido para categorías o filtros rápidos. */
+@Composable
+fun CarpinchoFilterChip(
+    texto: String,
+    activo: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    CarpinchoTvButton(
+        onClick = onClick,
+        containerColor = if (activo) CarpinchoColors.AmberMiel else CarpinchoColors.BgElevated,
+        contentColor = if (activo) CarpinchoColors.BgCanvas else CarpinchoColors.TextSecondary,
+        borderColor = if (activo) Color.Transparent else CarpinchoColors.Hairline,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+        modifier = modifier,
+    ) {
+        Text(
+            text = texto,
+            fontSize = 12.sp,
+            fontWeight = if (activo) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+        )
+    }
+}
+
+/** Campo de búsqueda unificado con botón rápido para limpiar texto. */
+@Composable
+fun CarpinchoSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    focusRequester: FocusRequester,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        placeholder = { Text(placeholder, fontSize = 13.sp) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                CarpinchoTvButton(
+                    onClick = { onQueryChange("") },
+                    contentPadding = PaddingValues(6.dp),
+                ) {
+                    Icon(Icons.Rounded.Clear, contentDescription = "Limpiar", modifier = Modifier.size(14.dp))
+                }
+            }
+        },
+        shape = RoundedCornerShape(14.dp),
+        colors =
+            OutlinedTextFieldDefaults.colors(
+                focusedTextColor = CarpinchoColors.TextPrimary,
+                unfocusedTextColor = CarpinchoColors.TextPrimary,
+                focusedBorderColor = CarpinchoColors.AmberMiel,
+                unfocusedBorderColor = CarpinchoColors.HairlineStrong,
+                focusedContainerColor = CarpinchoColors.BgElevated,
+                unfocusedContainerColor = CarpinchoColors.BgElevated,
+            ),
+        modifier = modifier.focusRequester(focusRequester),
+    )
+}
+
+/** Banner uniforme para mensajes de error o confirmaciones temporales. */
+@Composable
+fun CarpinchoStatusBanner(
+    texto: String,
+    esError: Boolean,
+    modifier: Modifier = Modifier,
+    accionTexto: String? = null,
+    onAccion: (() -> Unit)? = null,
+) {
+    val bg = if (esError) CarpinchoColors.CoralDangerSoft else CarpinchoColors.MateGreenSoft
+    val border = if (esError) CarpinchoColors.CoralDanger.copy(alpha = 0.7f) else CarpinchoColors.MateGreen.copy(alpha = 0.7f)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(bg, RoundedCornerShape(12.dp))
+                .border(1.dp, border, RoundedCornerShape(12.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = texto,
+            color = CarpinchoColors.TextPrimary,
+            fontSize = 13.sp,
+            modifier = Modifier.weight(1f),
+        )
+        if (!accionTexto.isNullOrBlank() && onAccion != null) {
+            Spacer(Modifier.width(10.dp))
+            CarpinchoTvButton(
+                onClick = onAccion,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(accionTexto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
