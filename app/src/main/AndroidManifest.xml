@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Compatible con Android TV y dispositivos táctiles sin exigir ninguno de los dos -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <!-- Visibilidad de paquetes para Android 11+ (poder encontrar y lanzar MPV) -->
+    <queries>
+        <package android:name="is.xyz.mpv" />
+        <package android:name="app.marlboroadvance.mpvex" />
+        <package android:name="is.xyz.mpv.ytdl" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="audio/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".CarpinchoApplication"
+        android:allowBackup="false"
+        android:banner="@drawable/tv_banner"
+        android:icon="@drawable/ic_launcher_carpincho"
+        android:label="El Quincho del Carpincho"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.PlayMPV">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustNothing">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Reproductor libmpv aislado en proceso propio para liberar 100% de RAM al cerrar -->
+        <activity
+            android:name=".player.PlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:process=":player"
+            android:theme="@style/Theme.PlayMPV" />
+
+        <!-- Reproductor Media3 ExoPlayer (4K60 HDR10 por plano de hardware) -->
+        <activity
+            android:name=".player.ExoPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:process=":player"
+            android:theme="@style/Theme.PlayMPV" />
+
+        <!-- Visor embed de YouTube y login de cookies en el proceso principal para compartir CookieManager -->
+        <activity
+            android:name=".feature.youtube.YouTubeEmbedActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.PlayMPV" />
+        <activity
+            android:name=".feature.youtube.YouTubeAuthActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.PlayMPV" />
+    </application>
+
+</manifest>
