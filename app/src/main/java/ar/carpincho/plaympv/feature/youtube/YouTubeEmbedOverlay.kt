@@ -162,7 +162,6 @@ internal object YouTubeCursorMouse {
         action: Int,
         x: Float,
         y: Float,
-        buttonState: Int,
     ) {
         val ev =
             crearEvento(
@@ -171,7 +170,7 @@ internal object YouTubeCursorMouse {
                 action = action,
                 x = x,
                 y = y,
-                buttonState = buttonState,
+                buttonState = 0,
                 toolType = MotionEvent.TOOL_TYPE_FINGER,
                 source = InputDevice.SOURCE_TOUCHSCREEN,
             )
