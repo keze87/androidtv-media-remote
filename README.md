@@ -97,3 +97,13 @@ app/src/main/java/ar/carpincho/plaympv/
 - **No se puede borrar archivos en Dufs:** verificá haber iniciado Dufs con el flag `-A`.
 - **No conecta por `.local`:** la app resuelve mDNS a IPv4 automáticamente antes de abrir `libmpv`, pero si tu router bloquea mDNS configurá la IP de respaldo en el servidor.
 - **Banner `Reingresar clave` en un servidor:** la clave del Keystore cambió o el payload quedó inválido; editá el servidor y volvé a ingresar usuario y contraseña.
+
+---
+
+## Atribuciones y Licencias de Terceros
+
+Este proyecto se distribuye bajo licencia [MIT](LICENSE) e incluye los siguientes recursos de terceros en el repositorio:
+
+- **Pacifico (`Pacifico-Regular.ttf`)** (`app/src/main/assets/fonts/Pacifico-Regular.ttf`): tipografía de Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev y Ani Petrova (Google Fonts) — licencia **SIL Open Font License 1.1**.
+- **Gradle Wrapper** (`gradle/wrapper/gradle-wrapper.jar`): herramienta de build de Gradle Inc. — licencia **Apache-2.0**.
+- **Reproductores y librerías principales**: `libmpv` (`mpv-android` / GPLv2+ & LGPLv2.1+), AndroidX Media3 / ExoPlayer (**Apache-2.0**) y Jetpack Compose (**Apache-2.0**).
