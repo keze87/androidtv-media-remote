@@ -9,6 +9,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +52,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +65,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -440,6 +450,7 @@ internal fun RockolaNowPlayingPanel(
     onSiguiente: () -> Unit,
     onAnterior: () -> Unit,
     onAlternarDjBara: () -> Unit,
+    onBuscarPosicion: (Double) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     CarpinchoHeroCard(modifier = modifier) {
@@ -547,22 +558,68 @@ internal fun RockolaNowPlayingPanel(
         val durFmt = MediaInspector.formatearDuracion((dur * 1000.0).toLong()) ?: track.durationStr
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            var seekbarFocused by remember { mutableStateOf(false) }
+            var seekbarWidthPx by remember { mutableIntStateOf(0) }
+            val frac = if (dur > 0.0) (pos / dur).toFloat().coerceIn(0f, 1f) else 0f
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(CircleShape)
-                        .background(CarpinchoColors.HairlineStrong),
+                        .height(20.dp)
+                        .onSizeChanged { seekbarWidthPx = it.width }
+                        .onFocusChanged { seekbarFocused = it.isFocused }
+                        .focusable()
+                        .onPreviewKeyEvent { keyEvent ->
+                            if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                            when (keyEvent.nativeKeyEvent.keyCode) {
+                                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
+                                    onBuscarPosicion((pos - 10.0).coerceAtLeast(0.0))
+                                    true
+                                }
+                                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                                    onBuscarPosicion((pos + 10.0).coerceAtMost(dur))
+                                    true
+                                }
+                                android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                                android.view.KeyEvent.KEYCODE_ENTER,
+                                -> {
+                                    onAlternarPausa()
+                                    true
+                                }
+                                else -> false
+                            }
+                        }.pointerInput(dur, seekbarWidthPx) {
+                            if (dur <= 0.0 || seekbarWidthPx <= 0) return@pointerInput
+                            detectTapGestures { offset ->
+                                val ratio = (offset.x / seekbarWidthPx.toFloat()).coerceIn(0f, 1f)
+                                onBuscarPosicion(dur * ratio)
+                            }
+                        },
+                contentAlignment = Alignment.CenterStart,
             ) {
-                val frac = if (dur > 0.0) (pos / dur).toFloat().coerceIn(0f, 1f) else 0f
                 Box(
                     modifier =
                         Modifier
-                            .fillMaxWidth(frac)
-                            .fillMaxHeight()
-                            .background(CarpinchoColors.AmberMiel),
-                )
+                            .fillMaxWidth()
+                            .height(if (seekbarFocused) 8.dp else 6.dp)
+                            .clip(CircleShape)
+                            .background(CarpinchoColors.HairlineStrong)
+                            .then(
+                                if (seekbarFocused) {
+                                    Modifier.border(1.dp, CarpinchoColors.AmberMiel, CircleShape)
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth(frac)
+                                .fillMaxHeight()
+                                .background(CarpinchoColors.AmberMiel),
+                    )
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),

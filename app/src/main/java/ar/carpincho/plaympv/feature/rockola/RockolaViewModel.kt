@@ -377,9 +377,9 @@ class RockolaViewModel(
             }
             else -> {
                 if (previo.paused != state.paused) {
-                    audioEngine?.setPaused(state.paused)
                     ultimoPausedEnviado = state.paused
                 }
+                audioEngine?.setPaused(state.paused)
                 if (previo.volume != state.volume || previo.serverMuted != state.serverMuted) {
                     audioEngine?.setVolume(state.volume, state.serverMuted)
                 }
@@ -488,11 +488,26 @@ class RockolaViewModel(
 
     fun alternarPausa() {
         val pausedActual = _uiState.value.remoteState.paused
-        enviarCmd(RockolaCommandPayload(cmd = "pause", state = !pausedActual))
+        setPausa(!pausedActual)
     }
 
     fun setPausa(paused: Boolean) {
+        ultimoPausedEnviado = paused
+        _uiState.update { it.copy(remoteState = it.remoteState.copy(paused = paused)) }
+        if (_uiState.value.esLocalPlayer) {
+            audioEngine?.setPaused(paused)
+        }
         enviarCmd(RockolaCommandPayload(cmd = "pause", state = paused))
+    }
+
+    fun buscarPosicion(posSec: Double) {
+        val dur = _uiState.value.duracionActualSeg
+        val clamped = if (dur > 0.0) posSec.coerceIn(0.0, dur) else posSec.coerceAtLeast(0.0)
+        _uiState.update { it.copy(posicionActualSeg = clamped) }
+        if (_uiState.value.esLocalPlayer) {
+            audioEngine?.seekToSec(clamped)
+        }
+        enviarCmd(RockolaCommandPayload(cmd = "seek_absolute", amount = clamped))
     }
 
     fun adelantarORetroceder(deltaSec: Double) {
