@@ -11,11 +11,14 @@ package ar.carpincho.plaympv
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.media.session.MediaSession
 import android.os.Bundle
+import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -45,6 +48,7 @@ import ar.carpincho.plaympv.feature.rockola.RockolaViewModel
 import ar.carpincho.plaympv.feature.youtube.YouTubeAuthActivity
 import ar.carpincho.plaympv.player.MpvLauncher
 import ar.carpincho.plaympv.player.PlaybackResultContract
+import ar.carpincho.plaympv.player.PlayerMediaSessionHelper
 import kotlinx.coroutines.launch
 
 internal enum class AppTab {
@@ -61,6 +65,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var rockolaViewModelRef: RockolaViewModel
     private var reproduccionDesdeDragon = false
     private var tabActivaParaLifecycle: AppTab = AppTab.DUFS
+    private var rockolaMediaSession: MediaSession? = null
     private val appContainer by lazy { (application as CarpinchoApplication).appContainer }
     private val thumbnailManager by lazy { appContainer.thumbnailManager }
     private val mediaInspector by lazy { appContainer.mediaInspector }
@@ -136,6 +141,36 @@ class MainActivity : ComponentActivity() {
 
                 LaunchedEffect(modalState.tabActiva) {
                     tabActivaParaLifecycle = modalState.tabActiva
+                }
+
+                DisposableEffect(modalState.tabActiva, rockolaUiState.esLocalPlayer) {
+                    val activo = modalState.tabActiva == AppTab.ROCKOLA && rockolaUiState.esLocalPlayer
+                    if (activo) {
+                        rockolaMediaSession =
+                            PlayerMediaSessionHelper.crear(
+                                context = this@MainActivity,
+                                tag = "CarpinchoRockola",
+                                onPlay = { rockolaVm.setPausa(false) },
+                                onPause = { rockolaVm.setPausa(true) },
+                                onFastForward = { rockolaVm.adelantarORetroceder(10.0) },
+                                onRewind = { rockolaVm.adelantarORetroceder(-10.0) },
+                                onStop = { rockolaVm.setPausa(true) },
+                                onSkipToNext = { rockolaVm.siguiente() },
+                                onSkipToPrevious = { rockolaVm.anterior() },
+                            )
+                    }
+                    onDispose {
+                        PlayerMediaSessionHelper.liberar(rockolaMediaSession)
+                        rockolaMediaSession = null
+                    }
+                }
+
+                LaunchedEffect(rockolaUiState.remoteState.paused, rockolaUiState.posicionActualSeg) {
+                    PlayerMediaSessionHelper.actualizarEstado(
+                        session = rockolaMediaSession,
+                        enPausa = rockolaUiState.remoteState.paused,
+                        posSeg = rockolaUiState.posicionActualSeg.toLong(),
+                    )
                 }
 
                 LaunchedEffect(Unit) {
@@ -667,6 +702,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (
+            tabActivaParaLifecycle == AppTab.ROCKOLA &&
+            ::rockolaViewModelRef.isInitialized &&
+            event.action == KeyEvent.ACTION_DOWN &&
+            rockolaViewModelRef.manejarTeclaMedia(event.keyCode)
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onStart() {
