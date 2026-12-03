@@ -350,4 +350,52 @@ class RockolaViewModelTest {
             assertEquals(1, cmd.index)
             assertEquals("/music/t2.mp3", cmd.path)
         }
+
+    @Test
+    fun `alternarPausa aplica pausa optimista al engine y al estado remoto`() =
+        runTest(testDispatcher) {
+            val vm = RockolaViewModel(api, engine)
+            vm.conectarEnServidor("http://192.168.1.10:17290/api/v1", "MediaPC")
+            runCurrent()
+            api.wsListener?.onConectado()
+            api.wsListener?.onClaimResultado(true)
+            api.wsListener?.onStateUpdate(RockolaRemoteState(currentTrack = "/music/t1.mp3", paused = false))
+            runCurrent()
+
+            vm.alternarPausa()
+            runCurrent()
+
+            val cmd = api.comandosEnviados.last()
+            assertEquals("pause", cmd.cmd)
+            assertEquals(true, cmd.state)
+            assertTrue(vm.uiState.value.remoteState.paused)
+            assertEquals(true, engine.pausedEstado)
+
+            vm.desconectarLocalPlayer()
+            runCurrent()
+        }
+
+    @Test
+    fun `buscarPosicion envia seek_absolute y actualiza posicion local y engine`() =
+        runTest(testDispatcher) {
+            val vm = RockolaViewModel(api, engine)
+            vm.conectarEnServidor("http://192.168.1.10:17290/api/v1", "MediaPC")
+            runCurrent()
+            api.wsListener?.onConectado()
+            api.wsListener?.onClaimResultado(true)
+            api.wsListener?.onStateUpdate(RockolaRemoteState(currentTrack = "/music/t1.mp3", duration = 200.0))
+            runCurrent()
+
+            vm.buscarPosicion(95.0)
+            runCurrent()
+
+            val cmd = api.comandosEnviados.last()
+            assertEquals("seek_absolute", cmd.cmd)
+            assertEquals(95.0, cmd.amount ?: -1.0, 0.01)
+            assertEquals(95.0, vm.uiState.value.posicionActualSeg, 0.01)
+            assertEquals(95.0, engine.ultimoSeekAbs ?: -1.0, 0.01)
+
+            vm.desconectarLocalPlayer()
+            runCurrent()
+        }
 }

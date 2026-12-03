@@ -609,7 +609,8 @@ class BrowserViewModelTest {
                     .map { it.nombre },
             )
 
-            api.resultadosDetalladosPorUrl["http://192.168.1.99:17298/Anime/"] = DirectoryResult.NotFound("http://192.168.1.99:17298/Anime/")
+            api.resultadosDetalladosPorUrl["http://192.168.1.99:17298/Anime/"] =
+                DirectoryResult.NotFound("http://192.168.1.99:17298/Anime/")
             vm.recargarDirectorio(forzar = true)
             advanceUntilIdle()
             assertTrue(

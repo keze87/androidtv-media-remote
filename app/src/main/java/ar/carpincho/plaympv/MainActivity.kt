@@ -646,6 +646,7 @@ class MainActivity : ComponentActivity() {
                             onAlternarFavorito = rockolaVm::alternarFavorito,
                             onAlternarPausarAlTerminar = rockolaVm::alternarPausarAlTerminar,
                             onAlternarPausa = rockolaVm::alternarPausa,
+                            onBuscarPosicion = rockolaVm::buscarPosicion,
                             onSiguiente = rockolaVm::siguiente,
                             onAnterior = rockolaVm::anterior,
                             onAlternarDjBara = rockolaVm::alternarDjBara,
