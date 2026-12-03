@@ -41,7 +41,7 @@ class RockolaClientTest {
 
     @After
     fun tearDown() {
-        server.shutdown()
+        runCatching { server.shutdown() }
     }
 
     @Test
@@ -120,6 +120,7 @@ class RockolaClientTest {
         val stateLatch = CountDownLatch(1)
         val seekLatch = CountDownLatch(1)
         val evictedLatch = CountDownLatch(1)
+        val closedLatch = CountDownLatch(1)
         val receivedClaim = StringBuilder()
 
         server.enqueue(
@@ -136,6 +137,15 @@ class RockolaClientTest {
                             webSocket.send("""{"type":"local_player_seek","mode":"relative","amount":12.5}""")
                             webSocket.send("""{"type":"local_player_evicted","reason":"other_client"}""")
                         }
+                    }
+
+                    override fun onClosing(
+                        webSocket: WebSocket,
+                        code: Int,
+                        reason: String,
+                    ) {
+                        webSocket.close(code, reason)
+                        closedLatch.countDown()
                     }
                 },
             ),
@@ -194,6 +204,7 @@ class RockolaClientTest {
 
         session.enviarUpdate(timePos = 10.0, duration = 200.0, paused = false)
         session.liberar()
+        assertTrue(closedLatch.await(3, TimeUnit.SECONDS))
     }
 
     @Test(expected = CancellationException::class)
