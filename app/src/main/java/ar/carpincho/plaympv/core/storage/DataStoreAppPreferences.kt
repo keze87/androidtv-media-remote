@@ -113,6 +113,12 @@ class DataStoreAppPreferences(
             } finally {
                 inicializadoState.value = true
                 initDeferred.complete(Unit)
+                CarpinchoLog.d(
+                    "DataStorePrefs",
+                    "DataStore inicializado: keys=${snapshot.asMap().size}, " +
+                        "tieneServidores=${snapshot[KEY_SERVERS] != null}, " +
+                        "tieneBackups=${snapshot[KEY_FAILED_CREDENTIAL_BLOBS] != null}",
+                )
             }
             for (op in writeChannel) {
                 op()
@@ -199,7 +205,14 @@ class DataStoreAppPreferences(
     }
 
     override fun cargarServidores(): List<ServidorConfig> {
-        val raw = snapshot[KEY_SERVERS] ?: return SERVIDORES_DEFAULT
+        val raw =
+            snapshot[KEY_SERVERS] ?: run {
+                CarpinchoLog.d(
+                    "DataStorePrefs",
+                    "cargarServidores: sin KEY_SERVERS en snapshot (inicializado=${inicializadoState.value})",
+                )
+                return SERVIDORES_DEFAULT
+            }
         return try {
             val backups = leerBackupsBlobs()
             var backupsCambio = false
@@ -216,6 +229,11 @@ class DataStoreAppPreferences(
                             (passRes != null && passRes !is VaultResult.Ok)
 
                     if (falloDescifrado) {
+                        CarpinchoLog.w(
+                            "DataStorePrefs",
+                            "cargarServidores[${srv.id}/${srv.alias}]: fallo descifrado " +
+                                "(user=${userRes?.javaClass?.simpleName}, pass=${passRes?.javaClass?.simpleName})",
+                        )
                         blobsCifradosPorServidorId[srv.id] = encUser to encPass
                         val nuevoBackup = BlobsCifradosBackup(encUser, encPass)
                         if (backups[srv.id] != nuevoBackup) {
@@ -228,6 +246,11 @@ class DataStoreAppPreferences(
                             requiereReingresarCredenciales = true,
                         )
                     } else {
+                        CarpinchoLog.d(
+                            "DataStorePrefs",
+                            "cargarServidores[${srv.id}/${srv.alias}]: ok " +
+                                "(tieneUser=${encUser != null}, tienePass=${encPass != null})",
+                        )
                         blobsCifradosPorServidorId.remove(srv.id)
                         if (backups.remove(srv.id) != null) {
                             backupsCambio = true
@@ -242,6 +265,11 @@ class DataStoreAppPreferences(
             if (backupsCambio) {
                 actualizarBackupsBlobs(backups)
             }
+            CarpinchoLog.d(
+                "DataStorePrefs",
+                "cargarServidores: total=${resultado.size}, " +
+                    "requierenReingreso=${resultado.count { it.requiereReingresarCredenciales }}",
+            )
             resultado
         } catch (e: SerializationException) {
             CarpinchoLog.e("DataStorePrefs", "Error deserializando servidores", e)
@@ -265,6 +293,10 @@ class DataStoreAppPreferences(
             val passInput = srv.password?.takeIf { it.isNotEmpty() }
 
             if (srv.requiereReingresarCredenciales && userInput == null && passInput == null && blobPrevio != null) {
+                CarpinchoLog.d(
+                    "DataStorePrefs",
+                    "guardarServidores[${srv.id}/${srv.alias}]: preservando blob cifrado previo",
+                )
                 cifrados +=
                     srv.copy(
                         usuario = blobPrevio.first,
@@ -275,7 +307,13 @@ class DataStoreAppPreferences(
                     if (userInput != null) {
                         when (val res = vault.encrypt(userInput)) {
                             is VaultResult.Ok -> res.value
-                            else -> return false
+                            else -> {
+                                CarpinchoLog.e(
+                                    "DataStorePrefs",
+                                    "guardarServidores[${srv.id}/${srv.alias}]: fallo cifrando usuario (${res.javaClass.simpleName})",
+                                )
+                                return false
+                            }
                         }
                     } else {
                         null
@@ -284,7 +322,13 @@ class DataStoreAppPreferences(
                     if (passInput != null) {
                         when (val res = vault.encrypt(passInput)) {
                             is VaultResult.Ok -> res.value
-                            else -> return false
+                            else -> {
+                                CarpinchoLog.e(
+                                    "DataStorePrefs",
+                                    "guardarServidores[${srv.id}/${srv.alias}]: fallo cifrando clave (${res.javaClass.simpleName})",
+                                )
+                                return false
+                            }
                         }
                     } else {
                         null
@@ -308,6 +352,10 @@ class DataStoreAppPreferences(
         backups.keys.retainAll(idsPresentes)
 
         val encoded = json.encodeToString(cifrados)
+        CarpinchoLog.d(
+            "DataStorePrefs",
+            "guardarServidores: guardados=${cifrados.size}, backups=${backups.size}, bytes=${encoded.length}",
+        )
         val encodedBackups = if (backups.isEmpty()) null else json.encodeToString(backups)
         synchronized(lock) {
             val mutable = snapshot.toMutablePreferences()

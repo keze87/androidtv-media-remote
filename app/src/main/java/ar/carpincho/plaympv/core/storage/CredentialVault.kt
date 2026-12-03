@@ -73,14 +73,24 @@ class AndroidKeystoreCredentialVault(
 
     override fun decrypt(cipherText: String): VaultResult {
         if (cipherText.isEmpty()) return VaultResult.Ok("")
-        if (!cipherText.startsWith(PREFIX)) return VaultResult.ClaveInvalida()
+        if (!cipherText.startsWith(PREFIX)) {
+            CarpinchoLog.w("CredentialVault", "decrypt: prefijo inválido en payload")
+            return VaultResult.ClaveInvalida()
+        }
         return try {
             val payload = cipherText.removePrefix(PREFIX)
             val sep = payload.indexOf(':')
-            if (sep <= 0) return VaultResult.ClaveInvalida()
+            if (sep <= 0) {
+                CarpinchoLog.w("CredentialVault", "decrypt: separador IV inválido")
+                return VaultResult.ClaveInvalida()
+            }
             val iv = Base64.decode(payload.substring(0, sep), Base64.NO_WRAP)
             val encrypted = Base64.decode(payload.substring(sep + 1), Base64.NO_WRAP)
-            val clave = obtenerClaveExistente() ?: return VaultResult.ClaveInvalida()
+            val clave =
+                obtenerClaveExistente() ?: run {
+                    CarpinchoLog.w("CredentialVault", "decrypt: clave '$keyAlias' ausente en AndroidKeyStore")
+                    return VaultResult.ClaveInvalida()
+                }
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, clave, GCMParameterSpec(GCM_TAG_BITS, iv))
             VaultResult.Ok(String(cipher.doFinal(encrypted), Charsets.UTF_8))
@@ -106,6 +116,8 @@ class AndroidKeystoreCredentialVault(
 
     private fun obtenerOGenerarClave(): SecretKey {
         obtenerClaveExistente()?.let { return it }
+
+        CarpinchoLog.d("CredentialVault", "Generando nueva clave AES-GCM en AndroidKeyStore (alias=$keyAlias)")
 
         val keyGen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         val spec =
