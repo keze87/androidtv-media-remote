@@ -104,6 +104,7 @@ app/src/main/java/ar/carpincho/plaympv/
 
 Este proyecto se distribuye bajo licencia [MIT](LICENSE) e incluye los siguientes recursos de terceros en el repositorio:
 
+- **Fredoka (`fredoka.ttf` / `Fredoka.ttf`)** (`app/src/main/res/font/fredoka.ttf`, `app/src/main/assets/fonts/Fredoka.ttf`): tipografía de Milena Brandão y Hafontia (The Fredoka Project Authors, Google Fonts) — licencia **SIL Open Font License 1.1**.
 - **Pacifico (`Pacifico-Regular.ttf`)** (`app/src/main/assets/fonts/Pacifico-Regular.ttf`): tipografía de Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev y Ani Petrova (Google Fonts) — licencia **SIL Open Font License 1.1**.
 - **Gradle Wrapper** (`gradle/wrapper/gradle-wrapper.jar`): herramienta de build de Gradle Inc. — licencia **Apache-2.0**.
 - **Reproductores y librerías principales**: `libmpv` (`mpv-android` / GPLv2+ & LGPLv2.1+), AndroidX Media3 / ExoPlayer (**Apache-2.0**) y Jetpack Compose (**Apache-2.0**).

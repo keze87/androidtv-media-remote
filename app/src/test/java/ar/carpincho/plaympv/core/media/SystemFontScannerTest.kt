@@ -52,6 +52,24 @@ class SystemFontScannerTest {
         assertFalse(fuentes.any { it.mpvName.contains("Arabic", ignoreCase = true) })
     }
 
+    @Test
+    fun `Fredoka esta embebida para subtitulos sin forzarla por defecto`() {
+        val fredokaAsset =
+            listOf(
+                File("src/main/assets/fonts/Fredoka.ttf"),
+                File("app/src/main/assets/fonts/Fredoka.ttf"),
+            ).first { it.isFile }
+        val fredokaRes =
+            listOf(
+                File("src/main/res/font/fredoka.ttf"),
+                File("app/src/main/res/font/fredoka.ttf"),
+            ).first { it.isFile }
+
+        assertTrue(fredokaRes.length() > 0L)
+        assertEquals("Fredoka", SystemFontScanner.leerFamiliaDesdeArchivo(fredokaAsset))
+        assertEquals("sans-serif", PlayerSettings().subFont)
+    }
+
     private fun crearTtfMinimoConNombre(familia: String): ByteArray {
         val utf16Bytes = familia.toByteArray(Charsets.UTF_16BE)
         val nameTable =
