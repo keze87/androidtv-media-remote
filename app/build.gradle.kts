@@ -70,15 +70,17 @@ android {
                 buildUtcCal.get(Calendar.MINUTE),
             )
         val baseVersionCode =
-            (project.findProperty("ANDROID_VERSION_CODE")?.toString()?.trim()
-                ?: System.getenv("ANDROID_VERSION_CODE")?.trim())
-                ?.takeIf { it.isNotEmpty() }
+            (
+                project.findProperty("ANDROID_VERSION_CODE")?.toString()?.trim()
+                    ?: System.getenv("ANDROID_VERSION_CODE")?.trim()
+            )?.takeIf { it.isNotEmpty() }
                 ?.toInt()
                 ?: computedVersionCode
         val baseVersionName =
-            (project.findProperty("ANDROID_VERSION_NAME")?.toString()?.trim()
-                ?: System.getenv("ANDROID_VERSION_NAME")?.trim())
-                ?.takeIf { it.isNotEmpty() }
+            (
+                project.findProperty("ANDROID_VERSION_NAME")?.toString()?.trim()
+                    ?: System.getenv("ANDROID_VERSION_NAME")?.trim()
+            )?.takeIf { it.isNotEmpty() }
                 ?: computedVersionName
 
         applicationId = "ar.carpincho.plaympv"
