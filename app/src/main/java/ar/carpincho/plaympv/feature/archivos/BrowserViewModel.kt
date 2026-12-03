@@ -216,6 +216,7 @@ class BrowserViewModel(
                         host = servidor.host,
                         respaldo = servidor.respaldo.takeIf { it.isNotBlank() },
                         creds = servidor.credenciales(),
+                        puertos = servidor.puertosDufsCandidatos(),
                     )
                 if (resultado is ConnectionOutcome.Success) {
                     prefs.guardarUltimoServidorId(servidor.id)
@@ -264,6 +265,7 @@ class BrowserViewModel(
             host = servidor.host,
             respaldo = servidor.respaldo.takeIf { it.isNotBlank() },
             creds = servidor.credenciales(),
+            puertos = servidor.puertosDufsCandidatos(),
         )
 
     fun refrescarSubredManual() {

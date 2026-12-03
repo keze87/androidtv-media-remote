@@ -127,6 +127,7 @@ class BrowserViewModelTest {
         var urlsBorradas = mutableListOf<String>()
         var borradoExitoso = true
         var resultadoConexion: ConnectionOutcome = ConnectionOutcome.Success("http://192.168.1.99:17298/", null)
+        var ultimoPuertosConsultados: List<String> = emptyList()
 
         override suspend fun probarConexion(
             url: String,
@@ -138,7 +139,10 @@ class BrowserViewModelTest {
             respaldo: String?,
             creds: Credenciales?,
             puertos: List<String>,
-        ): ConnectionOutcome = resultadoConexion
+        ): ConnectionOutcome {
+            ultimoPuertosConsultados = puertos
+            return resultadoConexion
+        }
 
         override suspend fun obtenerDirectorioDetallado(
             urlActual: String,
@@ -803,5 +807,28 @@ class BrowserViewModelTest {
                     .single()
                     .contains("192.168.1.99"),
             )
+        }
+
+    @Test
+    fun `conectarServidor y probarServidor respetan puertoDufs configurado`() =
+        runTest {
+            val api = FakeDufsApi()
+            val customSrv = testServer.copy(puertoDufs = 5000)
+            val vm =
+                BrowserViewModel(
+                    dufsApi = api,
+                    prefs = FakePrefs(listOf(testServer, customSrv)),
+                    subnetProvider = { "192.168.1." },
+                )
+
+            vm.probarServidor(testServer)
+            assertEquals(listOf("17298", "80"), api.ultimoPuertosConsultados)
+
+            vm.probarServidor(customSrv)
+            assertEquals(listOf("5000"), api.ultimoPuertosConsultados)
+
+            vm.conectarServidor(customSrv)
+            advanceUntilIdle()
+            assertEquals(listOf("5000"), api.ultimoPuertosConsultados)
         }
 }

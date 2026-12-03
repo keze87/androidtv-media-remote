@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ar.carpincho.plaympv.core.media.PUERTO_DUFS_DEFAULT
 import ar.carpincho.plaympv.core.media.ServidorConfig
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoAmbientBackground
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
@@ -401,9 +402,15 @@ fun ServerSelectScreen(
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
                                                 )
+                                            } else if (servidor.puertoDufs != PUERTO_DUFS_DEFAULT) {
+                                                Text(
+                                                    text = "Puerto Dufs ${servidor.puertoDufs}",
+                                                    color = CarpinchoColors.TextTertiary,
+                                                    fontSize = 12.sp,
+                                                )
                                             } else {
                                                 Text(
-                                                    text = "Puerto automático 17298 / 80",
+                                                    text = "Puerto automático $PUERTO_DUFS_DEFAULT / 80",
                                                     color = CarpinchoColors.TextTertiary,
                                                     fontSize = 12.sp,
                                                 )
