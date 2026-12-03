@@ -13,6 +13,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.Locale
 
+const val PUERTO_DUFS_DEFAULT = 17298
+
 data class Credenciales(
     val usuario: String,
     val password: String,
@@ -29,6 +31,7 @@ data class ServidorConfig(
     val puertoLinks: Int = 17292,
     val puertoDragon: Int = 17296,
     val puertoRockola: Int = 17290,
+    val puertoDufs: Int = PUERTO_DUFS_DEFAULT,
     @kotlinx.serialization.Transient
     val requiereReingresarCredenciales: Boolean = false,
 ) {
@@ -37,6 +40,14 @@ data class ServidorConfig(
         val p = password ?: ""
         return Credenciales(u, p)
     }
+
+    /** Puertos candidatos para Dufs cuando el host no incluye un puerto explícito. */
+    fun puertosDufsCandidatos(): List<String> =
+        if (puertoDufs == PUERTO_DUFS_DEFAULT) {
+            listOf(PUERTO_DUFS_DEFAULT.toString(), "80")
+        } else {
+            listOf(puertoDufs.toString())
+        }
 
     /** Clave normalizada para detectar servidores duplicados sin importar esquema, barra o credenciales. */
     fun normalizedHostKey(): String {

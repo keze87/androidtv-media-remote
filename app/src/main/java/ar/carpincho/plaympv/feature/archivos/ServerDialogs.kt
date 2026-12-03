@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ar.carpincho.plaympv.core.media.PUERTO_DUFS_DEFAULT
 import ar.carpincho.plaympv.core.media.ServidorConfig
 import ar.carpincho.plaympv.core.ui.CarpinchoDialogFrame
 import ar.carpincho.plaympv.core.ui.carpinchoFieldColors
@@ -117,6 +118,9 @@ fun ServerEditorDialog(
     var alias by remember { mutableStateOf(servidorInicial?.alias ?: "") }
     var host by remember { mutableStateOf(servidorInicial?.host ?: "") }
     var respaldo by remember { mutableStateOf(servidorInicial?.respaldo ?: "") }
+    var puertoDufsTxt by remember {
+        mutableStateOf(servidorInicial?.puertoDufs?.takeIf { it != PUERTO_DUFS_DEFAULT }?.toString() ?: "")
+    }
     var puertoLinksTxt by remember {
         mutableStateOf(servidorInicial?.puertoLinks?.takeIf { it != 17292 }?.toString() ?: "")
     }
@@ -135,6 +139,7 @@ fun ServerEditorDialog(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusHost = remember { FocusRequester() }
     val focusRespaldo = remember { FocusRequester() }
+    val focusPuertoDufs = remember { FocusRequester() }
     val focusPuertoLinks = remember { FocusRequester() }
     val focusPuertoDragon = remember { FocusRequester() }
     val focusPuertoRockola = remember { FocusRequester() }
@@ -150,6 +155,7 @@ fun ServerEditorDialog(
             respaldo = respaldo.trim(),
             usuario = usuario.trim().takeIf { it.isNotEmpty() },
             password = password.takeIf { usuario.isNotBlank() },
+            puertoDufs = puertoDufsTxt.trim().toIntOrNull()?.takeIf { it in 1..65535 } ?: PUERTO_DUFS_DEFAULT,
             puertoLinks = puertoLinksTxt.trim().toIntOrNull()?.takeIf { it in 1..65535 } ?: 17292,
             puertoDragon = puertoDragonTxt.trim().toIntOrNull()?.takeIf { it in 1..65535 } ?: 17296,
             puertoRockola = puertoRockolaTxt.trim().toIntOrNull()?.takeIf { it in 1..65535 } ?: 17290,
@@ -211,7 +217,7 @@ fun ServerEditorDialog(
                             keyboardType = KeyboardType.Decimal,
                             imeAction = ImeAction.Next,
                         ),
-                    keyboardActions = KeyboardActions(onNext = { focusPuertoLinks.requestFocus() }),
+                    keyboardActions = KeyboardActions(onNext = { focusPuertoDufs.requestFocus() }),
                     shape = RoundedCornerShape(12.dp),
                     colors = carpinchoFieldColors(),
                     modifier =
@@ -221,64 +227,90 @@ fun ServerEditorDialog(
                 )
             }
             val filaPuertos: @Composable () -> Unit = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = puertoLinksTxt,
-                        onValueChange = { puertoLinksTxt = it.filter(Char::isDigit).take(5) },
-                        singleLine = true,
-                        label = { Text("Links (17292)") },
-                        placeholder = { Text("17292") },
-                        keyboardOptions =
-                            KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next,
-                            ),
-                        keyboardActions = KeyboardActions(onNext = { focusPuertoDragon.requestFocus() }),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = carpinchoFieldColors(),
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .focusRequester(focusPuertoLinks),
-                    )
-                    OutlinedTextField(
-                        value = puertoDragonTxt,
-                        onValueChange = { puertoDragonTxt = it.filter(Char::isDigit).take(5) },
-                        singleLine = true,
-                        label = { Text("Dr@gón (17296)") },
-                        placeholder = { Text("17296") },
-                        keyboardOptions =
-                            KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next,
-                            ),
-                        keyboardActions = KeyboardActions(onNext = { focusPuertoRockola.requestFocus() }),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = carpinchoFieldColors(),
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .focusRequester(focusPuertoDragon),
-                    )
-                    OutlinedTextField(
-                        value = puertoRockolaTxt,
-                        onValueChange = { puertoRockolaTxt = it.filter(Char::isDigit).take(5) },
-                        singleLine = true,
-                        label = { Text("Rockola (17290)") },
-                        placeholder = { Text("17290") },
-                        keyboardOptions =
-                            KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next,
-                            ),
-                        keyboardActions = KeyboardActions(onNext = { focusUsuario.requestFocus() }),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = carpinchoFieldColors(),
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .focusRequester(focusPuertoRockola),
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = puertoDufsTxt,
+                            onValueChange = {
+                                puertoDufsTxt = it.filter(Char::isDigit).take(5)
+                                resultadoPrueba = null
+                            },
+                            singleLine = true,
+                            label = { Text("Dufs ($PUERTO_DUFS_DEFAULT)") },
+                            placeholder = { Text("$PUERTO_DUFS_DEFAULT") },
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Next,
+                                ),
+                            keyboardActions = KeyboardActions(onNext = { focusPuertoLinks.requestFocus() }),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = carpinchoFieldColors(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .focusRequester(focusPuertoDufs),
+                        )
+                        OutlinedTextField(
+                            value = puertoLinksTxt,
+                            onValueChange = { puertoLinksTxt = it.filter(Char::isDigit).take(5) },
+                            singleLine = true,
+                            label = { Text("Links (17292)") },
+                            placeholder = { Text("17292") },
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Next,
+                                ),
+                            keyboardActions = KeyboardActions(onNext = { focusPuertoDragon.requestFocus() }),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = carpinchoFieldColors(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .focusRequester(focusPuertoLinks),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = puertoDragonTxt,
+                            onValueChange = { puertoDragonTxt = it.filter(Char::isDigit).take(5) },
+                            singleLine = true,
+                            label = { Text("Dr@gón (17296)") },
+                            placeholder = { Text("17296") },
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Next,
+                                ),
+                            keyboardActions = KeyboardActions(onNext = { focusPuertoRockola.requestFocus() }),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = carpinchoFieldColors(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .focusRequester(focusPuertoDragon),
+                        )
+                        OutlinedTextField(
+                            value = puertoRockolaTxt,
+                            onValueChange = { puertoRockolaTxt = it.filter(Char::isDigit).take(5) },
+                            singleLine = true,
+                            label = { Text("Rockola (17290)") },
+                            placeholder = { Text("17290") },
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Next,
+                                ),
+                            keyboardActions = KeyboardActions(onNext = { focusUsuario.requestFocus() }),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = carpinchoFieldColors(),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .focusRequester(focusPuertoRockola),
+                        )
+                    }
                 }
             }
             val filaCreds: @Composable () -> Unit = {
