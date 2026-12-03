@@ -48,7 +48,7 @@ jobs:
         run: |
           ./gradlew testDebugUnitTest assembleRelease
 
-      - name: Locate signed release APK
+      - name: Locate & rename signed release APK
         id: apk
         run: |
           APK_PATH=$(find app/build/outputs/apk/release -maxdepth 2 -name "*.apk" | head -n 1)
@@ -56,7 +56,9 @@ jobs:
             echo "❌ No se encontró el APK release generado." >&2
             exit 1
           fi
-          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          RELEASE_APK="$(dirname "$APK_PATH")/Quincho-arm-$(date -u +%y%m%d).apk"
+          mv "$APK_PATH" "$RELEASE_APK"
+          echo "path=$RELEASE_APK" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
