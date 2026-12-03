@@ -74,6 +74,8 @@ fun ServerSelectScreen(
     onGuardarServidor: (ServidorConfig) -> String?,
     onEliminarServidor: (String) -> Unit,
     onAbrirLinks: () -> Unit,
+    onAbrirDragon: () -> Unit = {},
+    onAbrirRockola: () -> Unit = {},
     onSalirApp: () -> Unit,
 ) {
     var mostrarManualDialog by remember { mutableStateOf(false) }
@@ -114,12 +116,13 @@ fun ServerSelectScreen(
                         }
                         ServerHeaderActions(
                             onAbrirLinks = onAbrirLinks,
+                            onAbrirDragon = onAbrirDragon,
+                            onAbrirRockola = onAbrirRockola,
                             onAbrirManual = {
                                 onRefrescarSubred()
                                 mostrarManualDialog = true
                             },
                             onAbrirAgregar = { editorServidor = true to null },
-                            onSalirApp = onSalirApp,
                         )
                     }
                 } else {
@@ -128,12 +131,13 @@ fun ServerSelectScreen(
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                             ServerHeaderActions(
                                 onAbrirLinks = onAbrirLinks,
+                                onAbrirDragon = onAbrirDragon,
+                                onAbrirRockola = onAbrirRockola,
                                 onAbrirManual = {
                                     onRefrescarSubred()
                                     mostrarManualDialog = true
                                 },
                                 onAbrirAgregar = { editorServidor = true to null },
-                                onSalirApp = onSalirApp,
                             )
                         }
                     }

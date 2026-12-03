@@ -13,6 +13,7 @@ import ar.carpincho.plaympv.core.media.Credenciales
 import ar.carpincho.plaympv.core.media.DufsResponse
 import ar.carpincho.plaympv.core.media.SortDirection
 import ar.carpincho.plaympv.core.media.SortMode
+import ar.carpincho.plaympv.core.network.CarpinchoLog
 import ar.carpincho.plaympv.core.network.CarpinchoNetwork
 import ar.carpincho.plaympv.core.network.HttpResult
 import ar.carpincho.plaympv.core.network.UrlAuthHelper
@@ -157,18 +158,28 @@ class OkHttpDufsClient(
                         when (resp.code) {
                             401 -> return@withContext ProbeResult.Unauthorized
                             403 -> return@withContext ProbeResult.Forbidden
-                            404, 405 -> return@withContext ProbeResult.InvalidServer
+                            404, 405 -> {
+                                CarpinchoLog.w("DufsClient", "Probe HTTP ${resp.code} en $testUrl")
+                                return@withContext ProbeResult.InvalidServer
+                            }
                             200 -> {
                                 val body = resp.body?.string().orEmpty()
                                 return@withContext parsearProbeDufs(body)
                             }
-                            in 500..599 -> ultimoResultado = ProbeResult.InvalidServer
-                            else -> return@withContext ProbeResult.InvalidServer
+                            in 500..599 -> {
+                                CarpinchoLog.w("DufsClient", "Probe HTTP ${resp.code} en $testUrl")
+                                ultimoResultado = ProbeResult.InvalidServer
+                            }
+                            else -> {
+                                CarpinchoLog.w("DufsClient", "Probe HTTP ${resp.code} en $testUrl")
+                                return@withContext ProbeResult.InvalidServer
+                            }
                         }
                     }
                 } catch (e: CancellationException) {
                     throw e
-                } catch (_: IOException) {
+                } catch (e: IOException) {
+                    CarpinchoLog.w("DufsClient", "Probe falló en $testUrl: ${e.javaClass.simpleName}: ${e.message}")
                     ultimoResultado = ProbeResult.Unreachable
                 }
                 if (intento < 2) delay(RETRY_DELAY_MS)
@@ -186,6 +197,7 @@ class OkHttpDufsClient(
         val credsRespaldo = respaldo?.let { UrlAuthHelper.despojarAuthUrl(it).credenciales }
         val credsEfectivas = creds ?: credsHost ?: credsRespaldo
         val candidatos = UrlAuthHelper.construirCandidatosConexion(host, respaldo, puertos)
+        CarpinchoLog.d("DufsClient", "Probando candidatos Dufs: ${candidatos.joinToString()}")
 
         if (candidatos.isEmpty()) {
             return ConnectionOutcome.Failed("🐊 La dirección '$host' no es válida. Revisá el host o puerto.")
