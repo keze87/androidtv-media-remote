@@ -243,9 +243,11 @@ class DataStoreAppPreferences(
                 actualizarBackupsBlobs(backups)
             }
             resultado
-        } catch (_: SerializationException) {
+        } catch (e: SerializationException) {
+            CarpinchoLog.e("DataStorePrefs", "Error deserializando servidores", e)
             emptyList()
-        } catch (_: IllegalArgumentException) {
+        } catch (e: IllegalArgumentException) {
+            CarpinchoLog.e("DataStorePrefs", "Payload inválido de servidores", e)
             emptyList()
         }
     }
