@@ -5,6 +5,12 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      prerelease:
+        description: "Marcar el release como prerelease"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -69,6 +75,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ steps.apk.outputs.path }}
+          prerelease: ${{ inputs.prerelease == true || contains(github.ref_name, '-') }}
           generate_release_notes: true
 
       - name: Clean up signing files
