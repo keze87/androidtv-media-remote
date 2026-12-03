@@ -390,6 +390,8 @@ class MainActivity : ComponentActivity() {
                                     onGuardarServidor = vm::guardarServidor,
                                     onEliminarServidor = vm::eliminarServidor,
                                     onAbrirLinks = abrirPestanaLinks,
+                                    onAbrirDragon = abrirPestanaDragon,
+                                    onAbrirRockola = abrirPestanaRockola,
                                     onSalirApp = { finish() },
                                 )
                             }
