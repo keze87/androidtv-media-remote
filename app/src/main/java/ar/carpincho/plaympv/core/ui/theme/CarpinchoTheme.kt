@@ -34,7 +34,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,12 +69,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Surface
+import ar.carpincho.plaympv.R
 import ar.carpincho.plaympv.core.media.SeekBarHelper
 import androidx.compose.material3.LocalContentColor as M3LocalContentColor
 import androidx.tv.material3.LocalContentColor as TvLocalContentColor
@@ -128,12 +137,68 @@ private val CarpinchoColorScheme =
         onError = Color.White,
     )
 
+@OptIn(ExperimentalTextApi::class)
+val FredokaFontFamily: FontFamily =
+    FontFamily(
+        Font(
+            resId = R.font.fredoka,
+            weight = FontWeight.Normal,
+            variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+        ),
+        Font(
+            resId = R.font.fredoka,
+            weight = FontWeight.Medium,
+            variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+        ),
+        Font(
+            resId = R.font.fredoka,
+            weight = FontWeight.SemiBold,
+            variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+        ),
+        Font(
+            resId = R.font.fredoka,
+            weight = FontWeight.Bold,
+            variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+        ),
+        Font(
+            resId = R.font.fredoka,
+            weight = FontWeight.Black,
+            variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+        ),
+    )
+
+private val CarpinchoTypography: Typography =
+    Typography().let { base ->
+        Typography(
+            displayLarge = base.displayLarge.copy(fontFamily = FredokaFontFamily),
+            displayMedium = base.displayMedium.copy(fontFamily = FredokaFontFamily),
+            displaySmall = base.displaySmall.copy(fontFamily = FredokaFontFamily),
+            headlineLarge = base.headlineLarge.copy(fontFamily = FredokaFontFamily),
+            headlineMedium = base.headlineMedium.copy(fontFamily = FredokaFontFamily),
+            headlineSmall = base.headlineSmall.copy(fontFamily = FredokaFontFamily),
+            titleLarge = base.titleLarge.copy(fontFamily = FredokaFontFamily),
+            titleMedium = base.titleMedium.copy(fontFamily = FredokaFontFamily),
+            titleSmall = base.titleSmall.copy(fontFamily = FredokaFontFamily),
+            bodyLarge = base.bodyLarge.copy(fontFamily = FredokaFontFamily),
+            bodyMedium = base.bodyMedium.copy(fontFamily = FredokaFontFamily),
+            bodySmall = base.bodySmall.copy(fontFamily = FredokaFontFamily),
+            labelLarge = base.labelLarge.copy(fontFamily = FredokaFontFamily),
+            labelMedium = base.labelMedium.copy(fontFamily = FredokaFontFamily),
+            labelSmall = base.labelSmall.copy(fontFamily = FredokaFontFamily),
+        )
+    }
+
 @Composable
 fun CarpinchoTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = CarpinchoColorScheme,
-        content = content,
-    )
+        typography = CarpinchoTypography,
+    ) {
+        ProvideTextStyle(
+            value = LocalTextStyle.current.copy(fontFamily = FredokaFontFamily),
+            content = content,
+        )
+    }
 }
 
 /**
