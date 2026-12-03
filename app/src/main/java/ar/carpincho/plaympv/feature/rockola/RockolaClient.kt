@@ -38,6 +38,8 @@ interface RockolaWsSession {
         songEnded: Boolean? = null,
     )
 
+    fun enviarClaim() {}
+
     fun liberar()
 }
 
@@ -80,6 +82,7 @@ interface RockolaApi {
     fun conectarLocalPlayerWs(
         apiBaseUrl: String,
         listener: RockolaWsListener,
+        reclamarAlAbrir: Boolean = true,
     ): RockolaWsSession
 }
 
@@ -203,6 +206,7 @@ class OkHttpRockolaClient(
     override fun conectarLocalPlayerWs(
         apiBaseUrl: String,
         listener: RockolaWsListener,
+        reclamarAlAbrir: Boolean,
     ): RockolaWsSession {
         val wsUrl = RockolaUrlHelper.construirUrlWs(apiBaseUrl)
         var cerrandoManual = false
@@ -216,7 +220,9 @@ class OkHttpRockolaClient(
                         webSocket: WebSocket,
                         response: Response,
                     ) {
-                        webSocket.send("""{"type":"local_player_claim"}""")
+                        if (reclamarAlAbrir) {
+                            webSocket.send("""{"type":"local_player_claim"}""")
+                        }
                         listener.onConectado()
                     }
 
@@ -298,6 +304,10 @@ class OkHttpRockolaClient(
                         ),
                     )
                 ws.send(msg)
+            }
+
+            override fun enviarClaim() {
+                ws.send("""{"type":"local_player_claim"}""")
             }
 
             override fun liberar() {

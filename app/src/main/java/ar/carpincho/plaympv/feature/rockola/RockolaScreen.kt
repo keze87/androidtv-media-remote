@@ -101,6 +101,7 @@ fun RockolaScreen(
     onFocoItem: (String) -> Unit,
     onLimpiarInfoMensaje: () -> Unit,
     onReintentarWs: () -> Unit = {},
+    onReclamarAudio: () -> Unit = {},
     onManejarTeclaMedia: (Int) -> Boolean = { false },
     onNavegarAtras: () -> Boolean,
 ) {
@@ -268,6 +269,54 @@ fun RockolaScreen(
                 }
 
                 Spacer(Modifier.height(14.dp))
+
+                if (uiState.desalojadoDeAudio && !uiState.esLocalPlayer && uiState.apiBaseUrl.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .background(CarpinchoColors.AmberMielSoft, RoundedCornerShape(12.dp))
+                                .border(1.dp, CarpinchoColors.AmberMiel.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Otro cliente o el servidor tomó el control del audio.",
+                            color = CarpinchoColors.AmberMiel,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        CarpinchoTvButton(onClick = onReclamarAudio) {
+                            Text("Tomar control del audio", fontSize = 12.sp)
+                        }
+                    }
+                }
+
+                if (uiState.desalojadoDeAudio && !uiState.esLocalPlayer && uiState.apiBaseUrl.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .background(CarpinchoColors.AmberMielSoft, RoundedCornerShape(12.dp))
+                                .border(1.dp, CarpinchoColors.AmberMiel.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Otro cliente o el servidor tomó el control del audio.",
+                            color = CarpinchoColors.AmberMiel,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        CarpinchoTvButton(onClick = onReclamarAudio) {
+                            Text("Tomar control del audio", fontSize = 12.sp)
+                        }
+                    }
+                }
 
                 if (uiState.wsReconectando && !uiState.wsConectado && uiState.apiBaseUrl.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))

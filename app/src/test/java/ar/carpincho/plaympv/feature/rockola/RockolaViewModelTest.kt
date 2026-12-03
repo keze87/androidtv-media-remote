@@ -100,6 +100,8 @@ class RockolaViewModelTest {
         var wsConnectCount = 0
         var liberadaWs = false
         var songEndedEnviados = 0
+        var ultimoReclamarAlAbrir: Boolean? = null
+        var claimsManuales = 0
 
         override suspend fun buscarServidorActivo(
             servidores: List<ServidorConfig>,
@@ -129,8 +131,10 @@ class RockolaViewModelTest {
         override fun conectarLocalPlayerWs(
             apiBaseUrl: String,
             listener: RockolaWsListener,
+            reclamarAlAbrir: Boolean,
         ): RockolaWsSession {
             wsConnectCount++
+            ultimoReclamarAlAbrir = reclamarAlAbrir
             wsListener = listener
             wsListeners += listener
             return object : RockolaWsSession {
@@ -141,6 +145,10 @@ class RockolaViewModelTest {
                     songEnded: Boolean?,
                 ) {
                     if (songEnded == true) songEndedEnviados++
+                }
+
+                override fun enviarClaim() {
+                    claimsManuales++
                 }
 
                 override fun liberar() {
@@ -419,6 +427,72 @@ class RockolaViewModelTest {
                 assertEquals("seek", cmd.cmd)
                 assertEquals(10.0, cmd.amount ?: -1.0, 0.01)
                 assertEquals(60.0, engine.ultimoSeekAbs ?: -1.0, 0.01)
+            } finally {
+                vm.desconectarLocalPlayer()
+                runCurrent()
+            }
+        }
+
+    @Test
+    fun `si es desalojado actualiza las letras cuando cambia la cancion`() =
+        runTest(testDispatcher) {
+            val vm = RockolaViewModel(api, engine)
+            try {
+                vm.conectarEnServidor("http://192.168.1.10:17290/api/v1", "MediaPC")
+                runCurrent()
+                api.wsListener?.onConectado()
+                api.wsListener?.onClaimResultado(true)
+                api.wsListener?.onStateUpdate(RockolaRemoteState(currentTrack = "/music/t1.mp3", duration = 200.0))
+                runCurrent()
+
+                api.wsListener?.onEvicted("replaced")
+                runCurrent()
+                assertFalse(vm.uiState.value.esLocalPlayer)
+
+                api.letraFake = "[00:01.00]Nueva letra tema 2"
+                api.wsListener?.onStateUpdate(RockolaRemoteState(currentTrack = "/music/t2.mp3", duration = 180.0))
+                runCurrent()
+
+                assertEquals(listOf("Nueva letra tema 2"), vm.uiState.value.letrasActuales.map { it.text })
+            } finally {
+                vm.desconectarLocalPlayer()
+                runCurrent()
+            }
+        }
+
+    @Test
+    fun `si es desalojado no vuelve a reclamar al reconectar y solo reclama con reclamarControlAudio`() =
+        runTest(testDispatcher) {
+            val vm = RockolaViewModel(api, engine)
+            try {
+                vm.conectarEnServidor("http://192.168.1.10:17290/api/v1", "MediaPC")
+                runCurrent()
+                assertEquals(true, api.ultimoReclamarAlAbrir)
+                api.wsListener?.onConectado()
+                api.wsListener?.onClaimResultado(true)
+                runCurrent()
+
+                api.wsListener?.onEvicted("replaced")
+                runCurrent()
+                assertTrue(vm.uiState.value.desalojadoDeAudio)
+                assertFalse(vm.uiState.value.esLocalPlayer)
+
+                // Reconexión manual o automática no debe reclamar audio automáticamente
+                vm.reintentarConexionWs()
+                runCurrent()
+                assertEquals(false, api.ultimoReclamarAlAbrir)
+                api.wsListener?.onConectado()
+                runCurrent()
+                assertTrue(vm.uiState.value.desalojadoDeAudio)
+
+                // Al presionar el botón, envía claim manual y limpia el estado de desalojo
+                vm.reclamarControlAudio()
+                runCurrent()
+                assertEquals(1, api.claimsManuales)
+                api.wsListener?.onClaimResultado(true)
+                runCurrent()
+                assertTrue(vm.uiState.value.esLocalPlayer)
+                assertFalse(vm.uiState.value.desalojadoDeAudio)
             } finally {
                 vm.desconectarLocalPlayer()
                 runCurrent()
