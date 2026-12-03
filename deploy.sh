@@ -29,16 +29,50 @@ while IFS= read -r line; do
   fi
 done < <(adb devices -l)
 
+TARGETS=()
+LABELS=()
+
+if (( ${#SERIALS[@]} > 0 )); then
+  LABELS+=("Todos los dispositivos conectados (${#SERIALS[@]}) [por defecto]")
+fi
+
+for i in "${!SERIALS[@]}"; do
+  serial="${SERIALS[$i]}"
+  model_info=""
+  line=$(adb devices -l | grep -F "$serial" | head -n 1 || true)
+  model=$(grep -oE 'model:[^ ]+' <<< "$line" | cut -d: -f2 || true)
+  if [[ "$serial" == *:* ]]; then
+    tipo="TCP"
+  else
+    tipo="USB"
+  fi
+  LABELS+=("[$tipo] $serial${model:+ ($model)}")
+done
+
 LABELS+=("Conectar nuevo dispositivo por TCP...")
 LABELS+=("Salir")
 
-echo "Seleccioná el dispositivo destino:"
-PS3="Opción: "
-TARGET=""
+echo "Seleccioná el dispositivo destino (Enter para instalar en todos):"
+for i in "${!LABELS[@]}"; do
+  echo "$((i + 1))) ${LABELS[$i]}"
+done
 
-select opt in "${LABELS[@]}"; do
-  idx=$((REPLY - 1))
+while true; do
+  read -rp "Opción [1]: " reply
+  reply="${reply:-1}"
 
+  if ! [[ "$reply" =~ ^[0-9]+$ ]]; then
+    echo "Opción inválida, intentá de nuevo."
+    continue
+  fi
+
+  idx=$((reply - 1))
+  if (( idx < 0 || idx >= ${#LABELS[@]} )); then
+    echo "Opción inválida, intentá de nuevo."
+    continue
+  fi
+
+  opt="${LABELS[$idx]}"
   if [[ "$opt" == "Salir" ]]; then
     exit 0
   elif [[ "$opt" == "Conectar nuevo dispositivo por TCP..." ]]; then
@@ -53,17 +87,19 @@ select opt in "${LABELS[@]}"; do
       echo "Error: No se pudo conectar a $input_addr."
       exit 1
     fi
-    TARGET="$input_addr"
+    TARGETS=("$input_addr")
     break
-  elif (( idx >= 0 && idx < ${#SERIALS[@]} )); then
-    TARGET="${SERIALS[$idx]}"
+  elif (( ${#SERIALS[@]} > 0 && idx == 0 )); then
+    TARGETS=("${SERIALS[@]}")
     break
   else
-    echo "Opción inválida, intentá de nuevo."
+    serial_idx=$(( ${#SERIALS[@]} > 0 ? idx - 1 : idx ))
+    TARGETS=("${SERIALS[$serial_idx]}")
+    break
   fi
 done
 
-echo "==> Target seleccionado: $TARGET"
+echo "==> Destinos seleccionados: ${TARGETS[*]}"
 echo "==> Compilando el módulo :app (Release)..."
 chmod +x ./gradlew
 ./gradlew --stacktrace :app:assembleRelease
@@ -73,7 +109,9 @@ if [[ ! -f "$APK_PATH" ]]; then
   exit 1
 fi
 
-echo "==> Instalando $APK_PATH en $TARGET..."
-adb -s "$TARGET" install -r "$APK_PATH"
+for target in "${TARGETS[@]}"; do
+  echo "==> Instalando $APK_PATH en $target..."
+  adb -s "$target" install -r "$APK_PATH"
+done
 
 echo "==> ¡Instalación completada!"
