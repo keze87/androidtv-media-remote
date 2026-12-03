@@ -32,10 +32,10 @@
 
 ## 2. Resultados de herramientas (Fase 0)
 
-> Nota de entorno: Gradle `8.11.1` falla en el sistema si corre con JDK 27 (`27.0.1.1`). Todas las corridas se ejecutaron con `JAVA_HOME=/usr/lib/jvm/java-21-openjdk`.
+> Nota de entorno: la auditoría original se corrió con JDK 21 (`JAVA_HOME` apuntando a JDK 21).
 
 ### 2.1 Tests unitarios y cobertura (Kover `0.9.1`)
-- Comando: `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew testDebugUnitTest koverXmlReportDebug koverHtmlReportDebug`
+- Comando: `./gradlew testDebugUnitTest koverXmlReportDebug koverHtmlReportDebug`
 - Resultado: **21 suites, 95 tests, 0 fallos, 0 errores, 0 omitidos**.
 - Desglose por paquete (Kover XML `app/build/reports/kover/reportDebug.xml`):
 
@@ -74,7 +74,7 @@ Puntos ciegos críticos dentro de `data/` y `ui/` (lógica testeable hoy sin cob
 - `UnusedResources`: **0**.
 
 ### 2.3 Warnings del compilador Kotlin (`-PwarningsAsErrors=true`)
-- Comando: `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew compileDebugKotlin --rerun-tasks -PwarningsAsErrors=true`
+- Comando: `./gradlew compileDebugKotlin --rerun-tasks -PwarningsAsErrors=true`
 - Resultado: falla por **2 warnings** tratados como error:
   1. `YouTubeAuthActivity.kt:79:17`: `'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.`
   2. `YouTubeEmbedActivity.kt:281:17`: `'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.`
