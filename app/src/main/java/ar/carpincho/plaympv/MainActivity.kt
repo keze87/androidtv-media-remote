@@ -696,6 +696,7 @@ class MainActivity : ComponentActivity() {
                             onFocoItem = rockolaVm::registrarFoco,
                             onLimpiarInfoMensaje = rockolaVm::limpiarInfoMensaje,
                             onReintentarWs = rockolaVm::reintentarConexionWs,
+                            onReclamarAudio = rockolaVm::reclamarControlAudio,
                             onManejarTeclaMedia = rockolaVm::manejarTeclaMedia,
                             onNavegarAtras = rockolaVm::navegarAtras,
                         )

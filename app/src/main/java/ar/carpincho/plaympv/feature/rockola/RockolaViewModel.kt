@@ -35,6 +35,7 @@ data class RockolaUiState(
     val wsConectado: Boolean = false,
     val wsReconectando: Boolean = false,
     val esLocalPlayer: Boolean = false,
+    val desalojadoDeAudio: Boolean = false,
     val errorMensaje: String? = null,
     val infoMensaje: String? = null,
     val tracks: List<RockolaTrackItem> = emptyList(),
@@ -256,7 +257,10 @@ class RockolaViewModel(
         }
     }
 
-    private fun conectarWs(apiBaseUrl: String) {
+    private fun conectarWs(
+        apiBaseUrl: String,
+        reclamar: Boolean = !_uiState.value.desalojadoDeAudio,
+    ) {
         reconnectJob?.cancel()
         reconnectJob = null
         tickerJob?.cancel()
@@ -271,6 +275,7 @@ class RockolaViewModel(
         wsSession =
             rockolaApi.conectarLocalPlayerWs(
                 apiBaseUrl = apiBaseUrl,
+                reclamarAlAbrir = reclamar,
                 listener =
                     object : RockolaWsListener {
                         override fun onConectado() {
@@ -313,7 +318,13 @@ class RockolaViewModel(
             }
             is RockolaWsEvent.ClaimResultado -> {
                 if (evento.ok) {
-                    _uiState.update { it.copy(esLocalPlayer = true) }
+                    _uiState.update {
+                        it.copy(
+                            esLocalPlayer = true,
+                            desalojadoDeAudio = false,
+                            infoMensaje = null,
+                        )
+                    }
                     iniciarTickerPosicion()
                     val st = _uiState.value.remoteState
                     st.currentTrack?.let { cur ->
@@ -334,12 +345,12 @@ class RockolaViewModel(
             }
             is RockolaWsEvent.Evicted -> {
                 audioEngine?.detener()
-                trackCargadoPath = null
                 tickerJob?.cancel()
                 _uiState.update {
                     it.copy(
                         esLocalPlayer = false,
-                        infoMensaje = "Otro cliente o el servidor tomó el control del audio.",
+                        desalojadoDeAudio = true,
+                        infoMensaje = null,
                     )
                 }
             }
@@ -366,6 +377,16 @@ class RockolaViewModel(
         }
         if (!_uiState.value.esLocalPlayer) {
             _uiState.update { it.copy(posicionActualSeg = state.timePos) }
+            val nuevoTrackVisor = state.currentTrack
+            if (nuevoTrackVisor != null && nuevoTrackVisor != trackCargadoPath) {
+                trackCargadoPath = nuevoTrackVisor
+                cargarLetrasTrack(apiBaseUrl, nuevoTrackVisor)
+            } else if (nuevoTrackVisor == null && trackCargadoPath != null) {
+                trackCargadoPath = null
+                _uiState.update {
+                    it.copy(letrasActuales = emptyList(), posicionActualSeg = 0.0, duracionActualSeg = 0.0)
+                }
+            }
             return
         }
         val nuevoTrack = state.currentTrack
@@ -393,7 +414,20 @@ class RockolaViewModel(
         val apiBase = _uiState.value.apiBaseUrl
         if (apiBase.isBlank()) return
         reconnectAttempts = 0
-        conectarWs(apiBase)
+        conectarWs(apiBase, reclamar = !_uiState.value.desalojadoDeAudio)
+    }
+
+    fun reclamarControlAudio() {
+        val apiBase = _uiState.value.apiBaseUrl
+        if (apiBase.isBlank()) return
+        _uiState.update { it.copy(desalojadoDeAudio = false, infoMensaje = null) }
+        val sesion = wsSession
+        if (_uiState.value.wsConectado && sesion != null) {
+            sesion.enviarClaim()
+        } else {
+            reconnectAttempts = 0
+            conectarWs(apiBase, reclamar = true)
+        }
     }
 
     private fun programarReconexionWs(apiBaseUrl: String) {
