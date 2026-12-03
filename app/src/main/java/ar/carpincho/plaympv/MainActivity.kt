@@ -433,6 +433,7 @@ class MainActivity : ComponentActivity() {
                             ScreenMode.SERVER_MODE_CHOICE -> {
                                 ServerModeChoiceScreen(
                                     serverAlias = uiState.serverAliasConectado.ifBlank { "Servidor" },
+                                    dufsDisponible = uiState.urlBase.isNotBlank(),
                                     linksDisponible = !uiState.linksApiBaseDisponible.isNullOrBlank(),
                                     dragonDisponible = !uiState.dragonApiBaseDisponible.isNullOrBlank(),
                                     rockolaDisponible = !uiState.rockolaApiBaseDisponible.isNullOrBlank(),

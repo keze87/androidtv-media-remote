@@ -398,4 +398,30 @@ class RockolaViewModelTest {
             vm.desconectarLocalPlayer()
             runCurrent()
         }
+
+    @Test
+    fun `adelantarORetroceder actualiza engine local y envia seek`() =
+        runTest(testDispatcher) {
+            val vm = RockolaViewModel(api, engine)
+            try {
+                vm.conectarEnServidor("http://192.168.1.10:17290/api/v1", "MediaPC")
+                runCurrent()
+                api.wsListener?.onConectado()
+                api.wsListener?.onClaimResultado(true)
+                api.wsListener?.onStateUpdate(RockolaRemoteState(currentTrack = "/music/t1.mp3", duration = 200.0))
+                runCurrent()
+
+                vm.buscarPosicion(50.0)
+                vm.adelantarORetroceder(10.0)
+                runCurrent()
+
+                val cmd = api.comandosEnviados.last()
+                assertEquals("seek", cmd.cmd)
+                assertEquals(10.0, cmd.amount ?: -1.0, 0.01)
+                assertEquals(60.0, engine.ultimoSeekAbs ?: -1.0, 0.01)
+            } finally {
+                vm.desconectarLocalPlayer()
+                runCurrent()
+            }
+        }
 }

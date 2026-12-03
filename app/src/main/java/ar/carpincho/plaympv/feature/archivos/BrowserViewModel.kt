@@ -222,7 +222,12 @@ class BrowserViewModel(
                     prefs.guardarUltimoServidorId(servidor.id)
                     _uiState.update { it.copy(ultimoServidorId = servidor.id) }
                 }
-                procesarResultadoConexion(resultado, servidor.credenciales())
+                procesarResultadoConexion(
+                    outcome = resultado,
+                    credsIniciales = servidor.credenciales(),
+                    servidorObjetivo = servidor,
+                    hostManual = null,
+                )
             }
     }
 
@@ -256,7 +261,12 @@ class BrowserViewModel(
                         respaldo = null,
                         creds = creds,
                     )
-                procesarResultadoConexion(resultado, creds)
+                procesarResultadoConexion(
+                    outcome = resultado,
+                    credsIniciales = creds,
+                    servidorObjetivo = null,
+                    hostManual = hostExpandido,
+                )
             }
     }
 
@@ -278,6 +288,8 @@ class BrowserViewModel(
     private suspend fun procesarResultadoConexion(
         outcome: ConnectionOutcome,
         credsIniciales: Credenciales?,
+        servidorObjetivo: ServidorConfig?,
+        hostManual: String?,
     ) {
         when (outcome) {
             is ConnectionOutcome.Success -> {
@@ -324,15 +336,66 @@ class BrowserViewModel(
                 }
             }
             is ConnectionOutcome.Failed -> {
-                _uiState.update {
-                    it.copy(
-                        conectando = false,
-                        estadoConexionTexto = null,
-                        errorMensaje = outcome.mensaje,
+                val fallback =
+                    descubrirServiciosSinDufs(
+                        servidorObjetivo = servidorObjetivo,
+                        hostManual = hostManual,
                     )
+                if (fallback != null) {
+                    val (servicios, alias) = fallback
+                    if (servidorObjetivo != null) {
+                        prefs.guardarUltimoServidorId(servidorObjetivo.id)
+                    }
+                    _uiState.update {
+                        it.copy(
+                            screen = ScreenMode.SERVER_MODE_CHOICE,
+                            conectando = false,
+                            estadoConexionTexto = null,
+                            errorMensaje = null,
+                            urlBase = "",
+                            urlActual = "",
+                            credsActivas = null,
+                            ultimoServidorId = servidorObjetivo?.id ?: it.ultimoServidorId,
+                            linksApiBaseDisponible = servicios.linksApiBase,
+                            dragonApiBaseDisponible = null,
+                            rockolaApiBaseDisponible = servicios.rockolaApiBase,
+                            serverAliasConectado = servicios.aliasSugerido ?: alias,
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            conectando = false,
+                            estadoConexionTexto = null,
+                            errorMensaje = outcome.mensaje,
+                        )
+                    }
                 }
             }
         }
+    }
+
+    private suspend fun descubrirServiciosSinDufs(
+        servidorObjetivo: ServidorConfig?,
+        hostManual: String?,
+    ): Pair<ServiciosDisponibles, String>? {
+        val prober = suiteDiscovery ?: return null
+        val objetivos =
+            listOfNotNull(
+                servidorObjetivo?.host?.takeIf { it.isNotBlank() },
+                servidorObjetivo?.respaldo?.takeIf { it.isNotBlank() && it != servidorObjetivo.host },
+                hostManual?.takeIf { it.isNotBlank() },
+            )
+        for (raw in objetivos) {
+            val host = UrlAuthHelper.extraerHostSinPuerto(raw) ?: raw.substringBefore(':').trim()
+            if (host.isBlank()) continue
+            val alias = servidorObjetivo?.alias?.takeIf { it.isNotBlank() } ?: host
+            val servicios = prober.descubrirEnHost(host = host, alias = alias, servidor = servidorObjetivo)
+            if (!servicios.linksApiBase.isNullOrBlank() || !servicios.rockolaApiBase.isNullOrBlank()) {
+                return servicios to alias
+            }
+        }
+        return null
     }
 
     fun responderRetomar(retomar: Boolean) {

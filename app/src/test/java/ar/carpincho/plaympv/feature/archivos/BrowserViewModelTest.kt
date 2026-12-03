@@ -832,4 +832,39 @@ class BrowserViewModelTest {
             advanceUntilIdle()
             assertEquals(listOf("5000"), api.ultimoPuertosConsultados)
         }
+
+    @Test
+    fun `conectarServidor sin Dufs abre seleccion de servicio sin Dufs ni Dragon`() =
+        runTest {
+            val api =
+                FakeDufsApi().apply {
+                    resultadoConexion = ConnectionOutcome.Failed("Dufs caído")
+                }
+            val discovery =
+                ar.carpincho.plaympv.core.discovery.SuiteServiceProber { _, alias, _ ->
+                    ar.carpincho.plaympv.core.discovery.ServiciosDisponibles(
+                        linksApiBase = "http://192.168.1.99:17292/api",
+                        dragonApiBase = "http://192.168.1.99:17296/api",
+                        rockolaApiBase = "http://192.168.1.99:17290/api/v1",
+                        aliasSugerido = alias,
+                    )
+                }
+            val vm =
+                BrowserViewModel(
+                    dufsApi = api,
+                    prefs = FakePrefs(listOf(testServer)),
+                    suiteDiscovery = discovery,
+                    subnetProvider = { "192.168.1." },
+                )
+
+            vm.conectarServidor(testServer)
+            advanceUntilIdle()
+
+            val st = vm.uiState.value
+            assertEquals(ScreenMode.SERVER_MODE_CHOICE, st.screen)
+            assertEquals("", st.urlBase)
+            assertEquals("http://192.168.1.99:17292/api", st.linksApiBaseDisponible)
+            assertEquals("http://192.168.1.99:17290/api/v1", st.rockolaApiBaseDisponible)
+            assertNull(st.dragonApiBaseDisponible)
+        }
 }
