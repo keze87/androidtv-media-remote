@@ -1,4 +1,4 @@
-# El Quincho del Carpincho (`PlayMPV`)
+# El Quincho del Carpincho
 
 Aplicación Android TV (Jetpack Compose + Compose TV) que unifica los módulos principales de la suite del Carpincho más el reproductor/login integrado de YouTube.
 
