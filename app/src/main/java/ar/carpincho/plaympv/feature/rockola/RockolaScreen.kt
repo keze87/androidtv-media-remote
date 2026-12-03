@@ -324,6 +324,7 @@ fun RockolaScreen(
                             onSiguiente = onSiguiente,
                             onAlternarFavorito = onAlternarFavorito,
                             onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
+                            onBuscarPosicion = onBuscarPosicion,
                         )
                     } else if (esPantallaAncha) {
                         Row(

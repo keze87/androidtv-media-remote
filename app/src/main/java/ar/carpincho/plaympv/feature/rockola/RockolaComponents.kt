@@ -60,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -441,6 +442,97 @@ internal fun RockolaQueueList(
 }
 
 @Composable
+internal fun RockolaSeekBar(
+    posSec: Double,
+    durSec: Double,
+    posFmt: String,
+    durFmt: String,
+    seekbarFocus: FocusRequester,
+    downFocus: FocusRequester,
+    onBuscarPosicion: (Double) -> Unit,
+    onAlternarPausa: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        var seekbarFocused by remember { mutableStateOf(false) }
+        var seekbarWidthPx by remember { mutableIntStateOf(0) }
+        val frac = if (durSec > 0.0) (posSec / durSec).toFloat().coerceIn(0f, 1f) else 0f
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(28.dp)
+                    .onSizeChanged { seekbarWidthPx = it.width }
+                    .focusRequester(seekbarFocus)
+                    .focusProperties { down = downFocus }
+                    .onFocusChanged { seekbarFocused = it.isFocused }
+                    .focusable()
+                    .onPreviewKeyEvent { keyEvent ->
+                        if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when (keyEvent.nativeKeyEvent.keyCode) {
+                            android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
+                                onBuscarPosicion((posSec - 10.0).coerceAtLeast(0.0))
+                                true
+                            }
+                            android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                                onBuscarPosicion((posSec + 10.0).coerceAtMost(durSec))
+                                true
+                            }
+                            android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                            android.view.KeyEvent.KEYCODE_ENTER,
+                            -> {
+                                onAlternarPausa()
+                                true
+                            }
+                            else -> false
+                        }
+                    }.pointerInput(durSec, seekbarWidthPx) {
+                        if (durSec <= 0.0 || seekbarWidthPx <= 0) return@pointerInput
+                        detectTapGestures { offset ->
+                            val ratio = (offset.x / seekbarWidthPx.toFloat()).coerceIn(0f, 1f)
+                            onBuscarPosicion(durSec * ratio)
+                        }
+                    },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(if (seekbarFocused) 10.dp else 6.dp)
+                        .clip(CircleShape)
+                        .background(CarpinchoColors.HairlineStrong)
+                        .then(
+                            if (seekbarFocused) {
+                                Modifier.border(1.5.dp, CarpinchoColors.AmberMiel, CircleShape)
+                            } else {
+                                Modifier
+                            },
+                        ),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(frac)
+                            .fillMaxHeight()
+                            .background(CarpinchoColors.AmberMiel),
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(posFmt, color = CarpinchoColors.TextSecondary, fontSize = 11.sp)
+            Text(durFmt, color = CarpinchoColors.TextSecondary, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
 internal fun RockolaNowPlayingPanel(
     uiState: RockolaUiState,
     track: RockolaTrackItem?,
@@ -557,78 +649,19 @@ internal fun RockolaNowPlayingPanel(
         val posFmt = MediaInspector.formatearDuracion((pos * 1000.0).toLong()) ?: "0:00"
         val durFmt = MediaInspector.formatearDuracion((dur * 1000.0).toLong()) ?: track.durationStr
 
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            var seekbarFocused by remember { mutableStateOf(false) }
-            var seekbarWidthPx by remember { mutableIntStateOf(0) }
-            val frac = if (dur > 0.0) (pos / dur).toFloat().coerceIn(0f, 1f) else 0f
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(20.dp)
-                        .onSizeChanged { seekbarWidthPx = it.width }
-                        .onFocusChanged { seekbarFocused = it.isFocused }
-                        .focusable()
-                        .onPreviewKeyEvent { keyEvent ->
-                            if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                            when (keyEvent.nativeKeyEvent.keyCode) {
-                                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
-                                    onBuscarPosicion((pos - 10.0).coerceAtLeast(0.0))
-                                    true
-                                }
-                                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                                    onBuscarPosicion((pos + 10.0).coerceAtMost(dur))
-                                    true
-                                }
-                                android.view.KeyEvent.KEYCODE_DPAD_CENTER,
-                                android.view.KeyEvent.KEYCODE_ENTER,
-                                -> {
-                                    onAlternarPausa()
-                                    true
-                                }
-                                else -> false
-                            }
-                        }.pointerInput(dur, seekbarWidthPx) {
-                            if (dur <= 0.0 || seekbarWidthPx <= 0) return@pointerInput
-                            detectTapGestures { offset ->
-                                val ratio = (offset.x / seekbarWidthPx.toFloat()).coerceIn(0f, 1f)
-                                onBuscarPosicion(dur * ratio)
-                            }
-                        },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(if (seekbarFocused) 8.dp else 6.dp)
-                            .clip(CircleShape)
-                            .background(CarpinchoColors.HairlineStrong)
-                            .then(
-                                if (seekbarFocused) {
-                                    Modifier.border(1.dp, CarpinchoColors.AmberMiel, CircleShape)
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth(frac)
-                                .fillMaxHeight()
-                                .background(CarpinchoColors.AmberMiel),
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(posFmt, color = CarpinchoColors.TextSecondary, fontSize = 11.sp)
-                Text(durFmt, color = CarpinchoColors.TextSecondary, fontSize = 11.sp)
-            }
-        }
+        val seekbarFocus = remember { FocusRequester() }
+        val playPauseFocus = remember { FocusRequester() }
+
+        RockolaSeekBar(
+            posSec = pos,
+            durSec = dur,
+            posFmt = posFmt,
+            durFmt = durFmt,
+            seekbarFocus = seekbarFocus,
+            downFocus = playPauseFocus,
+            onBuscarPosicion = onBuscarPosicion,
+            onAlternarPausa = onAlternarPausa,
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -638,6 +671,7 @@ internal fun RockolaNowPlayingPanel(
             CarpinchoTvButton(
                 onClick = onAnterior,
                 contentPadding = PaddingValues(10.dp),
+                modifier = Modifier.focusProperties { up = seekbarFocus },
             ) {
                 Icon(Icons.Rounded.SkipPrevious, contentDescription = "Anterior", modifier = Modifier.size(20.dp))
             }
@@ -646,6 +680,10 @@ internal fun RockolaNowPlayingPanel(
                 containerColor = CarpinchoColors.AmberMiel,
                 contentColor = CarpinchoColors.BgCanvas,
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                modifier =
+                    Modifier
+                        .focusRequester(playPauseFocus)
+                        .focusProperties { up = seekbarFocus },
             ) {
                 Icon(
                     imageVector = if (uiState.remoteState.paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
@@ -656,6 +694,7 @@ internal fun RockolaNowPlayingPanel(
             CarpinchoTvButton(
                 onClick = onSiguiente,
                 contentPadding = PaddingValues(10.dp),
+                modifier = Modifier.focusProperties { up = seekbarFocus },
             ) {
                 Icon(Icons.Rounded.SkipNext, contentDescription = "Siguiente", modifier = Modifier.size(20.dp))
             }

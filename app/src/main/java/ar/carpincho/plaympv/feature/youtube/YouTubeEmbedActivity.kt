@@ -677,7 +677,7 @@ class YouTubeEmbedActivity : ComponentActivity() {
 
         val wv = webView ?: return
         if (cursorPressed) {
-            YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, MotionEvent.ACTION_MOVE, nx, ny, MotionEvent.BUTTON_PRIMARY)
+            YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, MotionEvent.ACTION_MOVE, nx, ny)
         } else {
             YouTubeCursorMouse.despacharHover(wv, nx, ny)
         }
@@ -695,7 +695,7 @@ class YouTubeEmbedActivity : ComponentActivity() {
         val now = SystemClock.uptimeMillis()
         cursorPressed = true
         cursorDownTimeMs = now
-        YouTubeCursorMouse.despacharTouch(wv, now, MotionEvent.ACTION_DOWN, x, y, MotionEvent.BUTTON_PRIMARY)
+        YouTubeCursorMouse.despacharTouch(wv, now, MotionEvent.ACTION_DOWN, x, y)
     }
 
     private fun finalizarPresionCursor(cancelar: Boolean = false) {
@@ -706,8 +706,12 @@ class YouTubeEmbedActivity : ComponentActivity() {
         cursorTickState.longValue++
 
         val wv = webView ?: return
+        if (!cancelar) {
+            YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, MotionEvent.ACTION_MOVE, x + 1f, y)
+            YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, MotionEvent.ACTION_MOVE, x, y)
+        }
         val action = if (cancelar) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP
-        YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, action, x, y, 0)
+        YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, action, x, y)
     }
 
     private fun ajustarZoomVideo(delta: Float) {
