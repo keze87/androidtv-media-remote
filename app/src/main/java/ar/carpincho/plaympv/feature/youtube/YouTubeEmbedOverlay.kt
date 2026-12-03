@@ -164,7 +164,17 @@ internal object YouTubeCursorMouse {
         y: Float,
         buttonState: Int,
     ) {
-        val ev = crearEvento(downTime, SystemClock.uptimeMillis(), action, x, y, buttonState)
+        val ev =
+            crearEvento(
+                downTime = downTime,
+                eventTime = SystemClock.uptimeMillis(),
+                action = action,
+                x = x,
+                y = y,
+                buttonState = buttonState,
+                toolType = MotionEvent.TOOL_TYPE_FINGER,
+                source = InputDevice.SOURCE_TOUCHSCREEN,
+            )
         webView.dispatchTouchEvent(ev)
         ev.recycle()
     }
@@ -175,7 +185,17 @@ internal object YouTubeCursorMouse {
         y: Float,
     ) {
         val now = SystemClock.uptimeMillis()
-        val ev = crearEvento(now, now, MotionEvent.ACTION_HOVER_MOVE, x, y, 0)
+        val ev =
+            crearEvento(
+                downTime = now,
+                eventTime = now,
+                action = MotionEvent.ACTION_HOVER_MOVE,
+                x = x,
+                y = y,
+                buttonState = 0,
+                toolType = MotionEvent.TOOL_TYPE_MOUSE,
+                source = InputDevice.SOURCE_MOUSE,
+            )
         webView.dispatchGenericMotionEvent(ev)
         ev.recycle()
     }
@@ -187,12 +207,14 @@ internal object YouTubeCursorMouse {
         x: Float,
         y: Float,
         buttonState: Int,
+        toolType: Int,
+        source: Int,
     ): MotionEvent {
         val props =
             arrayOf(
                 MotionEvent.PointerProperties().apply {
                     id = 0
-                    toolType = MotionEvent.TOOL_TYPE_MOUSE
+                    this.toolType = toolType
                 },
             )
         val coords =
@@ -200,7 +222,11 @@ internal object YouTubeCursorMouse {
                 MotionEvent.PointerCoords().apply {
                     this.x = x
                     this.y = y
-                    pressure = if (buttonState != 0) 1f else 0f
+                    val estaPresionado =
+                        action != MotionEvent.ACTION_UP &&
+                            action != MotionEvent.ACTION_CANCEL &&
+                            action != MotionEvent.ACTION_HOVER_MOVE
+                    pressure = if (estaPresionado) 1f else 0f
                     size = 1f
                 },
             )
@@ -217,7 +243,7 @@ internal object YouTubeCursorMouse {
             1f,
             0,
             0,
-            InputDevice.SOURCE_MOUSE,
+            source,
             0,
         )
     }

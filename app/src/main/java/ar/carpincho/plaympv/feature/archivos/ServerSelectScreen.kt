@@ -115,9 +115,6 @@ fun ServerSelectScreen(
                             ServerHeaderTitle(compacto = false)
                         }
                         ServerHeaderActions(
-                            onAbrirLinks = onAbrirLinks,
-                            onAbrirDragon = onAbrirDragon,
-                            onAbrirRockola = onAbrirRockola,
                             onAbrirManual = {
                                 onRefrescarSubred()
                                 mostrarManualDialog = true
@@ -130,9 +127,6 @@ fun ServerSelectScreen(
                         ServerHeaderTitle(compacto = true)
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                             ServerHeaderActions(
-                                onAbrirLinks = onAbrirLinks,
-                                onAbrirDragon = onAbrirDragon,
-                                onAbrirRockola = onAbrirRockola,
                                 onAbrirManual = {
                                     onRefrescarSubred()
                                     mostrarManualDialog = true

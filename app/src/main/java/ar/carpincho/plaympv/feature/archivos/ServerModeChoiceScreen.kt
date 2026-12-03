@@ -106,9 +106,6 @@ internal fun ServerHeaderTitle(compacto: Boolean) {
 
 @Composable
 internal fun ServerHeaderActions(
-    onAbrirLinks: () -> Unit,
-    onAbrirDragon: () -> Unit = {},
-    onAbrirRockola: () -> Unit = {},
     onAbrirManual: () -> Unit,
     onAbrirAgregar: () -> Unit,
 ) {
@@ -121,36 +118,6 @@ internal fun ServerHeaderActions(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CarpinchoTvButton(
-            onClick = onAbrirLinks,
-            containerColor = Color.Transparent,
-            borderColor = Color.Transparent,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Links", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
-        }
-        CarpinchoTvButton(
-            onClick = onAbrirRockola,
-            containerColor = Color.Transparent,
-            borderColor = Color.Transparent,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Icon(Icons.Rounded.MusicNote, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Rockola", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
-        }
-        CarpinchoTvButton(
-            onClick = onAbrirDragon,
-            containerColor = Color.Transparent,
-            borderColor = Color.Transparent,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Icon(Icons.Rounded.Movie, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Dr@gón", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
-        }
         CarpinchoTvButton(
             onClick = onAbrirManual,
             containerColor = Color.Transparent,
@@ -177,6 +144,7 @@ internal fun ServerHeaderActions(
 @Composable
 fun ServerModeChoiceScreen(
     serverAlias: String,
+    dufsDisponible: Boolean = true,
     linksDisponible: Boolean,
     dragonDisponible: Boolean,
     rockolaDisponible: Boolean = false,
@@ -206,7 +174,12 @@ fun ServerModeChoiceScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "SERVIDOR CONECTADO · ${serverAlias.uppercase()}",
+                        text =
+                            if (dufsDisponible) {
+                                "SERVIDOR CONECTADO · ${serverAlias.uppercase()}"
+                            } else {
+                                "SIN DUFS · ${serverAlias.uppercase()}"
+                            },
                         color = CarpinchoColors.AmberMiel,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -244,17 +217,19 @@ fun ServerModeChoiceScreen(
                                 ),
                             )
                         }
-                        add(
-                            ChoiceSpec(
-                                R.drawable.card_carpincho_archivos,
-                                "DUFS",
-                                "Archivos",
-                                "Carpetas, series, películas e imágenes del equipo.",
-                                Icons.Rounded.FolderOpen,
-                                onElegirArchivos,
-                            ),
-                        )
-                        if (dragonDisponible) {
+                        if (dufsDisponible) {
+                            add(
+                                ChoiceSpec(
+                                    R.drawable.card_carpincho_archivos,
+                                    "DUFS",
+                                    "Archivos",
+                                    "Carpetas, series, películas e imágenes del equipo.",
+                                    Icons.Rounded.FolderOpen,
+                                    onElegirArchivos,
+                                ),
+                            )
+                        }
+                        if (dufsDisponible && dragonDisponible) {
                             add(
                                 ChoiceSpec(
                                     R.drawable.card_carpincho_dragon,

@@ -108,6 +108,7 @@ class RockolaViewModel(
     private var wsSessionGen: Long = 0L
     private var trackCargadoPath: String? = null
     private var ultimoPausedEnviado: Boolean? = null
+    private var ultimoSeekLocalAtMs: Long = 0L
 
     private sealed interface RockolaWsEvent {
         val sessionGen: Long
@@ -323,6 +324,7 @@ class RockolaViewModel(
             is RockolaWsEvent.StateUpdate -> procesarStateUpdate(evento.apiBaseUrl, evento.state)
             is RockolaWsEvent.RemoteSeek -> {
                 if (!_uiState.value.esLocalPlayer) return
+                if (System.currentTimeMillis() - ultimoSeekLocalAtMs < 600L) return
                 if (evento.mode.equals("relative", ignoreCase = true)) {
                     audioEngine?.seekBySec(evento.amount)
                 } else {
@@ -456,9 +458,10 @@ class RockolaViewModel(
                     val pos = engine.posicionSeg()
                     val dur = engine.duracionSeg()
                     val paused = _uiState.value.remoteState.paused
+                    val enVentanaSeek = System.currentTimeMillis() - ultimoSeekLocalAtMs < 500L
                     _uiState.update {
                         it.copy(
-                            posicionActualSeg = pos,
+                            posicionActualSeg = if (enVentanaSeek) it.posicionActualSeg else pos,
                             duracionActualSeg = if (dur > 0.0) dur else it.duracionActualSeg,
                         )
                     }
@@ -505,12 +508,23 @@ class RockolaViewModel(
         val clamped = if (dur > 0.0) posSec.coerceIn(0.0, dur) else posSec.coerceAtLeast(0.0)
         _uiState.update { it.copy(posicionActualSeg = clamped) }
         if (_uiState.value.esLocalPlayer) {
+            ultimoSeekLocalAtMs = System.currentTimeMillis()
             audioEngine?.seekToSec(clamped)
         }
         enviarCmd(RockolaCommandPayload(cmd = "seek_absolute", amount = clamped))
     }
 
     fun adelantarORetroceder(deltaSec: Double) {
+        val dur = _uiState.value.duracionActualSeg
+        val nueva =
+            (_uiState.value.posicionActualSeg + deltaSec).let {
+                if (dur > 0.0) it.coerceIn(0.0, dur) else it.coerceAtLeast(0.0)
+            }
+        _uiState.update { it.copy(posicionActualSeg = nueva) }
+        if (_uiState.value.esLocalPlayer) {
+            ultimoSeekLocalAtMs = System.currentTimeMillis()
+            audioEngine?.seekBySec(deltaSec)
+        }
         enviarCmd(RockolaCommandPayload(cmd = "seek", amount = deltaSec))
     }
 
