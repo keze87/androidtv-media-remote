@@ -102,7 +102,7 @@ data class RockolaCommandPayload(
 
 @Serializable
 data class RockolaLocalPlayerUpdatePayload(
-    val type: String = "local_player_update",
+    val type: String,
     @SerialName("time_pos")
     val timePos: Double? = null,
     val duration: Double? = null,

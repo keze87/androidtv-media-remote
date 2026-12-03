@@ -169,6 +169,25 @@ class RockolaModelsTest {
     }
 
     @Test
+    fun `RockolaLocalPlayerUpdatePayload siempre serializa el campo type para el backend`() {
+        val raw =
+            ar.carpincho.plaympv.core.network.CarpinchoNetwork.json.encodeToString(
+                RockolaLocalPlayerUpdatePayload.serializer(),
+                RockolaLocalPlayerUpdatePayload(
+                    type = "local_player_update",
+                    timePos = 12.5,
+                    duration = 229.0,
+                    paused = false,
+                    songEnded = true,
+                ),
+            )
+        val obj = json.parseToJsonElement(raw).jsonObject
+        assertEquals("local_player_update", obj["type"]?.toString()?.trim('"'))
+        assertEquals("true", obj["song_ended"]?.toString())
+        assertEquals("12.5", obj["time_pos"]?.toString())
+    }
+
+    @Test
     fun `merge conserva campos omitidos en diffs parciales de state_update y limpia cuando llegan null`() {
         val inicial =
             json.decodeFromString<RockolaRemoteState>(

@@ -290,6 +290,7 @@ class OkHttpRockolaClient(
                 val msg =
                     json.encodeToString(
                         RockolaLocalPlayerUpdatePayload(
+                            type = "local_player_update",
                             timePos = timePos,
                             duration = duration,
                             paused = paused,
