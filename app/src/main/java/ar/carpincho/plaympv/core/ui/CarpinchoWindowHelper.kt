@@ -37,4 +37,16 @@ object CarpinchoWindowHelper {
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.systemBars())
     }
+
+    /** Activa o limpia `FLAG_KEEP_SCREEN_ON` para evitar que el salvapantallas corte la Rockola. */
+    fun actualizarMantenerPantallaEncendida(
+        window: Window,
+        mantenerEncendida: Boolean,
+    ) {
+        if (mantenerEncendida) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
 }

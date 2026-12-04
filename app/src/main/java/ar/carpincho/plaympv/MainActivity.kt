@@ -176,12 +176,31 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                LaunchedEffect(rockolaUiState.remoteState.paused, rockolaUiState.posicionActualSeg) {
+                val rockolaPosSegEntero = rockolaUiState.posicionActualSeg.toLong()
+                LaunchedEffect(rockolaUiState.remoteState.paused, rockolaPosSegEntero) {
                     PlayerMediaSessionHelper.actualizarEstado(
                         session = rockolaMediaSession,
                         enPausa = rockolaUiState.remoteState.paused,
-                        posSeg = rockolaUiState.posicionActualSeg.toLong(),
+                        posSeg = rockolaPosSegEntero,
                     )
+                }
+
+                val tieneAudioRockolaActivo =
+                    rockolaUiState.remoteState.currentTrack != null ||
+                        rockolaUiState.remoteState.isPlayingRadioAnnouncement ||
+                        rockolaUiState.remoteState.isSynthesizingRadio
+                val mantenerPantallaRockola =
+                    MainPlaybackHelper.debeMantenerPantallaEncendidaRockola(
+                        enTabRockola = modalState.tabActiva == AppTab.ROCKOLA,
+                        esLocalPlayer = rockolaUiState.esLocalPlayer,
+                        paused = rockolaUiState.remoteState.paused,
+                        tieneAudioActivo = tieneAudioRockolaActivo,
+                    )
+                DisposableEffect(mantenerPantallaRockola) {
+                    CarpinchoWindowHelper.actualizarMantenerPantallaEncendida(window, mantenerPantallaRockola)
+                    onDispose {
+                        CarpinchoWindowHelper.actualizarMantenerPantallaEncendida(window, false)
+                    }
                 }
 
                 LaunchedEffect(Unit) {

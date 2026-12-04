@@ -100,4 +100,48 @@ class MainPlaybackHelperTest {
         assertEquals("https://www.youtube.com/watch?v=xyz", MainPlaybackHelper.urlParaAppYouTube(sinUrlVideo))
         assertEquals("https://www.youtube.com/playlist?list=PL123", MainPlaybackHelper.urlParaAppYouTube(sinUrlPlaylist))
     }
+
+    @Test
+    fun `debeMantenerPantallaEncendidaRockola solo activa con Rockola local reproduciendo`() {
+        assertTrue(
+            MainPlaybackHelper.debeMantenerPantallaEncendidaRockola(
+                enTabRockola = true,
+                esLocalPlayer = true,
+                paused = false,
+                tieneAudioActivo = true,
+            ),
+        )
+        assertFalse(
+            MainPlaybackHelper.debeMantenerPantallaEncendidaRockola(
+                enTabRockola = true,
+                esLocalPlayer = true,
+                paused = true,
+                tieneAudioActivo = true,
+            ),
+        )
+        assertFalse(
+            MainPlaybackHelper.debeMantenerPantallaEncendidaRockola(
+                enTabRockola = true,
+                esLocalPlayer = false,
+                paused = false,
+                tieneAudioActivo = true,
+            ),
+        )
+        assertFalse(
+            MainPlaybackHelper.debeMantenerPantallaEncendidaRockola(
+                enTabRockola = false,
+                esLocalPlayer = true,
+                paused = false,
+                tieneAudioActivo = true,
+            ),
+        )
+        assertFalse(
+            MainPlaybackHelper.debeMantenerPantallaEncendidaRockola(
+                enTabRockola = true,
+                esLocalPlayer = true,
+                paused = false,
+                tieneAudioActivo = false,
+            ),
+        )
+    }
 }
