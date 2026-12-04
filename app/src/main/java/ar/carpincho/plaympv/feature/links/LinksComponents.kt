@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.AccountCircle
@@ -64,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.media.PlayerSettings
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
+import ar.carpincho.plaympv.core.ui.CarpinchoCatalogCarousel
 import ar.carpincho.plaympv.core.ui.CarpinchoHeroCard
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
@@ -293,120 +296,297 @@ internal fun LinksList(
 }
 
 @Composable
+internal fun LinksCarousel(
+    items: List<LinkItem>,
+    progresos: Map<String, LinkProgress>,
+    ultimoKey: String?,
+    cardWidthDp: Float,
+    itemActivoKey: String?,
+    thumbnailActivo: Bitmap?,
+    cargandoThumb: Boolean,
+    onFocusItem: (LinkItem) -> Unit,
+    onClickItem: (LinkItem) -> Unit,
+    onLongClickItem: (LinkItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val targetIdx =
+        remember(items, ultimoKey) {
+            items.indexOfFirst { YouTubeEmbedHelper.itemKeyPara(it) == ultimoKey }.takeIf { it >= 0 } ?: 0
+        }
+
+    CarpinchoCatalogCarousel(
+        items = items,
+        key = { it.id },
+        initialIndex = targetIdx,
+        cardWidthDp = cardWidthDp,
+        onActiveItemChanged = onFocusItem,
+        modifier = modifier,
+    ) { item, isDominant ->
+        val itemKey = YouTubeEmbedHelper.itemKeyPara(item)
+        val prog = progresos[itemKey]
+        val thumbCard = if (itemKey == itemActivoKey) thumbnailActivo else null
+        val tipoEtiqueta =
+            when {
+                item.isShort -> "SHORT"
+                item.isPlaylist -> "PLAYLIST"
+                item.isYouTube -> "YOUTUBE"
+                else -> "WEB"
+            }
+
+        CarpinchoTvSurface(
+            onClick = { onClickItem(item) },
+            onLongClick = { onLongClickItem(item) },
+            shapeRadius = 18,
+            scaleOnFocus = 1.015f,
+            containerColor = CarpinchoColors.BgElevated.copy(alpha = if (isDominant) 0.86f else 0.62f),
+            focusedContainerColor = CarpinchoColors.BgFocusedRow,
+            borderColor = if (isDominant) CarpinchoColors.AmberMiel.copy(alpha = 0.65f) else CarpinchoColors.Hairline,
+            focusedBorderColor = CarpinchoColors.AmberMiel,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(CarpinchoColors.BgCanvas)
+                            .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Crossfade(targetState = thumbCard, animationSpec = tween(250), label = "linkCarouselThumb") { bmp ->
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = item.tituloVisible,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(Brush.linearGradient(listOf(CarpinchoColors.BgGrouped, CarpinchoColors.BgCanvas))),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector =
+                                        when {
+                                            item.isShort -> Icons.Rounded.Bolt
+                                            item.isYouTube -> Icons.Rounded.PlayCircle
+                                            else -> Icons.Rounded.Link
+                                        },
+                                    contentDescription = null,
+                                    tint = CarpinchoColors.AmberMiel,
+                                    modifier = Modifier.size(44.dp),
+                                )
+                            }
+                        }
+                    }
+                    if (cargandoThumb && itemKey == itemActivoKey) {
+                        CircularProgressIndicator(
+                            color = CarpinchoColors.AmberMiel,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(10.dp)
+                                    .size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    }
+                    if (prog != null && prog.percent > 0) {
+                        val frac = (prog.percent / 100f).coerceIn(0f, 1f)
+                        Box(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .fillMaxWidth()
+                                    .height(4.dp)
+                                    .background(CarpinchoColors.Hairline),
+                        ) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth(frac)
+                                        .height(4.dp)
+                                        .background(if (prog.completed) CarpinchoColors.MateGreen else CarpinchoColors.AmberMiel),
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = item.tituloVisible,
+                    color = CarpinchoColors.TextPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    CarpinchoBadgeChip(tipoEtiqueta, destacado = true)
+                    item.author?.takeIf { it.isNotBlank() }?.let { CarpinchoBadgeChip(it) }
+                    if (prog != null && prog.percent > 0) {
+                        CarpinchoBadgeChip(
+                            if (prog.completed) "Visto" else "${prog.percent}%",
+                            destacado = true,
+                        )
+                    }
+                }
+
+                item.description?.takeIf { it.isNotBlank() }?.let { desc ->
+                    Text(
+                        text = desc,
+                        color = CarpinchoColors.TextSecondary,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 internal fun LinksHeroPanel(
     item: LinkItem?,
     progreso: LinkProgress?,
     thumbnail: Bitmap?,
     cargandoThumb: Boolean,
     modifier: Modifier = Modifier,
+    esAlturaCompacta: Boolean = false,
 ) {
+    val ratioThumb = if (esAlturaCompacta) 21f / 9f else 16f / 9f
     CarpinchoHeroCard(
         modifier = modifier.padding(top = 4.dp),
     ) {
-        if (item == null) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (item == null) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(ratioThumb)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(CarpinchoColors.BgElevated)
+                            .border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(18.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("Seleccioná un enlace", color = CarpinchoColors.TextSecondary, fontSize = 14.sp)
+                }
+                return@Column
+            }
+
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
+                        .aspectRatio(ratioThumb)
                         .clip(RoundedCornerShape(18.dp))
                         .background(CarpinchoColors.BgElevated)
-                        .border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(18.dp)),
+                        .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Seleccioná un enlace", color = CarpinchoColors.TextSecondary, fontSize = 14.sp)
-            }
-            return
-        }
-
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(CarpinchoColors.BgElevated)
-                    .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(18.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Crossfade(targetState = thumbnail, animationSpec = tween(250), label = "linkThumb") { bmp ->
-                if (bmp != null) {
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = item.tituloVisible,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .background(Brush.linearGradient(listOf(CarpinchoColors.BgGrouped, CarpinchoColors.BgCanvas))),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = if (item.isYouTube) Icons.Rounded.PlayCircle else Icons.Rounded.Link,
-                            contentDescription = null,
-                            tint = CarpinchoColors.AmberMiel,
-                            modifier = Modifier.size(44.dp),
+                Crossfade(targetState = thumbnail, animationSpec = tween(250), label = "linkThumb") { bmp ->
+                    if (bmp != null) {
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = item.tituloVisible,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
                         )
+                    } else {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(Brush.linearGradient(listOf(CarpinchoColors.BgGrouped, CarpinchoColors.BgCanvas))),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = if (item.isYouTube) Icons.Rounded.PlayCircle else Icons.Rounded.Link,
+                                contentDescription = null,
+                                tint = CarpinchoColors.AmberMiel,
+                                modifier = Modifier.size(44.dp),
+                            )
+                        }
                     }
                 }
-            }
-            if (cargandoThumb) {
-                CircularProgressIndicator(
-                    color = CarpinchoColors.AmberMiel,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(12.dp)
-                            .size(18.dp),
-                    strokeWidth = 2.dp,
-                )
-            }
-        }
-
-        Text(
-            text = item.tituloVisible,
-            color = CarpinchoColors.TextPrimary,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            val tipoEtiqueta =
-                when {
-                    item.isShort -> "SHORT"
-                    item.isPlaylist -> "PLAYLIST"
-                    item.isYouTube -> "YOUTUBE"
-                    else -> "WEB"
+                if (cargandoThumb) {
+                    CircularProgressIndicator(
+                        color = CarpinchoColors.AmberMiel,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(12.dp)
+                                .size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
                 }
-            CarpinchoBadgeChip(tipoEtiqueta, destacado = true)
-            if (item.isHidden) CarpinchoBadgeChip("Oculto")
-            item.author?.takeIf { it.isNotBlank() }?.let { CarpinchoBadgeChip(it) }
-            if (progreso != null && progreso.currentSec >= 5.0 && progreso.durationSec > 0.0) {
-                val tPos = MediaInspector.formatearDuracion((progreso.currentSec * 1000.0).toLong()) ?: "00:00"
-                CarpinchoBadgeChip("Visto $tPos", destacado = true)
             }
-            item.publishedAt?.takeIf { it.length >= 10 }?.let { CarpinchoBadgeChip(it.take(10)) }
-        }
 
-        item.description?.takeIf { it.isNotBlank() }?.let { desc ->
             Text(
-                text = desc,
-                color = CarpinchoColors.TextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
-                maxLines = 5,
+                text = item.tituloVisible,
+                color = CarpinchoColors.TextPrimary,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
+
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val tipoEtiqueta =
+                    when {
+                        item.isShort -> "SHORT"
+                        item.isPlaylist -> "PLAYLIST"
+                        item.isYouTube -> "YOUTUBE"
+                        else -> "WEB"
+                    }
+                CarpinchoBadgeChip(tipoEtiqueta, destacado = true)
+                if (item.isHidden) CarpinchoBadgeChip("Oculto")
+                item.author?.takeIf { it.isNotBlank() }?.let { CarpinchoBadgeChip(it) }
+                if (progreso != null && progreso.currentSec >= 5.0 && progreso.durationSec > 0.0) {
+                    val tPos = MediaInspector.formatearDuracion((progreso.currentSec * 1000.0).toLong()) ?: "00:00"
+                    CarpinchoBadgeChip("Visto $tPos", destacado = true)
+                }
+                item.publishedAt?.takeIf { it.length >= 10 }?.let { CarpinchoBadgeChip(it.take(10)) }
+            }
+
+            item.description?.takeIf { it.isNotBlank() }?.let { desc ->
+                Text(
+                    text = desc,
+                    color = CarpinchoColors.TextSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

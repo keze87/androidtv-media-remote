@@ -37,4 +37,34 @@ class CarpinchoNavHelperTest {
         assertEquals(0.57f, CarpinchoNavHelper.SPLIT_LIST_WEIGHT, 0.001f)
         assertEquals(0.43f, CarpinchoNavHelper.SPLIT_HERO_WEIGHT, 0.001f)
     }
+
+    @Test
+    fun `usarCarruselHorizontal activa carrusel solo en pantallas angostas de telefono`() {
+        assertTrue(CarpinchoNavHelper.usarCarruselHorizontal(maxWidthDp = 390f))
+        assertTrue(CarpinchoNavHelper.usarCarruselHorizontal(maxWidthDp = 699f))
+        assertFalse(CarpinchoNavHelper.usarCarruselHorizontal(maxWidthDp = 700f))
+        assertFalse(CarpinchoNavHelper.usarCarruselHorizontal(maxWidthDp = 1280f))
+    }
+
+    @Test
+    fun `anchoTarjetaCarruselDp deja asomar la tarjeta siguiente dentro de limites`() {
+        assertEquals(240f, CarpinchoNavHelper.anchoTarjetaCarruselDp(maxWidthDp = 260f), 0.01f)
+        assertEquals(312f, CarpinchoNavHelper.anchoTarjetaCarruselDp(maxWidthDp = 390f), 0.01f)
+        assertEquals(340f, CarpinchoNavHelper.anchoTarjetaCarruselDp(maxWidthDp = 600f), 0.01f)
+    }
+
+    @Test
+    fun `esAlturaCompacta detecta telefono en horizontal`() {
+        assertTrue(CarpinchoNavHelper.esAlturaCompacta(maxHeightDp = 390f))
+        assertFalse(CarpinchoNavHelper.esAlturaCompacta(maxHeightDp = 480f))
+        assertFalse(CarpinchoNavHelper.esAlturaCompacta(maxHeightDp = 840f))
+    }
+
+    @Test
+    fun `indiceVisibleDominante avanza cuando pasa la mitad de la tarjeta`() {
+        assertEquals(0, CarpinchoNavHelper.indiceVisibleDominante(0, 50, 300, 10))
+        assertEquals(1, CarpinchoNavHelper.indiceVisibleDominante(0, 160, 300, 10))
+        assertEquals(9, CarpinchoNavHelper.indiceVisibleDominante(9, 200, 300, 10))
+        assertEquals(-1, CarpinchoNavHelper.indiceVisibleDominante(0, 0, 300, 0))
+    }
 }
