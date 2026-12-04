@@ -137,6 +137,12 @@ object CarpinchoNavHelper {
             totalOpciones == 4 -> 2
             else -> totalOpciones.coerceAtLeast(1)
         }
+
+    /** En Fogón con altura reducida (teléfono horizontal) y sin letras, usa fila compacta lado a lado. */
+    fun usarFogonHorizontal(
+        maxHeightDp: Float,
+        hayLetras: Boolean,
+    ): Boolean = esAlturaCompacta(maxHeightDp) && !hayLetras
 }
 
 /** Barra superior unificada con switcher de secciones a la izquierda y cápsula de acciones a la derecha. */
