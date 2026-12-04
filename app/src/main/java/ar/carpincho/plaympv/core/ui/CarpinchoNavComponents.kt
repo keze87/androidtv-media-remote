@@ -126,6 +126,17 @@ object CarpinchoNavHelper {
             }
         return shifted.coerceIn(0, totalItems - 1)
     }
+
+    /** Define columnas en la pantalla de elección de módulo: 1 en teléfono vertical, grilla en pantallas anchas. */
+    fun columnasModoServicio(
+        maxWidthDp: Float,
+        totalOpciones: Int,
+    ): Int =
+        when {
+            maxWidthDp < MIN_WIDTH_WIDE_SCREEN_DP -> 1
+            totalOpciones == 4 -> 2
+            else -> totalOpciones.coerceAtLeast(1)
+        }
 }
 
 /** Barra superior unificada con switcher de secciones a la izquierda y cápsula de acciones a la derecha. */

@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,8 +24,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -59,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ar.carpincho.plaympv.R
+import ar.carpincho.plaympv.core.ui.CarpinchoNavHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoAmbientBackground
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
@@ -161,18 +165,28 @@ fun ServerModeChoiceScreen(
     }
 
     CarpinchoAmbientBackground {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 40.dp, vertical = 28.dp),
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
+            val anchoDp = maxWidth.value
+            val esPantallaAncha = maxWidth >= 700.dp
+            val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
+            val esCompacto = !esPantallaAncha || esAlturaCompacta
+
             Column(
-                modifier = Modifier.widthIn(max = 1040.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                modifier =
+                    Modifier
+                        .widthIn(max = 1040.dp)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            horizontal = if (esPantallaAncha) 36.dp else 18.dp,
+                            vertical = if (esAlturaCompacta) 14.dp else 24.dp,
+                        ),
+                verticalArrangement = Arrangement.spacedBy(if (esCompacto) 12.dp else 20.dp),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text =
                             if (dufsDisponible) {
@@ -188,7 +202,7 @@ fun ServerModeChoiceScreen(
                     Text(
                         text = "¿Qué querés ver o escuchar?",
                         color = CarpinchoColors.TextPrimary,
-                        fontSize = 30.sp,
+                        fontSize = if (esCompacto) 22.sp else 30.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.6).sp,
                     )
@@ -255,14 +269,21 @@ fun ServerModeChoiceScreen(
                         }
                     }
 
-                val filas = if (opciones.size == 4) opciones.chunked(2) else listOf(opciones)
-                val cardAlto = if (opciones.size == 4) 190.dp else 250.dp
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                val columnas = CarpinchoNavHelper.columnasModoServicio(anchoDp, opciones.size)
+                val filas = opciones.chunked(columnas.coerceAtLeast(1))
+                val cardAlto =
+                    when {
+                        !esPantallaAncha -> 136.dp
+                        esAlturaCompacta -> 148.dp
+                        opciones.size == 4 -> 190.dp
+                        else -> 250.dp
+                    }
+                Column(verticalArrangement = Arrangement.spacedBy(if (esCompacto) 12.dp else 16.dp)) {
                     var asignoFoco = false
                     filas.forEach { fila ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(18.dp),
+                            horizontalArrangement = Arrangement.spacedBy(if (esCompacto) 12.dp else 18.dp),
                         ) {
                             fila.forEach { op ->
                                 val usarFoco = !asignoFoco
@@ -275,6 +296,7 @@ fun ServerModeChoiceScreen(
                                     icono = op.icono,
                                     onClick = op.onClick,
                                     cardHeight = cardAlto,
+                                    compacto = esCompacto,
                                     modifier =
                                         Modifier
                                             .weight(1f)
@@ -319,6 +341,7 @@ internal fun CarpinchoChoiceCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     cardHeight: androidx.compose.ui.unit.Dp = 250.dp,
+    compacto: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(targetValue = if (focused) 1.03f else 1f, label = "choiceScale")
@@ -370,7 +393,7 @@ internal fun CarpinchoChoiceCard(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(22.dp),
+                    .padding(if (compacto) 14.dp else 22.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
@@ -399,25 +422,32 @@ internal fun CarpinchoChoiceCard(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.1.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth(0.68f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(if (compacto) 0.78f else 0.68f),
+                verticalArrangement = Arrangement.spacedBy(if (compacto) 4.dp else 6.dp),
             ) {
                 Text(
                     text = titulo,
                     color = CarpinchoColors.TextPrimary,
-                    fontSize = 20.sp,
+                    fontSize = if (compacto) 17.sp else 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.3).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = subtitulo,
                     color = CarpinchoColors.TextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
+                    fontSize = if (compacto) 12.sp else 13.sp,
+                    lineHeight = if (compacto) 16.sp else 18.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (focused) {
                     Spacer(Modifier.height(2.dp))

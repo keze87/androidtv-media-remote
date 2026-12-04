@@ -67,4 +67,12 @@ class CarpinchoNavHelperTest {
         assertEquals(9, CarpinchoNavHelper.indiceVisibleDominante(9, 200, 300, 10))
         assertEquals(-1, CarpinchoNavHelper.indiceVisibleDominante(0, 0, 300, 0))
     }
+
+    @Test
+    fun `columnasModoServicio usa 1 columna en pantallas angostas y grilla en anchas`() {
+        assertEquals(1, CarpinchoNavHelper.columnasModoServicio(maxWidthDp = 390f, totalOpciones = 4))
+        assertEquals(1, CarpinchoNavHelper.columnasModoServicio(maxWidthDp = 699f, totalOpciones = 3))
+        assertEquals(2, CarpinchoNavHelper.columnasModoServicio(maxWidthDp = 700f, totalOpciones = 4))
+        assertEquals(3, CarpinchoNavHelper.columnasModoServicio(maxWidthDp = 1280f, totalOpciones = 3))
+    }
 }
