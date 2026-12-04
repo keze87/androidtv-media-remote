@@ -497,4 +497,11 @@ object RockolaBackPolicy {
             !barraSuperiorVisible -> RockolaBackAction.SHOW_TOP_BAR
             else -> RockolaBackAction.EXIT_ROCKOLA
         }
+
+    fun debeOcultarBarraPorPerdidaFoco(
+        enFogon: Boolean,
+        barraSuperiorVisible: Boolean,
+        barraTuvoFoco: Boolean,
+        barraTieneFoco: Boolean,
+    ): Boolean = enFogon && barraSuperiorVisible && barraTuvoFoco && !barraTieneFoco
 }

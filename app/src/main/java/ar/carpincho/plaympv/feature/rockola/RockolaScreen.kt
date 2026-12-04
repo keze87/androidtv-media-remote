@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -112,6 +113,7 @@ fun RockolaScreen(
     var mostrarBuscador by remember { mutableStateOf(false) }
     var mostrarMenuOrden by remember { mutableStateOf(false) }
     var mostrarBarraSuperiorFogon by remember { mutableStateOf(false) }
+    var barraTuvoFoco by remember(mostrarBarraSuperiorFogon) { mutableStateOf(false) }
     var trackContextMenu by remember { mutableStateOf<RockolaTrackItem?>(null) }
     val listaFocus = remember { FocusRequester() }
     val barraFocus = remember { FocusRequester() }
@@ -246,7 +248,21 @@ fun RockolaScreen(
                         modifier =
                             Modifier
                                 .focusRequester(barraFocus)
-                                .focusProperties { down = listaFocus },
+                                .focusProperties { down = listaFocus }
+                                .onFocusChanged { state ->
+                                    if (state.hasFocus) {
+                                        barraTuvoFoco = true
+                                    } else if (
+                                        RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
+                                            enFogon = enFogon,
+                                            barraSuperiorVisible = mostrarBarraSuperiorFogon,
+                                            barraTuvoFoco = barraTuvoFoco,
+                                            barraTieneFoco = false,
+                                        )
+                                    ) {
+                                        mostrarBarraSuperiorFogon = false
+                                    }
+                                },
                     ) {
                         RockolaActionsCapsule(
                             uiState = uiState,

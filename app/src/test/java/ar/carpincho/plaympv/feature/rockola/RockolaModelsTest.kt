@@ -13,6 +13,7 @@ import ar.carpincho.plaympv.core.media.ServidorConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -325,6 +326,42 @@ class RockolaModelsTest {
                 modoFogon = true,
                 mostrarCola = false,
                 barraSuperiorVisible = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `debeOcultarBarraPorPerdidaFoco oculta barra en Fogon solo cuando ya tuvo foco y lo pierde`() {
+        assertFalse(
+            RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
+                enFogon = true,
+                barraSuperiorVisible = true,
+                barraTuvoFoco = false,
+                barraTieneFoco = false,
+            ),
+        )
+        assertFalse(
+            RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
+                enFogon = true,
+                barraSuperiorVisible = true,
+                barraTuvoFoco = true,
+                barraTieneFoco = true,
+            ),
+        )
+        assertTrue(
+            RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
+                enFogon = true,
+                barraSuperiorVisible = true,
+                barraTuvoFoco = true,
+                barraTieneFoco = false,
+            ),
+        )
+        assertFalse(
+            RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
+                enFogon = false,
+                barraSuperiorVisible = true,
+                barraTuvoFoco = true,
+                barraTieneFoco = false,
             ),
         )
     }
