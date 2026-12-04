@@ -158,6 +158,7 @@ data class PlayerSettings(
     val playerEngine: PlayerEngine = PlayerEngine.LIBMPV,
     val autoplayEnabled: Boolean = false,
     val shuffleEnabled: Boolean = false,
+    val openYouTubeInApp: Boolean = true,
 ) {
     fun effectiveEngine(): PlayerEngine = if (useExternalPlayer) PlayerEngine.EXTERNAL else playerEngine
 

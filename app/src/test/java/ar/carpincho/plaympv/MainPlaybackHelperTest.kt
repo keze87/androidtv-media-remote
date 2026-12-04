@@ -63,4 +63,41 @@ class MainPlaybackHelperTest {
             ),
         )
     }
+
+    @Test
+    fun `debeAbrirYouTubeEnAppExterna solo activa en Android comun con opcion por defecto`() {
+        val ytLink = LinkItem(id = 1, url = "https://youtu.be/abc", isYouTube = true, youtubeId = "abc")
+        val webLink = LinkItem(id = 2, url = "https://example.com/video.mp4", isYouTube = false)
+        val settingsDefault = PlayerSettings()
+        assertTrue(settingsDefault.openYouTubeInApp)
+
+        assertTrue(MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(ytLink, settingsDefault, esAndroidTv = false))
+        assertFalse(MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(ytLink, settingsDefault.copy(openYouTubeInApp = false), esAndroidTv = false))
+        assertFalse(MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(ytLink, settingsDefault, esAndroidTv = true))
+        assertFalse(MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(webLink, settingsDefault, esAndroidTv = false))
+    }
+
+    @Test
+    fun `debePedirReanudacionLink omite dialogo si abre en app externa de YouTube`() {
+        val ytLink = LinkItem(id = 1, url = "https://youtu.be/abc", isYouTube = true, youtubeId = "abc")
+        val prog = LinkProgress(currentSec = 25.0, durationSec = 120.0, completed = false)
+        assertFalse(
+            MainPlaybackHelper.debePedirReanudacionLink(
+                link = ytLink,
+                progreso = prog,
+                forzarShuffle = false,
+                abrirYouTubeEnApp = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `urlParaAppYouTube usa url del link o reconstruye desde id`() {
+        val conUrl = LinkItem(id = 1, url = "https://youtu.be/abc", isYouTube = true, youtubeId = "abc")
+        val sinUrlVideo = LinkItem(id = 2, url = "", isYouTube = true, youtubeId = "xyz")
+        val sinUrlPlaylist = LinkItem(id = 3, url = " ", isYouTube = true, playlistId = "PL123")
+        assertEquals("https://youtu.be/abc", MainPlaybackHelper.urlParaAppYouTube(conUrl))
+        assertEquals("https://www.youtube.com/watch?v=xyz", MainPlaybackHelper.urlParaAppYouTube(sinUrlVideo))
+        assertEquals("https://www.youtube.com/playlist?list=PL123", MainPlaybackHelper.urlParaAppYouTube(sinUrlPlaylist))
+    }
 }

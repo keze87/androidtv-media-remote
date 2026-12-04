@@ -27,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
@@ -170,6 +171,7 @@ class MainActivity : ComponentActivity() {
                 val linksUiState by linksVm.uiState.collectAsState()
                 val rockolaUiState by rockolaVm.uiState.collectAsState()
                 val scope = rememberCoroutineScope()
+                val esAndroidTv = remember { MainPlaybackHelper.esAndroidTv(this@MainActivity) }
 
                 val modalState = rememberMainModalState()
 
@@ -408,23 +410,48 @@ class MainActivity : ComponentActivity() {
 
                 val ejecutarReproduccionLink: (LinkItem, Long, Boolean) -> Unit = { link, startSeg, forzarShuffle ->
                     if (link.isYouTube && (!link.youtubeId.isNullOrBlank() || !link.playlistId.isNullOrBlank())) {
-                        val shuffleActivo = forzarShuffle || uiState.playerSettings.shuffleEnabled
-                        val colaYt =
-                            linksVm.construirColaYouTube(
-                                inicial = link,
-                                autoplay = uiState.playerSettings.autoplayEnabled,
-                                shuffle = shuffleActivo,
+                        val abrirEnAppExterna =
+                            MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(
+                                link = link,
+                                settings = uiState.playerSettings,
+                                esAndroidTv = esAndroidTv,
                             )
-                        val intent =
-                            MainPlaybackHelper.crearIntentYouTubeEmbed(
-                                context = this@MainActivity,
-                                colaYt = colaYt,
-                                startSeg = startSeg,
-                                shuffleActivo = shuffleActivo,
-                                linksApiBaseUrl = linksUiState.apiBaseUrl,
-                            )
-                        linksVm.registrarReproduccionIniciada(link)
-                        ytActivityLauncher.launch(intent)
+                        val lanzadoEnApp =
+                            if (abrirEnAppExterna) {
+                                linksVm.registrarReproduccionIniciada(link)
+                                try {
+                                    startActivity(MainPlaybackHelper.crearIntentYouTubeApp(link, soloPackageYouTube = true))
+                                    true
+                                } catch (_: ActivityNotFoundException) {
+                                    try {
+                                        startActivity(MainPlaybackHelper.crearIntentYouTubeApp(link, soloPackageYouTube = false))
+                                        true
+                                    } catch (_: ActivityNotFoundException) {
+                                        false
+                                    }
+                                }
+                            } else {
+                                false
+                            }
+                        if (!lanzadoEnApp) {
+                            val shuffleActivo = forzarShuffle || uiState.playerSettings.shuffleEnabled
+                            val colaYt =
+                                linksVm.construirColaYouTube(
+                                    inicial = link,
+                                    autoplay = uiState.playerSettings.autoplayEnabled,
+                                    shuffle = shuffleActivo,
+                                )
+                            val intent =
+                                MainPlaybackHelper.crearIntentYouTubeEmbed(
+                                    context = this@MainActivity,
+                                    colaYt = colaYt,
+                                    startSeg = startSeg,
+                                    shuffleActivo = shuffleActivo,
+                                    linksApiBaseUrl = linksUiState.apiBaseUrl,
+                                )
+                            linksVm.registrarReproduccionIniciada(link)
+                            ytActivityLauncher.launch(intent)
+                        }
                     } else {
                         val tipoDirecto = MainPlaybackHelper.clasificarTipoLink(link.url)
                         val item = BrowserItem(nombre = link.tituloVisible, tipo = tipoDirecto, url = link.url)
@@ -439,7 +466,20 @@ class MainActivity : ComponentActivity() {
 
                 val lanzarReproduccionLink: (LinkItem, Boolean) -> Unit = { link, forzarShuffle ->
                     val prog = linksVm.progresoPara(link)
-                    if (prog != null && MainPlaybackHelper.debePedirReanudacionLink(link, prog, forzarShuffle)) {
+                    val abrirYouTubeEnApp =
+                        MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(
+                            link = link,
+                            settings = uiState.playerSettings,
+                            esAndroidTv = esAndroidTv,
+                        )
+                    if (prog != null &&
+                        MainPlaybackHelper.debePedirReanudacionLink(
+                            link = link,
+                            progreso = prog,
+                            forzarShuffle = forzarShuffle,
+                            abrirYouTubeEnApp = abrirYouTubeEnApp,
+                        )
+                    ) {
                         modalState.linkParaReanudar = link to prog.currentSec.toLong()
                     } else {
                         ejecutarReproduccionLink(link, link.timestampSec, forzarShuffle)
@@ -665,6 +705,14 @@ class MainActivity : ComponentActivity() {
                                 linksVm.elegirAlAzar()?.let { lanzarReproduccionLink(it, true) }
                             },
                             onNavegarAtras = linksVm::navegarAtras,
+                            esAndroidTv = esAndroidTv,
+                            onAlternarAbrirYouTubeEnApp = {
+                                vm.actualizarPlayerSettings(
+                                    uiState.playerSettings.copy(
+                                        openYouTubeInApp = !uiState.playerSettings.openYouTubeInApp,
+                                    ),
+                                )
+                            },
                         )
 
                         LinksModalsOverlay(

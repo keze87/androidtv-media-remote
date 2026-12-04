@@ -6,8 +6,10 @@
  */
 package ar.carpincho.plaympv
 
+import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import ar.carpincho.plaympv.core.media.MediaClassifier
 import ar.carpincho.plaympv.core.media.MediaKind
@@ -137,12 +139,45 @@ internal object MainPlaybackHelper {
             PlaybackProgressPolicy.esReanudable(progreso) &&
             settings.effectiveEngine() != PlayerEngine.EXTERNAL
 
+    fun esAndroidTv(context: Context): Boolean {
+        val uiModeManager = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+        return uiModeManager?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+    }
+
+    fun debeAbrirYouTubeEnAppExterna(
+        link: LinkItem,
+        settings: PlayerSettings,
+        esAndroidTv: Boolean,
+    ): Boolean = !esAndroidTv && settings.openYouTubeInApp && link.isYouTube
+
+    fun urlParaAppYouTube(link: LinkItem): String {
+        val url = link.url.trim()
+        if (url.isNotEmpty()) return url
+        val ytId = link.youtubeId?.trim().orEmpty()
+        if (ytId.isNotEmpty()) return "https://www.youtube.com/watch?v=$ytId"
+        val playlistId = link.playlistId?.trim().orEmpty()
+        if (playlistId.isNotEmpty()) return "https://www.youtube.com/playlist?list=$playlistId"
+        return "https://www.youtube.com"
+    }
+
+    fun crearIntentYouTubeApp(
+        link: LinkItem,
+        soloPackageYouTube: Boolean = true,
+    ): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(urlParaAppYouTube(link))).apply {
+            if (soloPackageYouTube) {
+                setPackage("com.google.android.youtube")
+            }
+        }
+
     fun debePedirReanudacionLink(
         link: LinkItem,
         progreso: LinkProgress?,
         forzarShuffle: Boolean,
+        abrirYouTubeEnApp: Boolean = false,
     ): Boolean =
-        !forzarShuffle &&
+        !abrirYouTubeEnApp &&
+            !forzarShuffle &&
             link.isYouTube &&
             progreso != null &&
             !progreso.completed &&
