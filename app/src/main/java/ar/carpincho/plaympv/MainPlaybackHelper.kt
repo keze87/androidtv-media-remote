@@ -170,6 +170,13 @@ internal object MainPlaybackHelper {
             }
         }
 
+    fun debeMantenerPantallaEncendidaRockola(
+        enTabRockola: Boolean,
+        esLocalPlayer: Boolean,
+        paused: Boolean,
+        tieneAudioActivo: Boolean,
+    ): Boolean = enTabRockola && esLocalPlayer && !paused && tieneAudioActivo
+
     fun debePedirReanudacionLink(
         link: LinkItem,
         progreso: LinkProgress?,
