@@ -22,6 +22,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.viewinterop.AndroidView
 import ar.carpincho.plaympv.core.media.DufsPathItem
 import ar.carpincho.plaympv.core.media.MediaClassifier
@@ -50,6 +52,7 @@ import ar.carpincho.plaympv.core.media.QueueEntry
 import ar.carpincho.plaympv.core.media.SubtitleAutoSelector
 import ar.carpincho.plaympv.core.media.SubtitleCandidate
 import ar.carpincho.plaympv.core.media.SubtitleStylePresets
+import ar.carpincho.plaympv.core.ui.CarpinchoWindowHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTheme
 import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
@@ -115,6 +118,13 @@ class PlayerActivity : ComponentActivity() {
 
     private var onSkipNextAction: (() -> Unit)? = null
     private var onSkipPrevAction: (() -> Unit)? = null
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            CarpinchoWindowHelper.ocultarBarrasSistema(window)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -476,6 +486,24 @@ class PlayerActivity : ComponentActivity() {
                     AndroidView(
                         factory = { view },
                         modifier = Modifier.fillMaxSize(),
+                    )
+
+                    val modalAbierto = tipoModalPistas != null || mostrarEncuadre
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .pointerInput(modalAbierto) {
+                                    detectTapGestures {
+                                        val siguiente = PlayerOsdTouchPolicy.alTocarVideo(osdVisible, modalAbierto)
+                                        if (siguiente != osdVisible) {
+                                            osdVisible = siguiente
+                                        }
+                                        if (siguiente) {
+                                            osdInteractionTick.longValue++
+                                        }
+                                    }
+                                },
                     )
 
                     if (cargando || buffereando) {

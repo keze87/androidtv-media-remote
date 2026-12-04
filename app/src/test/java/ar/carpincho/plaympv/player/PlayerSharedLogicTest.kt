@@ -10,7 +10,9 @@ package ar.carpincho.plaympv.player
 
 import android.view.KeyEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlayerSharedLogicTest {
@@ -144,5 +146,13 @@ class PlayerSharedLogicTest {
             PlayerKeyAction.HIDE_OSD,
             PlayerKeyHandler.resolverAccion(KeyEvent.KEYCODE_DPAD_UP, osdVisible = true, modalAbierto = false, salirFocused = true),
         )
+    }
+
+    @Test
+    fun `PlayerOsdTouchPolicy alterna OSD al tocar video salvo con modal abierto`() {
+        assertTrue(PlayerOsdTouchPolicy.alTocarVideo(osdVisible = false, modalAbierto = false))
+        assertFalse(PlayerOsdTouchPolicy.alTocarVideo(osdVisible = true, modalAbierto = false))
+        assertFalse(PlayerOsdTouchPolicy.alTocarVideo(osdVisible = false, modalAbierto = true))
+        assertTrue(PlayerOsdTouchPolicy.alTocarVideo(osdVisible = true, modalAbierto = true))
     }
 }

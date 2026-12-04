@@ -26,6 +26,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -80,6 +82,7 @@ import ar.carpincho.plaympv.core.media.SubtitleAutoSelector
 import ar.carpincho.plaympv.core.media.SubtitleCandidate
 import ar.carpincho.plaympv.core.media.SubtitleStylePresets
 import ar.carpincho.plaympv.core.network.CarpinchoNetwork
+import ar.carpincho.plaympv.core.ui.CarpinchoWindowHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTheme
 import kotlinx.coroutines.delay
@@ -105,6 +108,13 @@ class ExoPlayerActivity : ComponentActivity() {
     private var urlLimpiaActual: String = ""
     private var indiceActualState = mutableIntStateOf(0)
     private var cerrando = false
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            CarpinchoWindowHelper.ocultarBarrasSistema(window)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -494,6 +504,24 @@ class ExoPlayerActivity : ComponentActivity() {
                         },
                         update = { pv -> pv.resizeMode = resizeMode },
                         modifier = Modifier.fillMaxSize(),
+                    )
+
+                    val modalAbierto = tipoModalPistas != null
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .pointerInput(modalAbierto) {
+                                    detectTapGestures {
+                                        val siguiente = PlayerOsdTouchPolicy.alTocarVideo(osdVisible, modalAbierto)
+                                        if (siguiente != osdVisible) {
+                                            osdVisible = siguiente
+                                        }
+                                        if (siguiente) {
+                                            osdInteractionTick.longValue++
+                                        }
+                                    }
+                                },
                     )
 
                     if (cargando) {

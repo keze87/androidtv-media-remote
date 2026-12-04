@@ -120,6 +120,14 @@ object PlayerKeyHandler {
     }
 }
 
+/** Política táctil del OSD: alterna visibilidad al tocar el video salvo si hay modal abierto. */
+object PlayerOsdTouchPolicy {
+    fun alTocarVideo(
+        osdVisible: Boolean,
+        modalAbierto: Boolean,
+    ): Boolean = if (modalAbierto) osdVisible else !osdVisible
+}
+
 object ExoFallbackPolicy {
     fun esErrorDeCodec(errorCode: Int): Boolean =
         errorCode in
