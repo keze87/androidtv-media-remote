@@ -143,6 +143,26 @@ object CarpinchoNavHelper {
         maxHeightDp: Float,
         hayLetras: Boolean,
     ): Boolean = esAlturaCompacta(maxHeightDp) && !hayLetras
+
+    /** Calcula el tamaño de carátula en Modo Fogón según el espacio y presencia de letras. */
+    fun tamanoCaratulaFogonDp(
+        esPantallaAncha: Boolean,
+        esAlturaCompacta: Boolean,
+        hayLetras: Boolean,
+    ): Float =
+        when {
+            esAlturaCompacta && hayLetras -> 116f
+            esAlturaCompacta -> 148f
+            esPantallaAncha && hayLetras -> 248f
+            esPantallaAncha -> 280f
+            else -> 220f
+        }
+
+    /** Solo habilita scroll interno en la columna Fogón cuando vive en split acotado (sin scroll padre). */
+    fun permiteScrollInternoFogon(
+        esPantallaAncha: Boolean,
+        hayLetras: Boolean,
+    ): Boolean = esPantallaAncha && hayLetras
 }
 
 /** Barra superior unificada con switcher de secciones a la izquierda y cápsula de acciones a la derecha. */

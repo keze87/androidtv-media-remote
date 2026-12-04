@@ -452,6 +452,7 @@ internal fun RockolaSeekBar(
     onBuscarPosicion: (Double) -> Unit,
     onAlternarPausa: () -> Unit,
     modifier: Modifier = Modifier,
+    upFocus: FocusRequester? = null,
 ) {
     Column(
         modifier = modifier,
@@ -467,7 +468,10 @@ internal fun RockolaSeekBar(
                     .height(28.dp)
                     .onSizeChanged { seekbarWidthPx = it.width }
                     .focusRequester(seekbarFocus)
-                    .focusProperties { down = downFocus }
+                    .focusProperties {
+                        up = upFocus ?: seekbarFocus
+                        down = downFocus
+                    }
                     .onFocusChanged { seekbarFocused = it.isFocused }
                     .focusable()
                     .onPreviewKeyEvent { keyEvent ->

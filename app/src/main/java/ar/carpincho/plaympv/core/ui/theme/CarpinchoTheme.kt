@@ -209,6 +209,7 @@ fun CarpinchoTheme(content: @Composable () -> Unit) {
 fun CarpinchoAmbientBackground(
     modifier: Modifier = Modifier,
     ambientBitmap: Bitmap? = null,
+    ambientIntenso: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
@@ -228,12 +229,14 @@ fun CarpinchoAmbientBackground(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         Modifier
                             .fillMaxSize()
-                            .blur(26.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
-                            .alpha(0.24f)
+                            .blur(
+                                if (ambientIntenso) 44.dp else 26.dp,
+                                edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                            ).alpha(if (ambientIntenso) 0.46f else 0.24f)
                     } else {
                         Modifier
                             .fillMaxSize()
-                            .alpha(0.14f)
+                            .alpha(if (ambientIntenso) 0.28f else 0.14f)
                     }
                 Image(
                     bitmap = bmp.asImageBitmap(),
@@ -252,11 +255,19 @@ fun CarpinchoAmbientBackground(
                     .background(
                         Brush.radialGradient(
                             colors =
-                                listOf(
-                                    Color(0xB8211812),
-                                    Color(0xEA140F0C),
-                                    CarpinchoColors.BgCanvas,
-                                ),
+                                if (ambientIntenso && ambientBitmap != null) {
+                                    listOf(
+                                        Color(0x7818120E),
+                                        Color(0xC8120E0B),
+                                        Color(0xEE120E0B),
+                                    )
+                                } else {
+                                    listOf(
+                                        Color(0xB8211812),
+                                        Color(0xEA140F0C),
+                                        CarpinchoColors.BgCanvas,
+                                    )
+                                },
                         ),
                     ),
         )
