@@ -75,4 +75,11 @@ class CarpinchoNavHelperTest {
         assertEquals(2, CarpinchoNavHelper.columnasModoServicio(maxWidthDp = 700f, totalOpciones = 4))
         assertEquals(3, CarpinchoNavHelper.columnasModoServicio(maxWidthDp = 1280f, totalOpciones = 3))
     }
+
+    @Test
+    fun `usarFogonHorizontal activa fila compacta solo en altura reducida sin letras`() {
+        assertTrue(CarpinchoNavHelper.usarFogonHorizontal(maxHeightDp = 390f, hayLetras = false))
+        assertFalse(CarpinchoNavHelper.usarFogonHorizontal(maxHeightDp = 390f, hayLetras = true))
+        assertFalse(CarpinchoNavHelper.usarFogonHorizontal(maxHeightDp = 720f, hayLetras = false))
+    }
 }

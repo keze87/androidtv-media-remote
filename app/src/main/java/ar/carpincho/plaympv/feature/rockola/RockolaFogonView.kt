@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,7 +31,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -67,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
+import ar.carpincho.plaympv.core.ui.CarpinchoNavHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.verticalFadingEdge
@@ -93,81 +97,135 @@ internal fun RockolaFogonView(
         label = "fogonCoverScale",
     )
 
-    if (esPantallaAncha && hayLetras) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(36.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
+        val fogonHorizontal = CarpinchoNavHelper.usarFogonHorizontal(maxHeight.value, hayLetras)
+
+        if (esPantallaAncha && hayLetras) {
+            Row(
                 modifier =
                     Modifier
-                        .weight(0.44f)
-                        .fillMaxHeight(),
-                contentAlignment = Alignment.Center,
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(36.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                FogonPlayerColumn(
-                    uiState = uiState,
-                    trackHero = trackHero,
-                    caratulaBitmap = caratulaBitmap,
-                    escalaCaratula = escalaCaratula,
-                    esCompacto = true,
-                    playFocus = playFocus,
-                    onAlternarPausa = onAlternarPausa,
-                    onAnterior = onAnterior,
-                    onSiguiente = onSiguiente,
-                    onAlternarFavorito = onAlternarFavorito,
-                    onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
-                    onBuscarPosicion = onBuscarPosicion,
-                )
-            }
-            Box(
-                modifier =
-                    Modifier
-                        .weight(0.56f)
-                        .fillMaxHeight(),
-                contentAlignment = Alignment.Center,
-            ) {
-                FogonLyricsStage(
-                    lineas = uiState.letrasActuales,
-                    indiceActivo = uiState.indiceLetraActiva,
-                    posicionSeg = uiState.posicionActualSeg,
-                )
-            }
-        }
-    } else {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                modifier = Modifier.widthIn(max = 560.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                FogonPlayerColumn(
-                    uiState = uiState,
-                    trackHero = trackHero,
-                    caratulaBitmap = caratulaBitmap,
-                    escalaCaratula = escalaCaratula,
-                    esCompacto = !esPantallaAncha,
-                    playFocus = playFocus,
-                    onAlternarPausa = onAlternarPausa,
-                    onAnterior = onAnterior,
-                    onSiguiente = onSiguiente,
-                    onAlternarFavorito = onAlternarFavorito,
-                    onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
-                    onBuscarPosicion = onBuscarPosicion,
-                )
-                if (hayLetras) {
-                    FogonCompactLyricsPreview(
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(0.44f)
+                            .fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FogonPlayerColumn(
+                        uiState = uiState,
+                        trackHero = trackHero,
+                        caratulaBitmap = caratulaBitmap,
+                        escalaCaratula = escalaCaratula,
+                        esCompacto = true,
+                        coverSizeOverride = if (esAlturaCompacta) 112.dp else null,
+                        playFocus = playFocus,
+                        onAlternarPausa = onAlternarPausa,
+                        onAnterior = onAnterior,
+                        onSiguiente = onSiguiente,
+                        onAlternarFavorito = onAlternarFavorito,
+                        onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
+                        onBuscarPosicion = onBuscarPosicion,
+                    )
+                }
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(0.56f)
+                            .fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FogonLyricsStage(
                         lineas = uiState.letrasActuales,
                         indiceActivo = uiState.indiceLetraActiva,
                         posicionSeg = uiState.posicionActualSeg,
                     )
+                }
+            }
+        } else if (fogonHorizontal) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    modifier =
+                        Modifier
+                            .widthIn(max = 820.dp)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FogonCoverArt(
+                        caratulaBitmap = caratulaBitmap,
+                        tituloPrincipal =
+                            when {
+                                uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
+                                uiState.remoteState.isPlayingRadioAnnouncement -> "Transmisión de Cabina"
+                                trackHero != null -> trackHero.tituloVisible
+                                else -> "El Fogón está listo"
+                            },
+                        coverSize = 148.dp,
+                        escalaCaratula = escalaCaratula,
+                    )
+                    Box(modifier = Modifier.weight(1f)) {
+                        FogonControlsAndMeta(
+                            uiState = uiState,
+                            trackHero = trackHero,
+                            esCompacto = true,
+                            playFocus = playFocus,
+                            onAlternarPausa = onAlternarPausa,
+                            onAnterior = onAnterior,
+                            onSiguiente = onSiguiente,
+                            onAlternarFavorito = onAlternarFavorito,
+                            onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
+                            onBuscarPosicion = onBuscarPosicion,
+                        )
+                    }
+                }
+            }
+        } else {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    modifier = Modifier.widthIn(max = 560.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    FogonPlayerColumn(
+                        uiState = uiState,
+                        trackHero = trackHero,
+                        caratulaBitmap = caratulaBitmap,
+                        escalaCaratula = escalaCaratula,
+                        esCompacto = !esPantallaAncha,
+                        playFocus = playFocus,
+                        onAlternarPausa = onAlternarPausa,
+                        onAnterior = onAnterior,
+                        onSiguiente = onSiguiente,
+                        onAlternarFavorito = onAlternarFavorito,
+                        onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
+                        onBuscarPosicion = onBuscarPosicion,
+                    )
+                    if (hayLetras) {
+                        FogonCompactLyricsPreview(
+                            lineas = uiState.letrasActuales,
+                            indiceActivo = uiState.indiceLetraActiva,
+                            posicionSeg = uiState.posicionActualSeg,
+                        )
+                    }
                 }
             }
         }
@@ -188,8 +246,98 @@ private fun FogonPlayerColumn(
     onAlternarFavorito: (RockolaTrackItem) -> Unit,
     onAlternarPausarAlTerminar: (RockolaTrackItem) -> Unit = {},
     onBuscarPosicion: (Double) -> Unit = {},
+    coverSizeOverride: androidx.compose.ui.unit.Dp? = null,
 ) {
-    val coverSize = if (esCompacto) 185.dp else 232.dp
+    val coverSize = coverSizeOverride ?: if (esCompacto) 185.dp else 232.dp
+    val tituloPrincipal =
+        when {
+            uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
+            uiState.remoteState.isPlayingRadioAnnouncement -> "Transmisión de Cabina"
+            trackHero != null -> trackHero.tituloVisible
+            else -> "El Fogón está listo"
+        }
+
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        FogonCoverArt(
+            caratulaBitmap = caratulaBitmap,
+            tituloPrincipal = tituloPrincipal,
+            coverSize = coverSize,
+            escalaCaratula = escalaCaratula,
+        )
+        FogonControlsAndMeta(
+            uiState = uiState,
+            trackHero = trackHero,
+            esCompacto = esCompacto,
+            playFocus = playFocus,
+            onAlternarPausa = onAlternarPausa,
+            onAnterior = onAnterior,
+            onSiguiente = onSiguiente,
+            onAlternarFavorito = onAlternarFavorito,
+            onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
+            onBuscarPosicion = onBuscarPosicion,
+        )
+    }
+}
+
+@Composable
+private fun FogonCoverArt(
+    caratulaBitmap: Bitmap?,
+    tituloPrincipal: String,
+    coverSize: androidx.compose.ui.unit.Dp,
+    escalaCaratula: Float,
+) {
+    Box(
+        modifier =
+            Modifier
+                .size(coverSize)
+                .aspectRatio(1f)
+                .scale(escalaCaratula)
+                .clip(RoundedCornerShape(22.dp))
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(CarpinchoColors.AmberMielSoft, CarpinchoColors.BgGrouped),
+                    ),
+                ).border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(22.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (caratulaBitmap != null) {
+            Image(
+                bitmap = caratulaBitmap.asImageBitmap(),
+                contentDescription = tituloPrincipal,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Rounded.MusicNote,
+                contentDescription = null,
+                tint = CarpinchoColors.AmberMiel,
+                modifier = Modifier.size(if (coverSize < 160.dp) 48.dp else 64.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun FogonControlsAndMeta(
+    uiState: RockolaUiState,
+    trackHero: RockolaTrackItem?,
+    esCompacto: Boolean,
+    playFocus: FocusRequester,
+    onAlternarPausa: () -> Unit,
+    onAnterior: () -> Unit,
+    onSiguiente: () -> Unit,
+    onAlternarFavorito: (RockolaTrackItem) -> Unit,
+    onAlternarPausarAlTerminar: (RockolaTrackItem) -> Unit = {},
+    onBuscarPosicion: (Double) -> Unit = {},
+) {
     val tituloPrincipal =
         when {
             uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
@@ -208,38 +356,8 @@ private fun FogonPlayerColumn(
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (esCompacto) 8.dp else 12.dp),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(coverSize)
-                    .aspectRatio(1f)
-                    .scale(escalaCaratula)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(CarpinchoColors.AmberMielSoft, CarpinchoColors.BgGrouped),
-                        ),
-                    ).border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(22.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (caratulaBitmap != null) {
-                Image(
-                    bitmap = caratulaBitmap.asImageBitmap(),
-                    contentDescription = tituloPrincipal,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.MusicNote,
-                    contentDescription = null,
-                    tint = CarpinchoColors.AmberMiel,
-                    modifier = Modifier.size(64.dp),
-                )
-            }
-        }
 
         Column(
             modifier = Modifier.fillMaxWidth(),
