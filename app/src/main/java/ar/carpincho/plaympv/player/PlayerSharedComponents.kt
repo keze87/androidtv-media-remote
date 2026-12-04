@@ -20,13 +20,16 @@ import android.os.Build
 import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -67,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.media.SystemFontScanner
+import ar.carpincho.plaympv.core.ui.CarpinchoWindowHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoSeekBar
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
@@ -85,6 +90,7 @@ object PlaybackResultContract {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             activity.window.colorMode = ActivityInfo.COLOR_MODE_HDR
         }
+        CarpinchoWindowHelper.configurarPantallaCompletaInmersiva(activity.window)
     }
 
     fun finalizarConResultado(
@@ -396,7 +402,13 @@ fun PlayerOsdScaffold(
         runCatching { focusPlay.requestFocus() }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .displayCutoutPadding(),
+    ) {
+        val esPantallaAncha = maxWidth >= 600.dp
         PlayerTopBar(
             titulo = titulo,
             onSalir = onSalir,
@@ -413,7 +425,10 @@ fun PlayerOsdScaffold(
                         Brush.verticalGradient(
                             listOf(Color.Transparent, Color(0xE6120E0B)),
                         ),
-                    ).padding(horizontal = 36.dp, vertical = 26.dp),
+                    ).padding(
+                        horizontal = if (esPantallaAncha) 36.dp else 16.dp,
+                        vertical = if (esPantallaAncha) 26.dp else 18.dp,
+                    ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (!esImagen) {
@@ -426,8 +441,11 @@ fun PlayerOsdScaffold(
 
             val osdIconPad = PaddingValues(12.dp)
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .then(if (!esPantallaAncha) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
+                horizontalArrangement = if (esPantallaAncha) Arrangement.SpaceBetween else Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (!esImagen) {

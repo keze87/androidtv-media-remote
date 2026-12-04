@@ -54,6 +54,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
+import ar.carpincho.plaympv.core.ui.CarpinchoWindowHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTheme
 import ar.carpincho.plaympv.feature.links.OkHttpLinksClient
 import ar.carpincho.plaympv.feature.links.YouTubeEmbedHelper
@@ -211,9 +212,17 @@ class YouTubeEmbedActivity : ComponentActivity() {
         }
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            CarpinchoWindowHelper.ocultarBarrasSistema(window)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        CarpinchoWindowHelper.configurarPantallaCompletaInmersiva(window)
 
         val ids = intent.getStringArrayListExtra(EXTRA_YT_IDS).orEmpty()
         val playlistIds = intent.getStringArrayListExtra(EXTRA_YT_PLAYLIST_IDS).orEmpty()
