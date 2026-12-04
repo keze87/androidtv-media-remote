@@ -82,6 +82,8 @@ fun LinksScreen(
     onLimpiarInfoMensaje: () -> Unit,
     onElegirAlAzar: () -> Unit,
     onNavegarAtras: () -> Boolean,
+    esAndroidTv: Boolean = false,
+    onAlternarAbrirYouTubeEnApp: () -> Unit = {},
 ) {
     var mostrarBuscador by remember { mutableStateOf(false) }
     var mostrarMenuOrden by remember { mutableStateOf(false) }
@@ -184,6 +186,7 @@ fun LinksScreen(
                         mostrarBuscador = mostrarBuscador,
                         hayFiltroActivo = hayFiltroActivo,
                         mostrarControlesPlayback = mostrarControlesPlayback,
+                        esAndroidTv = esAndroidTv,
                         onElegirAlAzar = onElegirAlAzar,
                         onAlternarAutoplay = onAlternarAutoplay,
                         onAlternarShuffle = onAlternarShuffle,
@@ -191,6 +194,7 @@ fun LinksScreen(
                             mostrarBuscador = !mostrarBuscador
                         },
                         onAbrirCookiesYouTube = onAbrirCookiesYouTube,
+                        onAlternarAbrirYouTubeEnApp = onAlternarAbrirYouTubeEnApp,
                         onRecargar = onRecargar,
                     )
                 }

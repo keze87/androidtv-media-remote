@@ -32,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Bolt
@@ -80,11 +81,13 @@ internal fun LinksActionsCapsule(
     mostrarBuscador: Boolean,
     hayFiltroActivo: Boolean,
     mostrarControlesPlayback: Boolean = uiState.reproduciblesCount > 1,
+    esAndroidTv: Boolean = false,
     onElegirAlAzar: () -> Unit,
     onAlternarAutoplay: () -> Unit,
     onAlternarShuffle: () -> Unit,
     onToggleBuscador: () -> Unit,
     onAbrirCookiesYouTube: () -> Unit,
+    onAlternarAbrirYouTubeEnApp: () -> Unit = {},
     onRecargar: () -> Unit,
 ) {
     Row(
@@ -135,6 +138,20 @@ internal fun LinksActionsCapsule(
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp),
         ) {
             Icon(Icons.Rounded.Search, contentDescription = "Buscar y filtrar", modifier = Modifier.size(16.dp))
+        }
+
+        if (!esAndroidTv) {
+            val enAppExterna = playerSettings.openYouTubeInApp
+            CarpinchoTvButton(
+                onClick = onAlternarAbrirYouTubeEnApp,
+                containerColor = if (enAppExterna) CarpinchoColors.AmberMielSoft else Color.Transparent,
+                borderColor = if (enAppExterna) CarpinchoColors.AmberMiel.copy(alpha = 0.55f) else Color.Transparent,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp),
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(if (enAppExterna) "App YT" else "Visor YT", fontSize = 12.sp)
+            }
         }
 
         CarpinchoTvButton(
