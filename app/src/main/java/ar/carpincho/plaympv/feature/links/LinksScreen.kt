@@ -151,6 +151,8 @@ fun LinksScreen(
     CarpinchoAmbientBackground(ambientBitmap = thumbnailBitmap) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val esPantallaAncha = maxWidth >= 700.dp
+            val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
+            val anchoTarjetaCarrusel = CarpinchoNavHelper.anchoTarjetaCarruselDp(maxWidth.value)
             val mostrarControlesPlayback =
                 CarpinchoNavHelper.mostrarControlesPlaybackEnBarra(
                     maxWidthDp = maxWidth.value,
@@ -374,6 +376,7 @@ fun LinksScreen(
                                 progreso = itemEnfocado?.let { uiState.progresos[YouTubeEmbedHelper.itemKeyPara(it)] },
                                 thumbnail = thumbnailBitmap,
                                 cargandoThumb = cargandoThumb,
+                                esAlturaCompacta = esAlturaCompacta,
                                 modifier =
                                     Modifier
                                         .weight(CarpinchoNavHelper.SPLIT_HERO_WEIGHT)
@@ -381,11 +384,14 @@ fun LinksScreen(
                             )
                         }
                     } else {
-                        LinksList(
+                        LinksCarousel(
                             items = items,
                             progresos = uiState.progresos,
                             ultimoKey = uiState.ultimoItemFocoKey,
-                            primerFocus = listaFocus,
+                            cardWidthDp = anchoTarjetaCarrusel,
+                            itemActivoKey = itemEnfocado?.let { YouTubeEmbedHelper.itemKeyPara(it) },
+                            thumbnailActivo = thumbnailBitmap,
+                            cargandoThumb = cargandoThumb,
                             onFocusItem = { onFocoItem(YouTubeEmbedHelper.itemKeyPara(it)) },
                             onClickItem = { onReproducirLink(it, false) },
                             onLongClickItem = onLongClickLink,

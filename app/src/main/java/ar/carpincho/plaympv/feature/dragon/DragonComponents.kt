@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,8 +29,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -66,7 +69,9 @@ import androidx.compose.ui.unit.sp
 import ar.carpincho.plaympv.core.media.MediaClassifier
 import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
+import ar.carpincho.plaympv.core.ui.CarpinchoCatalogCarousel
 import ar.carpincho.plaympv.core.ui.CarpinchoHeroCard
+import ar.carpincho.plaympv.core.ui.CarpinchoNavHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvSurface
@@ -505,123 +510,267 @@ internal fun DragonEpisodesList(
 }
 
 @Composable
+internal fun DragonSeriesCarousel(
+    series: List<DragonTorrentItem>,
+    ultimoMd5: String?,
+    cardWidthDp: Float,
+    serieActivaMd5: String?,
+    caratulaActiva: Bitmap?,
+    cargandoCaratula: Boolean,
+    onFocusSerie: (DragonTorrentItem) -> Unit,
+    onClickSerie: (DragonTorrentItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val targetIdx =
+        remember(series, ultimoMd5) {
+            series.indexOfFirst { it.md5 == ultimoMd5 }.takeIf { it >= 0 } ?: 0
+        }
+
+    CarpinchoCatalogCarousel(
+        items = series,
+        key = { it.md5 },
+        initialIndex = targetIdx,
+        cardWidthDp = cardWidthDp,
+        onActiveItemChanged = onFocusSerie,
+        modifier = modifier,
+    ) { serie, isDominant ->
+        val pct = serie.playbackPct.roundToInt().coerceIn(0, 100)
+        val caratulaCard = if (serie.md5 == serieActivaMd5) caratulaActiva else null
+        CarpinchoTvSurface(
+            onClick = { onClickSerie(serie) },
+            shapeRadius = 18,
+            scaleOnFocus = 1.015f,
+            containerColor = CarpinchoColors.BgElevated.copy(alpha = if (isDominant) 0.86f else 0.62f),
+            focusedContainerColor = CarpinchoColors.BgFocusedRow,
+            borderColor = if (isDominant) CarpinchoColors.AmberMiel.copy(alpha = 0.65f) else CarpinchoColors.Hairline,
+            focusedBorderColor = CarpinchoColors.AmberMiel,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(CarpinchoColors.BgCanvas)
+                            .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Crossfade(targetState = caratulaCard, animationSpec = tween(250), label = "dragonCarouselCover") { bmp ->
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = serie.tituloVisible,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(Brush.linearGradient(listOf(CarpinchoColors.BgGrouped, CarpinchoColors.BgCanvas))),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Movie,
+                                    contentDescription = null,
+                                    tint = CarpinchoColors.AmberMiel,
+                                    modifier = Modifier.size(48.dp),
+                                )
+                            }
+                        }
+                    }
+                    if (cargandoCaratula && serie.md5 == serieActivaMd5) {
+                        CircularProgressIndicator(
+                            color = CarpinchoColors.AmberMiel,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(10.dp)
+                                    .size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    }
+                    if (pct > 0) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .fillMaxWidth()
+                                    .height(4.dp)
+                                    .background(CarpinchoColors.Hairline),
+                        ) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth((pct / 100f).coerceIn(0.02f, 1f))
+                                        .height(4.dp)
+                                        .background(CarpinchoColors.AmberMiel),
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = serie.tituloVisible,
+                    color = CarpinchoColors.TextPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    serie.category?.takeIf { it.isNotBlank() }?.let { CarpinchoBadgeChip(it, destacado = true) }
+                    CarpinchoBadgeChip("${serie.descargadosCount}/${serie.numFiles}")
+                    CarpinchoBadgeChip(MediaClassifier.formatearTamano(serie.totalSize))
+                    if (pct > 0) CarpinchoBadgeChip("$pct%", destacado = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 internal fun DragonHeroPanel(
     serie: DragonTorrentItem?,
     caratula: Bitmap?,
     cargandoCaratula: Boolean,
     modifier: Modifier = Modifier,
+    esAlturaCompacta: Boolean = false,
 ) {
+    val alturaCaratula = if (esAlturaCompacta) 136.dp else 260.dp
     CarpinchoHeroCard(
         modifier = modifier.padding(top = 4.dp),
     ) {
-        if (serie == null) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (serie == null) {
+                Box(
+                    modifier =
+                        Modifier
+                            .height(alturaCaratula)
+                            .aspectRatio(2f / 3f)
+                            .align(Alignment.CenterHorizontally)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(CarpinchoColors.BgElevated)
+                            .border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(18.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("Seleccioná una serie", color = CarpinchoColors.TextSecondary, fontSize = 14.sp)
+                }
+                return@Column
+            }
+
             Box(
                 modifier =
                     Modifier
-                        .height(260.dp)
+                        .height(alturaCaratula)
                         .aspectRatio(2f / 3f)
                         .align(Alignment.CenterHorizontally)
                         .clip(RoundedCornerShape(18.dp))
                         .background(CarpinchoColors.BgElevated)
-                        .border(1.dp, CarpinchoColors.Hairline, RoundedCornerShape(18.dp)),
+                        .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Seleccioná una serie", color = CarpinchoColors.TextSecondary, fontSize = 14.sp)
-            }
-            return
-        }
-
-        Box(
-            modifier =
-                Modifier
-                    .height(260.dp)
-                    .aspectRatio(2f / 3f)
-                    .align(Alignment.CenterHorizontally)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(CarpinchoColors.BgElevated)
-                    .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(18.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Crossfade(targetState = caratula, animationSpec = tween(250), label = "dragonCover") { bmp ->
-                if (bmp != null) {
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = serie.tituloVisible,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .background(Brush.linearGradient(listOf(CarpinchoColors.BgGrouped, CarpinchoColors.BgCanvas))),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Movie,
-                            contentDescription = null,
-                            tint = CarpinchoColors.AmberMiel,
-                            modifier = Modifier.size(44.dp),
+                Crossfade(targetState = caratula, animationSpec = tween(250), label = "dragonCover") { bmp ->
+                    if (bmp != null) {
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = serie.tituloVisible,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
                         )
+                    } else {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(Brush.linearGradient(listOf(CarpinchoColors.BgGrouped, CarpinchoColors.BgCanvas))),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Movie,
+                                contentDescription = null,
+                                tint = CarpinchoColors.AmberMiel,
+                                modifier = Modifier.size(44.dp),
+                            )
+                        }
                     }
                 }
+                if (cargandoCaratula) {
+                    CircularProgressIndicator(
+                        color = CarpinchoColors.AmberMiel,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(12.dp)
+                                .size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
             }
-            if (cargandoCaratula) {
-                CircularProgressIndicator(
-                    color = CarpinchoColors.AmberMiel,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(12.dp)
-                            .size(18.dp),
-                    strokeWidth = 2.dp,
+
+            Text(
+                text = serie.tituloVisible,
+                color = CarpinchoColors.TextPrimary,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                serie.category?.takeIf { it.isNotBlank() }?.let { CarpinchoBadgeChip(it, destacado = true) }
+                CarpinchoBadgeChip("${serie.descargadosCount}/${serie.numFiles} descargados")
+                CarpinchoBadgeChip(MediaClassifier.formatearTamano(serie.totalSize))
+                if (serie.playbackTime >= 5.0 && serie.duration > 0.0) {
+                    val tPos = MediaInspector.formatearDuracion((serie.playbackTime * 1000.0).toLong()) ?: "00:00"
+                    CarpinchoBadgeChip("Visto $tPos", destacado = true)
+                }
+            }
+
+            serie.lastFilename?.takeIf { it.isNotBlank() }?.let { ultimo ->
+                Text(
+                    text = "Último: $ultimo",
+                    color = CarpinchoColors.TextSecondary,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-        }
 
-        Text(
-            text = serie.tituloVisible,
-            color = CarpinchoColors.TextPrimary,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            serie.category?.takeIf { it.isNotBlank() }?.let { CarpinchoBadgeChip(it, destacado = true) }
-            CarpinchoBadgeChip("${serie.descargadosCount}/${serie.numFiles} descargados")
-            CarpinchoBadgeChip(MediaClassifier.formatearTamano(serie.totalSize))
-            if (serie.playbackTime >= 5.0 && serie.duration > 0.0) {
-                val tPos = MediaInspector.formatearDuracion((serie.playbackTime * 1000.0).toLong()) ?: "00:00"
-                CarpinchoBadgeChip("Visto $tPos", destacado = true)
+            serie.notes.takeIf { it.isNotBlank() }?.let { notas ->
+                Text(
+                    text = notas,
+                    color = CarpinchoColors.TextSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-        }
-
-        serie.lastFilename?.takeIf { it.isNotBlank() }?.let { ultimo ->
-            Text(
-                text = "Último: $ultimo",
-                color = CarpinchoColors.TextSecondary,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
-        serie.notes.takeIf { it.isNotBlank() }?.let { notas ->
-            Text(
-                text = notas,
-                color = CarpinchoColors.TextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }

@@ -188,6 +188,8 @@ fun DragonScreen(
     CarpinchoAmbientBackground(ambientBitmap = caratulaBitmap) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val esPantallaAncha = maxWidth >= 700.dp
+            val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
+            val anchoTarjetaCarrusel = CarpinchoNavHelper.anchoTarjetaCarruselDp(maxWidth.value)
 
             Column(
                 modifier =
@@ -592,6 +594,7 @@ fun DragonScreen(
                                     serie = serieActual,
                                     caratula = caratulaBitmap,
                                     cargandoCaratula = cargandoCaratula,
+                                    esAlturaCompacta = esAlturaCompacta,
                                     modifier =
                                         Modifier
                                             .weight(CarpinchoNavHelper.SPLIT_HERO_WEIGHT)
@@ -660,6 +663,7 @@ fun DragonScreen(
                                 serie = serieHero,
                                 caratula = caratulaBitmap,
                                 cargandoCaratula = cargandoCaratula,
+                                esAlturaCompacta = esAlturaCompacta,
                                 modifier =
                                     Modifier
                                         .weight(CarpinchoNavHelper.SPLIT_HERO_WEIGHT)
@@ -667,10 +671,13 @@ fun DragonScreen(
                             )
                         }
                     } else {
-                        DragonSeriesList(
+                        DragonSeriesCarousel(
                             series = series,
                             ultimoMd5 = uiState.ultimoItemFocoKey,
-                            primerFocus = listaFocus,
+                            cardWidthDp = anchoTarjetaCarrusel,
+                            serieActivaMd5 = serieHero?.md5,
+                            caratulaActiva = caratulaBitmap,
+                            cargandoCaratula = cargandoCaratula,
                             onFocusSerie = { onFocoItem(it.md5) },
                             onClickSerie = onAbrirSerie,
                             modifier = Modifier.fillMaxSize(),

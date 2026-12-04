@@ -13,6 +13,7 @@ package ar.carpincho.plaympv.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,10 +22,14 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,6 +47,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,7 +74,12 @@ enum class AppSection {
 object CarpinchoNavHelper {
     const val SPLIT_LIST_WEIGHT = 0.57f
     const val SPLIT_HERO_WEIGHT = 0.43f
+    const val MIN_WIDTH_WIDE_SCREEN_DP = 700f
+    const val MIN_HEIGHT_COMPACT_DP = 480f
     private const val MIN_WIDTH_FOR_PLAYBACK_TOGGLES_DP = 520f
+    private const val CAROUSEL_WIDTH_FRACTION = 0.80f
+    private const val CAROUSEL_MIN_CARD_DP = 240f
+    private const val CAROUSEL_MAX_CARD_DP = 340f
 
     fun descripcionServidor(serverAlias: String): String {
         val limpio = serverAlias.trim()
@@ -84,6 +98,34 @@ object CarpinchoNavHelper {
         maxWidthDp: Float,
         reproduciblesCount: Int,
     ): Boolean = reproduciblesCount > 1 && maxWidthDp >= MIN_WIDTH_FOR_PLAYBACK_TOGGLES_DP
+
+    /** Activa carrusel horizontal deslizable en pantallas angostas de teléfono. */
+    fun usarCarruselHorizontal(maxWidthDp: Float): Boolean = maxWidthDp < MIN_WIDTH_WIDE_SCREEN_DP
+
+    /** Calcula el ancho de cada tarjeta del carrusel dejando asomar la siguiente. */
+    fun anchoTarjetaCarruselDp(maxWidthDp: Float): Float =
+        (maxWidthDp * CAROUSEL_WIDTH_FRACTION).coerceIn(CAROUSEL_MIN_CARD_DP, CAROUSEL_MAX_CARD_DP)
+
+    /** Detecta altura reducida (ej. teléfono en horizontal) para compactar paneles. */
+    fun esAlturaCompacta(maxHeightDp: Float): Boolean = maxHeightDp < MIN_HEIGHT_COMPACT_DP
+
+    /** Devuelve el índice dominante del carrusel según el desplazamiento actual. */
+    fun indiceVisibleDominante(
+        firstVisibleIndex: Int,
+        firstVisibleOffsetPx: Int,
+        itemWidthPx: Int,
+        totalItems: Int,
+    ): Int {
+        if (totalItems <= 0) return -1
+        if (itemWidthPx <= 0) return firstVisibleIndex.coerceIn(0, totalItems - 1)
+        val shifted =
+            if (firstVisibleOffsetPx > itemWidthPx / 2) {
+                firstVisibleIndex + 1
+            } else {
+                firstVisibleIndex
+            }
+        return shifted.coerceIn(0, totalItems - 1)
+    }
 }
 
 /** Barra superior unificada con switcher de secciones a la izquierda y cápsula de acciones a la derecha. */
@@ -420,6 +462,88 @@ fun CarpinchoStatusBanner(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(accionTexto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** Carrusel horizontal deslizable con snap para recorrer tarjetas del catálogo en teléfono. */
+@Composable
+fun <T> CarpinchoCatalogCarousel(
+    items: List<T>,
+    key: (T) -> Any,
+    initialIndex: Int,
+    cardWidthDp: Float,
+    onActiveItemChanged: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    itemContent: @Composable (item: T, isDominant: Boolean) -> Unit,
+) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(initialIndex, items.size) {
+        if (items.isNotEmpty() && initialIndex in items.indices) {
+            val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == initialIndex }
+            if (!visible) {
+                listState.scrollToItem(initialIndex)
+            }
+        }
+    }
+
+    val dominantIndex by
+        remember(items.size) {
+            derivedStateOf {
+                val anchoItemPx = listState.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 0
+                CarpinchoNavHelper.indiceVisibleDominante(
+                    firstVisibleIndex = listState.firstVisibleItemIndex,
+                    firstVisibleOffsetPx = listState.firstVisibleItemScrollOffset,
+                    itemWidthPx = anchoItemPx,
+                    totalItems = items.size,
+                )
+            }
+        }
+
+    LaunchedEffect(dominantIndex, items) {
+        if (dominantIndex in items.indices) {
+            onActiveItemChanged(items[dominantIndex])
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LazyRow(
+            state = listState,
+            flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        ) {
+            itemsIndexed(items, key = { _, item -> key(item) }) { idx, item ->
+                Box(
+                    modifier =
+                        Modifier
+                            .width(cardWidthDp.dp)
+                            .fillMaxHeight(),
+                ) {
+                    itemContent(item, idx == dominantIndex)
+                }
+            }
+        }
+
+        if (items.isNotEmpty() && dominantIndex in items.indices) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CarpinchoBadgeChip(
+                    texto = "${dominantIndex + 1} / ${items.size} · Deslizá para recorrer",
+                    destacado = true,
+                )
             }
         }
     }
