@@ -274,4 +274,58 @@ class RockolaModelsTest {
         assertEquals("Linea plana sin karaoke", plana.text)
         assertTrue(plana.syllables.isEmpty())
     }
+
+    @Test
+    fun `RockolaBackPolicy muestra barra arriba al apretar atras en Fogon y vuelve a Fogon desde Biblioteca o Cola`() {
+        assertEquals(
+            RockolaBackAction.CLOSE_SEARCH,
+            RockolaBackPolicy.resolverAtras(
+                mostrarBuscador = true,
+                filtroQuery = "",
+                modoFogon = false,
+                mostrarCola = false,
+                barraSuperiorVisible = true,
+            ),
+        )
+        assertEquals(
+            RockolaBackAction.RETURN_TO_FOGON,
+            RockolaBackPolicy.resolverAtras(
+                mostrarBuscador = false,
+                filtroQuery = "",
+                modoFogon = false,
+                mostrarCola = false,
+                barraSuperiorVisible = true,
+            ),
+        )
+        assertEquals(
+            RockolaBackAction.RETURN_TO_FOGON,
+            RockolaBackPolicy.resolverAtras(
+                mostrarBuscador = false,
+                filtroQuery = "",
+                modoFogon = true,
+                mostrarCola = true,
+                barraSuperiorVisible = true,
+            ),
+        )
+        assertEquals(
+            RockolaBackAction.SHOW_TOP_BAR,
+            RockolaBackPolicy.resolverAtras(
+                mostrarBuscador = false,
+                filtroQuery = "",
+                modoFogon = true,
+                mostrarCola = false,
+                barraSuperiorVisible = false,
+            ),
+        )
+        assertEquals(
+            RockolaBackAction.EXIT_ROCKOLA,
+            RockolaBackPolicy.resolverAtras(
+                mostrarBuscador = false,
+                filtroQuery = "",
+                modoFogon = true,
+                mostrarCola = false,
+                barraSuperiorVisible = true,
+            ),
+        )
+    }
 }

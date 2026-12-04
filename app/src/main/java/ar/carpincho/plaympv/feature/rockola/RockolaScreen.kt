@@ -11,6 +11,9 @@ package ar.carpincho.plaympv.feature.rockola
 
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -47,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -107,23 +111,41 @@ fun RockolaScreen(
 ) {
     var mostrarBuscador by remember { mutableStateOf(false) }
     var mostrarMenuOrden by remember { mutableStateOf(false) }
+    var mostrarBarraSuperiorFogon by remember { mutableStateOf(false) }
     var trackContextMenu by remember { mutableStateOf<RockolaTrackItem?>(null) }
     val listaFocus = remember { FocusRequester() }
+    val barraFocus = remember { FocusRequester() }
     val buscadorFocus = remember { FocusRequester() }
 
     val tracks = uiState.tracksFiltrados
     val colaTracks = uiState.colaTracks
     val hayFiltroActivo = uiState.filtroQuery.isNotBlank() || uiState.soloFavoritos
+    val enFogon = uiState.modoFogon && !uiState.mostrarCola
+    val mostrarBarraSuperior = !enFogon || mostrarBarraSuperiorFogon
 
     val trackHero = uiState.trackActual
 
     BackHandler {
-        if (mostrarBuscador && uiState.filtroQuery.isEmpty()) {
-            mostrarBuscador = false
-        } else if (!uiState.modoFogon) {
-            onAlternarModoFogon()
-        } else if (!onNavegarAtras()) {
-            onVolverSeleccionServicio()
+        when (
+            RockolaBackPolicy.resolverAtras(
+                mostrarBuscador = mostrarBuscador,
+                filtroQuery = uiState.filtroQuery,
+                modoFogon = uiState.modoFogon,
+                mostrarCola = uiState.mostrarCola,
+                barraSuperiorVisible = mostrarBarraSuperiorFogon,
+            )
+        ) {
+            RockolaBackAction.CLOSE_SEARCH -> mostrarBuscador = false
+            RockolaBackAction.RETURN_TO_FOGON -> {
+                mostrarBarraSuperiorFogon = false
+                if (uiState.mostrarCola) onAlternarVistaCola() else onAlternarModoFogon()
+            }
+            RockolaBackAction.SHOW_TOP_BAR -> mostrarBarraSuperiorFogon = true
+            RockolaBackAction.EXIT_ROCKOLA -> {
+                if (!onNavegarAtras()) {
+                    onVolverSeleccionServicio()
+                }
+            }
         }
     }
 
@@ -134,8 +156,21 @@ fun RockolaScreen(
         }
     }
 
+    LaunchedEffect(enFogon) {
+        if (enFogon) {
+            mostrarBarraSuperiorFogon = false
+            runCatching { listaFocus.requestFocus() }
+        }
+    }
+
+    LaunchedEffect(mostrarBarraSuperiorFogon) {
+        if (mostrarBarraSuperiorFogon && enFogon) {
+            runCatching { barraFocus.requestFocus() }
+        }
+    }
+
     LaunchedEffect(uiState.apiBaseUrl, tracks.isNotEmpty()) {
-        if (!mostrarBuscador && tracks.isNotEmpty()) {
+        if (!mostrarBuscador && (enFogon || tracks.isNotEmpty())) {
             runCatching { listaFocus.requestFocus() }
         }
     }
@@ -170,7 +205,10 @@ fun RockolaScreen(
         cargandoCaratula = false
     }
 
-    CarpinchoAmbientBackground(ambientBitmap = caratulaBitmap) {
+    CarpinchoAmbientBackground(
+        ambientBitmap = caratulaBitmap,
+        ambientIntenso = enFogon,
+    ) {
         BoxWithConstraints(
             modifier =
                 Modifier
@@ -191,27 +229,40 @@ fun RockolaScreen(
                             vertical = if (esPantallaAncha) 20.dp else 12.dp,
                         ),
             ) {
-                CarpinchoTopBar(
-                    esPantallaAncha = esPantallaAncha,
-                    seccionActiva = AppSection.ROCKOLA,
-                    serverAlias = uiState.serverAlias,
-                    onSeleccionarArchivos = onVolverDufs,
-                    onSeleccionarDragon = onAbrirDragon,
-                    onSeleccionarLinks = onAbrirLinks,
-                    onSeleccionarRockola = {},
-                    onVolverServidores = onVolverServidores,
+                AnimatedVisibility(
+                    visible = mostrarBarraSuperior,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
                 ) {
-                    RockolaActionsCapsule(
-                        uiState = uiState,
-                        mostrarBuscador = mostrarBuscador,
-                        hayFiltroActivo = hayFiltroActivo,
-                        onAlternarDjBara = onAlternarDjBara,
-                        onAlternarRadio = onAlternarRadio,
-                        onAlternarModoFogon = onAlternarModoFogon,
-                        onAlternarVistaCola = onAlternarVistaCola,
-                        onToggleBuscador = { mostrarBuscador = !mostrarBuscador },
-                        onRecargar = onRecargar,
-                    )
+                    CarpinchoTopBar(
+                        esPantallaAncha = esPantallaAncha,
+                        seccionActiva = AppSection.ROCKOLA,
+                        serverAlias = uiState.serverAlias,
+                        onSeleccionarArchivos = onVolverDufs,
+                        onSeleccionarDragon = onAbrirDragon,
+                        onSeleccionarLinks = onAbrirLinks,
+                        onSeleccionarRockola = {},
+                        onVolverServidores = onVolverServidores,
+                        modifier =
+                            Modifier
+                                .focusRequester(barraFocus)
+                                .focusProperties { down = listaFocus },
+                    ) {
+                        RockolaActionsCapsule(
+                            uiState = uiState,
+                            mostrarBuscador = mostrarBuscador,
+                            hayFiltroActivo = hayFiltroActivo,
+                            onAlternarDjBara = onAlternarDjBara,
+                            onAlternarRadio = onAlternarRadio,
+                            onAlternarModoFogon = {
+                                mostrarBarraSuperiorFogon = false
+                                onAlternarModoFogon()
+                            },
+                            onAlternarVistaCola = onAlternarVistaCola,
+                            onToggleBuscador = { mostrarBuscador = !mostrarBuscador },
+                            onRecargar = onRecargar,
+                        )
+                    }
                 }
 
                 if (mostrarBuscador) {
@@ -294,30 +345,6 @@ fun RockolaScreen(
                     }
                 }
 
-                if (uiState.desalojadoDeAudio && !uiState.esLocalPlayer && uiState.apiBaseUrl.isNotBlank()) {
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .background(CarpinchoColors.AmberMielSoft, RoundedCornerShape(12.dp))
-                                .border(1.dp, CarpinchoColors.AmberMiel.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = "Otro cliente o el servidor tomó el control del audio.",
-                            color = CarpinchoColors.AmberMiel,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        CarpinchoTvButton(onClick = onReclamarAudio) {
-                            Text("Tomar control del audio", fontSize = 12.sp)
-                        }
-                    }
-                }
-
                 if (uiState.wsReconectando && !uiState.wsConectado && uiState.apiBaseUrl.isNotBlank()) {
                     Spacer(Modifier.height(8.dp))
                     Row(
@@ -368,6 +395,7 @@ fun RockolaScreen(
                             caratulaBitmap = caratulaBitmap,
                             esPantallaAncha = esPantallaAncha,
                             playFocus = listaFocus,
+                            topBarFocus = if (mostrarBarraSuperior) barraFocus else null,
                             onAlternarPausa = onAlternarPausa,
                             onAnterior = onAnterior,
                             onSiguiente = onSiguiente,

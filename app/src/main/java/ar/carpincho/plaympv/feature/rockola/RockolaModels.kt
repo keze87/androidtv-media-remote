@@ -474,3 +474,27 @@ object RockolaStateMerger {
             pauseAfterPath = obj.str("pause_after_path", previo.pauseAfterPath),
         )
 }
+
+enum class RockolaBackAction {
+    CLOSE_SEARCH,
+    RETURN_TO_FOGON,
+    SHOW_TOP_BAR,
+    EXIT_ROCKOLA,
+}
+
+/** Política del botón Atrás en La Rockola: Fogón oculta barra por defecto y Atrás la revela. */
+object RockolaBackPolicy {
+    fun resolverAtras(
+        mostrarBuscador: Boolean,
+        filtroQuery: String,
+        modoFogon: Boolean,
+        mostrarCola: Boolean,
+        barraSuperiorVisible: Boolean,
+    ): RockolaBackAction =
+        when {
+            mostrarBuscador && filtroQuery.isEmpty() -> RockolaBackAction.CLOSE_SEARCH
+            !modoFogon || mostrarCola -> RockolaBackAction.RETURN_TO_FOGON
+            !barraSuperiorVisible -> RockolaBackAction.SHOW_TOP_BAR
+            else -> RockolaBackAction.EXIT_ROCKOLA
+        }
+}

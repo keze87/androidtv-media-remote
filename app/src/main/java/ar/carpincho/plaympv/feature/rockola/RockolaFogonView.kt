@@ -82,6 +82,7 @@ internal fun RockolaFogonView(
     caratulaBitmap: Bitmap?,
     esPantallaAncha: Boolean,
     playFocus: FocusRequester,
+    topBarFocus: FocusRequester? = null,
     onAlternarPausa: () -> Unit,
     onAnterior: () -> Unit,
     onSiguiente: () -> Unit,
@@ -100,6 +101,12 @@ internal fun RockolaFogonView(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
         val fogonHorizontal = CarpinchoNavHelper.usarFogonHorizontal(maxHeight.value, hayLetras)
+        val coverSize =
+            CarpinchoNavHelper.tamanoCaratulaFogonDp(
+                esPantallaAncha = esPantallaAncha,
+                esAlturaCompacta = esAlturaCompacta,
+                hayLetras = hayLetras,
+            ).dp
 
         if (esPantallaAncha && hayLetras) {
             Row(
@@ -113,7 +120,7 @@ internal fun RockolaFogonView(
                 Box(
                     modifier =
                         Modifier
-                            .weight(0.44f)
+                            .weight(0.46f)
                             .fillMaxHeight(),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -122,9 +129,11 @@ internal fun RockolaFogonView(
                         trackHero = trackHero,
                         caratulaBitmap = caratulaBitmap,
                         escalaCaratula = escalaCaratula,
-                        esCompacto = true,
-                        coverSizeOverride = if (esAlturaCompacta) 112.dp else null,
+                        esCompacto = esAlturaCompacta,
+                        coverSize = coverSize,
+                        scrollable = CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha, hayLetras),
                         playFocus = playFocus,
+                        topBarFocus = topBarFocus,
                         onAlternarPausa = onAlternarPausa,
                         onAnterior = onAnterior,
                         onSiguiente = onSiguiente,
@@ -136,7 +145,7 @@ internal fun RockolaFogonView(
                 Box(
                     modifier =
                         Modifier
-                            .weight(0.56f)
+                            .weight(0.54f)
                             .fillMaxHeight(),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -173,7 +182,7 @@ internal fun RockolaFogonView(
                                 trackHero != null -> trackHero.tituloVisible
                                 else -> "El Fogón está listo"
                             },
-                        coverSize = 148.dp,
+                        coverSize = coverSize,
                         escalaCaratula = escalaCaratula,
                     )
                     Box(modifier = Modifier.weight(1f)) {
@@ -182,6 +191,7 @@ internal fun RockolaFogonView(
                             trackHero = trackHero,
                             esCompacto = true,
                             playFocus = playFocus,
+                            topBarFocus = topBarFocus,
                             onAlternarPausa = onAlternarPausa,
                             onAnterior = onAnterior,
                             onSiguiente = onSiguiente,
@@ -211,7 +221,10 @@ internal fun RockolaFogonView(
                         caratulaBitmap = caratulaBitmap,
                         escalaCaratula = escalaCaratula,
                         esCompacto = !esPantallaAncha,
+                        coverSize = coverSize,
+                        scrollable = CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha, hayLetras),
                         playFocus = playFocus,
+                        topBarFocus = topBarFocus,
                         onAlternarPausa = onAlternarPausa,
                         onAnterior = onAnterior,
                         onSiguiente = onSiguiente,
@@ -239,16 +252,17 @@ private fun FogonPlayerColumn(
     caratulaBitmap: Bitmap?,
     escalaCaratula: Float,
     esCompacto: Boolean,
+    coverSize: androidx.compose.ui.unit.Dp,
+    scrollable: Boolean,
     playFocus: FocusRequester,
+    topBarFocus: FocusRequester?,
     onAlternarPausa: () -> Unit,
     onAnterior: () -> Unit,
     onSiguiente: () -> Unit,
     onAlternarFavorito: (RockolaTrackItem) -> Unit,
     onAlternarPausarAlTerminar: (RockolaTrackItem) -> Unit = {},
     onBuscarPosicion: (Double) -> Unit = {},
-    coverSizeOverride: androidx.compose.ui.unit.Dp? = null,
 ) {
-    val coverSize = coverSizeOverride ?: if (esCompacto) 185.dp else 232.dp
     val tituloPrincipal =
         when {
             uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
@@ -261,7 +275,7 @@ private fun FogonPlayerColumn(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -276,6 +290,7 @@ private fun FogonPlayerColumn(
             trackHero = trackHero,
             esCompacto = esCompacto,
             playFocus = playFocus,
+            topBarFocus = topBarFocus,
             onAlternarPausa = onAlternarPausa,
             onAnterior = onAnterior,
             onSiguiente = onSiguiente,
@@ -331,6 +346,7 @@ private fun FogonControlsAndMeta(
     trackHero: RockolaTrackItem?,
     esCompacto: Boolean,
     playFocus: FocusRequester,
+    topBarFocus: FocusRequester?,
     onAlternarPausa: () -> Unit,
     onAnterior: () -> Unit,
     onSiguiente: () -> Unit,
@@ -397,6 +413,10 @@ private fun FogonControlsAndMeta(
         }
 
         val seekbarFocus = remember { FocusRequester() }
+        val favFocus = remember { FocusRequester() }
+        val prevFocus = remember { FocusRequester() }
+        val nextFocus = remember { FocusRequester() }
+        val pauseAfterFocus = remember { FocusRequester() }
         val duracion = uiState.duracionActualSeg.takeIf { it > 0.0 } ?: (trackHero?.duration ?: 0.0)
         val pos = uiState.posicionActualSeg.coerceIn(0.0, duracion.coerceAtLeast(1.0))
         val posFmt = MediaInspector.formatearDuracion((pos * 1000.0).toLong()) ?: "0:00"
@@ -409,6 +429,7 @@ private fun FogonControlsAndMeta(
             durFmt = durFmt,
             seekbarFocus = seekbarFocus,
             downFocus = playFocus,
+            upFocus = topBarFocus,
             onBuscarPosicion = onBuscarPosicion,
             onAlternarPausa = onAlternarPausa,
             modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
@@ -427,7 +448,13 @@ private fun FogonControlsAndMeta(
                 },
                 containerColor = if (esFav) CarpinchoColors.AmberMielSoft else CarpinchoColors.BgGrouped,
                 contentPadding = PaddingValues(12.dp),
-                modifier = Modifier.focusProperties { up = seekbarFocus },
+                modifier =
+                    Modifier
+                        .focusRequester(favFocus)
+                        .focusProperties {
+                            up = seekbarFocus
+                            right = prevFocus
+                        },
             ) {
                 Icon(
                     imageVector = if (esFav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -439,7 +466,14 @@ private fun FogonControlsAndMeta(
             CarpinchoTvButton(
                 onClick = onAnterior,
                 contentPadding = PaddingValues(12.dp),
-                modifier = Modifier.focusProperties { up = seekbarFocus },
+                modifier =
+                    Modifier
+                        .focusRequester(prevFocus)
+                        .focusProperties {
+                            up = seekbarFocus
+                            left = favFocus
+                            right = playFocus
+                        },
             ) {
                 Icon(Icons.Rounded.SkipPrevious, contentDescription = "Anterior", modifier = Modifier.size(24.dp))
             }
@@ -451,7 +485,11 @@ private fun FogonControlsAndMeta(
                 modifier =
                     Modifier
                         .focusRequester(playFocus)
-                        .focusProperties { up = seekbarFocus },
+                        .focusProperties {
+                            up = seekbarFocus
+                            left = prevFocus
+                            right = nextFocus
+                        },
             ) {
                 Icon(
                     imageVector =
@@ -467,7 +505,14 @@ private fun FogonControlsAndMeta(
             CarpinchoTvButton(
                 onClick = onSiguiente,
                 contentPadding = PaddingValues(12.dp),
-                modifier = Modifier.focusProperties { up = seekbarFocus },
+                modifier =
+                    Modifier
+                        .focusRequester(nextFocus)
+                        .focusProperties {
+                            up = seekbarFocus
+                            left = playFocus
+                            right = pauseAfterFocus
+                        },
             ) {
                 Icon(Icons.Rounded.SkipNext, contentDescription = "Siguiente", modifier = Modifier.size(24.dp))
             }
@@ -480,7 +525,13 @@ private fun FogonControlsAndMeta(
                 },
                 containerColor = if (pausaAlTerminar) CarpinchoColors.AmberMielSoft else CarpinchoColors.BgGrouped,
                 contentPadding = PaddingValues(12.dp),
-                modifier = Modifier.focusProperties { up = seekbarFocus },
+                modifier =
+                    Modifier
+                        .focusRequester(pauseAfterFocus)
+                        .focusProperties {
+                            up = seekbarFocus
+                            left = nextFocus
+                        },
             ) {
                 Icon(
                     imageVector = Icons.Rounded.HourglassBottom,

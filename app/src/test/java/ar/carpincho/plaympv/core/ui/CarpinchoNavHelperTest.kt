@@ -82,4 +82,21 @@ class CarpinchoNavHelperTest {
         assertFalse(CarpinchoNavHelper.usarFogonHorizontal(maxHeightDp = 390f, hayLetras = true))
         assertFalse(CarpinchoNavHelper.usarFogonHorizontal(maxHeightDp = 720f, hayLetras = false))
     }
+
+    @Test
+    fun `tamanoCaratulaFogonDp agranda caratula en TV y adapta a altura compacta`() {
+        assertEquals(280f, CarpinchoNavHelper.tamanoCaratulaFogonDp(esPantallaAncha = true, esAlturaCompacta = false, hayLetras = false), 0.01f)
+        assertEquals(248f, CarpinchoNavHelper.tamanoCaratulaFogonDp(esPantallaAncha = true, esAlturaCompacta = false, hayLetras = true), 0.01f)
+        assertEquals(220f, CarpinchoNavHelper.tamanoCaratulaFogonDp(esPantallaAncha = false, esAlturaCompacta = false, hayLetras = false), 0.01f)
+        assertEquals(148f, CarpinchoNavHelper.tamanoCaratulaFogonDp(esPantallaAncha = true, esAlturaCompacta = true, hayLetras = false), 0.01f)
+        assertEquals(116f, CarpinchoNavHelper.tamanoCaratulaFogonDp(esPantallaAncha = true, esAlturaCompacta = true, hayLetras = true), 0.01f)
+    }
+
+    @Test
+    fun `permiteScrollInternoFogon evita verticalScroll anidado fuera de split con letras`() {
+        assertTrue(CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha = true, hayLetras = true))
+        assertFalse(CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha = true, hayLetras = false))
+        assertFalse(CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha = false, hayLetras = true))
+        assertFalse(CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha = false, hayLetras = false))
+    }
 }
