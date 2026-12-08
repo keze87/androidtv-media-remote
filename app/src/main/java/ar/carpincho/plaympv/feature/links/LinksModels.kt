@@ -222,6 +222,14 @@ object YouTubeEmbedHelper {
 
     fun sanitizarYtId(raw: String?): String = raw?.let { REGEX_YT_SAFE_ID.replace(it, "") }.orEmpty()
 
+    /** URL de miniatura `hqdefault.jpg` como respaldo cuando `maxresdefault.jpg` devuelve 404. */
+    fun urlThumbnailFallback(item: LinkItem): String? {
+        if (!item.isYouTube) return null
+        val ytId = sanitizarYtId(item.youtubeId)
+        if (ytId.isEmpty()) return null
+        return "https://i.ytimg.com/vi/$ytId/hqdefault.jpg"
+    }
+
     fun calcularPasoSeekEmbedSeg(
         durSeg: Long,
         repeatCount: Int,
@@ -533,6 +541,37 @@ object YouTubeEmbedHelper {
                     v.style.transform = '';
                   } else {
                     v.style.transform = 'translate3d(' + panXPct + '%, ' + panYPct + '%, 0) scale(' + scale + ')';
+                  }
+                };
+
+                window.carpinchoTrySeekAt = function(xPx, yPx) {
+                  try {
+                    var v = getVideo();
+                    if (!v || !isFinite(v.duration) || v.duration <= 0) return false;
+                    var dpr = window.devicePixelRatio || 1;
+                    var cx = xPx / dpr;
+                    var cy = yPx / dpr;
+                    var el = document.elementFromPoint(cx, cy);
+                    var selector = '[role="slider"], ytm-progress-bar, .ytm-progress-bar-container, .progress-bar-line, .ytp-progress-bar-container, .ytp-progress-bar';
+                    var bar = (el && el.closest) ? el.closest(selector) : null;
+                    if (!bar) {
+                      var candidatos = document.querySelectorAll(selector);
+                      for (var i = 0; i < candidatos.length; i++) {
+                        var r = candidatos[i].getBoundingClientRect();
+                        if (r.width > 50 && cx >= r.left - 8 && cx <= r.right + 8 && cy >= r.top - 24 && cy <= r.bottom + 24) {
+                          bar = candidatos[i];
+                          break;
+                        }
+                      }
+                    }
+                    if (!bar) return false;
+                    var rect = bar.getBoundingClientRect();
+                    if (!rect || rect.width <= 0) return false;
+                    var ratio = Math.max(0, Math.min(1, (cx - rect.left) / rect.width));
+                    v.currentTime = ratio * v.duration;
+                    return true;
+                  } catch (e) {
+                    return false;
                   }
                 };
 
