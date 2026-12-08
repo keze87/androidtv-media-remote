@@ -24,6 +24,7 @@ import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -80,6 +81,7 @@ class YouTubeEmbedActivity : ComponentActivity() {
         const val EXTRA_START_POS_SEG = "extra_yt_start_pos_seg"
         const val EXTRA_SHUFFLE_ENABLED = "extra_yt_shuffle_enabled"
         const val EXTRA_LINKS_API_BASE = "extra_yt_links_api_base"
+        const val EXTRA_YT_MOBILE_WEB = "extra_yt_mobile_web"
         const val EXTRA_RESULT_COMPLETED = "extra_yt_result_completed"
         const val EXTRA_RESULT_LINK_ID = "extra_yt_result_link_id"
         private const val STATE_POS_SEG = "state_yt_pos_seg"
@@ -128,16 +130,18 @@ class YouTubeEmbedActivity : ComponentActivity() {
     private var ultimaDurSeg: Long = 0L
     private var itemKeyActual: String = ""
     private var cerrando = false
+    private var modoWebMovil: Boolean = true
+    private var pendingWebStartSec: Long = 0L
 
     private val authLauncher =
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult(),
         ) {
-            // Recargamos el embed con las cookies actualizadas tras volver del login
+            // Recargamos el visor con las cookies actualizadas tras volver del login
             embedErrorState.value = null
             cargandoState.value = true
             val actual = colaActiva.getOrNull(indiceActualState.intValue) ?: return@registerForActivityResult
-            cargarHtmlEnWebView(actual, ultimaPosSeg)
+            cargarContenidoEnWebView(actual, ultimaPosSeg)
         }
 
     private inner class YtJsBridge {
@@ -261,6 +265,7 @@ class YouTubeEmbedActivity : ComponentActivity() {
 
         indiceActualState.intValue = startIndex
         apiBaseUrl = intent.getStringExtra(EXTRA_LINKS_API_BASE).orEmpty()
+        modoWebMovil = intent.getBooleanExtra(EXTRA_YT_MOBILE_WEB, true)
         ultimaPosSeg = startPosSeg
         itemKeyActual = colaActiva[startIndex].itemKey
 
@@ -290,11 +295,21 @@ class YouTubeEmbedActivity : ComponentActivity() {
                     addJavascriptInterface(YtJsBridge(), "CarpinchoYt")
                     webViewClient =
                         object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView?,
+                                request: WebResourceRequest?,
+                            ): Boolean = YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb(request?.url?.toString())
+
                             override fun onPageFinished(
                                 view: WebView?,
                                 url: String?,
                             ) {
                                 CookieManager.getInstance().flush()
+                                if (modoWebMovil) {
+                                    val script = YouTubeEmbedHelper.construirScriptMobileWeb(pendingWebStartSec)
+                                    view?.evaluateJavascript(script, null)
+                                    cargandoState.value = false
+                                }
                             }
                         }
                     webChromeClient =
@@ -342,7 +357,7 @@ class YouTubeEmbedActivity : ComponentActivity() {
                 },
             )
 
-        cargarHtmlEnWebView(colaActiva[startIndex], startPosSeg)
+        cargarContenidoEnWebView(colaActiva[startIndex], startPosSeg)
 
         setContent {
             CarpinchoTheme {
@@ -476,6 +491,25 @@ class YouTubeEmbedActivity : ComponentActivity() {
         }
     }
 
+    private fun cargarContenidoEnWebView(
+        entry: YtQueueEntry,
+        startSec: Long,
+    ) {
+        if (modoWebMovil) {
+            pendingWebStartSec = startSec.coerceAtLeast(0L)
+            val url =
+                YouTubeEmbedHelper.construirUrlMobileWeb(
+                    videoId = entry.videoId,
+                    playlistId = entry.playlistId,
+                    startSec = startSec,
+                    fallbackUrl = entry.url,
+                )
+            webView?.loadUrl(url)
+        } else {
+            cargarHtmlEnWebView(entry, startSec)
+        }
+    }
+
     private fun cargarHtmlEnWebView(
         entry: YtQueueEntry,
         startSec: Long,
@@ -503,9 +537,13 @@ class YouTubeEmbedActivity : ComponentActivity() {
         videoScaleState.floatValue = 1f
         zoomBadgeVisibleState.value = false
         aplicarTransformacionVideo()
-        val vSafe = YouTubeEmbedHelper.sanitizarYtId(siguiente.videoId)
-        val pSafe = YouTubeEmbedHelper.sanitizarYtId(siguiente.playlistId)
-        webView?.evaluateJavascript("window.carpinchoLoadVideo('$vSafe','$pSafe',0)", null)
+        if (modoWebMovil) {
+            cargarContenidoEnWebView(siguiente, 0L)
+        } else {
+            val vSafe = YouTubeEmbedHelper.sanitizarYtId(siguiente.videoId)
+            val pSafe = YouTubeEmbedHelper.sanitizarYtId(siguiente.playlistId)
+            webView?.evaluateJavascript("window.carpinchoLoadVideo('$vSafe','$pSafe',0)", null)
+        }
     }
 
     private fun abrirAuthCookies() {

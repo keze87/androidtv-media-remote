@@ -86,6 +86,7 @@ internal object MainPlaybackHelper {
         startSeg: Long,
         shuffleActivo: Boolean,
         linksApiBaseUrl: String,
+        usarWebMovil: Boolean = true,
     ): Intent =
         Intent(context, YouTubeEmbedActivity::class.java).apply {
             putStringArrayListExtra(
@@ -116,6 +117,7 @@ internal object MainPlaybackHelper {
             putExtra(YouTubeEmbedActivity.EXTRA_START_POS_SEG, startSeg.coerceAtLeast(0L))
             putExtra(YouTubeEmbedActivity.EXTRA_SHUFFLE_ENABLED, shuffleActivo)
             putExtra(YouTubeEmbedActivity.EXTRA_LINKS_API_BASE, linksApiBaseUrl)
+            putExtra(YouTubeEmbedActivity.EXTRA_YT_MOBILE_WEB, usarWebMovil)
         }
 
     fun crearIntentLinkExterno(

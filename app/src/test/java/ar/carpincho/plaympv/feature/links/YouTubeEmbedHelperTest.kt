@@ -168,4 +168,59 @@ class YouTubeEmbedHelperTest {
         val parsed = json.decodeFromString<List<LinkItem>>(raw)
         assertEquals(listOf(true, true, false), parsed.map { it.isHidden })
     }
+
+    @Test
+    fun `construirUrlMobileWeb arma urls de m youtube com sanitizadas y con timestamp`() {
+        assertEquals(
+            "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
+            YouTubeEmbedHelper.construirUrlMobileWeb("dQw4w9WgXcQ", null, 0L),
+        )
+        assertEquals(
+            "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=45s",
+            YouTubeEmbedHelper.construirUrlMobileWeb("dQw4w9WgXcQ", null, 45L),
+        )
+        assertEquals(
+            "https://m.youtube.com/watch?v=dQw4w9WgXcQalert1&list=PL_123&t=45s",
+            YouTubeEmbedHelper.construirUrlMobileWeb("dQw4w9WgXcQ';alert(1)", "PL_123", 45L),
+        )
+        assertEquals(
+            "https://m.youtube.com/playlist?list=PL_123",
+            YouTubeEmbedHelper.construirUrlMobileWeb(null, "PL_123", 30L),
+        )
+        assertEquals(
+            "https://m.youtube.com/watch?v=xyz",
+            YouTubeEmbedHelper.construirUrlMobileWeb(null, null, 0L, "https://m.youtube.com/watch?v=xyz"),
+        )
+        assertEquals(
+            "https://m.youtube.com",
+            YouTubeEmbedHelper.construirUrlMobileWeb(null, null, 0L, "intent://bad"),
+        )
+    }
+
+    @Test
+    fun `debeBloquearNavegacionExternaWeb bloquea esquemas externos y permite https`() {
+        assertTrue(YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb("intent://watch?v=abc#Intent;end"))
+        assertTrue(YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb("vnd.youtube:abc"))
+        assertTrue(YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb("market://details?id=com.google.android.youtube"))
+        assertEquals(false, YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb("https://m.youtube.com/watch?v=abc"))
+        assertEquals(false, YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb("https://accounts.google.com/ServiceLogin"))
+        assertEquals(false, YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb(null))
+        assertEquals(false, YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb("   "))
+    }
+
+    @Test
+    fun `construirScriptMobileWeb incluye css fullscreen puente js y deteccion de anuncios`() {
+        val script = YouTubeEmbedHelper.construirScriptMobileWeb(startSec = 45L)
+        assertTrue(script.contains("carpincho-yt-fullscreen-style"))
+        assertTrue(script.contains("100vw"))
+        assertTrue(script.contains("100vh"))
+        assertTrue(script.contains("window.carpinchoPlay"))
+        assertTrue(script.contains("window.carpinchoPause"))
+        assertTrue(script.contains("window.carpinchoTogglePause"))
+        assertTrue(script.contains("window.carpinchoSeekBy"))
+        assertTrue(script.contains("window.carpinchoSetTransform"))
+        assertTrue(script.contains("CarpinchoYt.onProgress"))
+        assertTrue(script.contains("CarpinchoYt.onStateChange"))
+        assertTrue(script.contains("ad-showing"))
+    }
 }

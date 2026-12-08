@@ -378,4 +378,164 @@ object YouTubeEmbedHelper {
             </html>
             """.trimIndent()
     }
+
+    /** Arma la URL de YouTube móvil (`m.youtube.com`) sanitizando IDs y preservando playlist/timestamp. */
+    fun construirUrlMobileWeb(
+        videoId: String?,
+        playlistId: String?,
+        startSec: Long,
+        fallbackUrl: String = "",
+    ): String {
+        val vId = sanitizarYtId(videoId)
+        val pId = sanitizarYtId(playlistId)
+        val start = startSec.coerceAtLeast(0L)
+        if (vId.isNotEmpty()) {
+            val sb = StringBuilder("https://m.youtube.com/watch?v=").append(vId)
+            if (pId.isNotEmpty()) sb.append("&list=").append(pId)
+            if (start > 0L) sb.append("&t=").append(start).append('s')
+            return sb.toString()
+        }
+        if (pId.isNotEmpty()) {
+            return "https://m.youtube.com/playlist?list=$pId"
+        }
+        val limpio = fallbackUrl.trim()
+        return if (limpio.startsWith("https://", ignoreCase = true) || limpio.startsWith("http://", ignoreCase = true)) {
+            limpio
+        } else {
+            "https://m.youtube.com"
+        }
+    }
+
+    /** Evita que `m.youtube.com` dispare intents externos (`intent://`, `vnd.youtube:`, `market:`) fuera del WebView. */
+    fun debeBloquearNavegacionExternaWeb(url: String?): Boolean {
+        val lower = url?.trim()?.lowercase(Locale.ROOT) ?: return false
+        return lower.startsWith("intent:") || lower.startsWith("vnd.youtube:") || lower.startsWith("market:")
+    }
+
+    /**
+     * Genera el script JS idempotente para `m.youtube.com`: fuerza pantalla completa por CSS,
+     * oculta banners de app externa y expone el puente `CarpinchoYt` + controles D-Pad sobre `<video>`.
+     */
+    fun construirScriptMobileWeb(startSec: Long): String {
+        val start = startSec.coerceAtLeast(0L)
+        return """
+            (function() {
+              try {
+                var styleId = 'carpincho-yt-fullscreen-style';
+                var css =
+                  'html, body { margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; overflow: hidden !important; background: #000 !important; } ' +
+                  '#player-container-id, .player-container-sticky, #movie_player, .html5-video-player { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; z-index: 99999 !important; background: #000 !important; } ' +
+                  'video.html5-main-video, #movie_player video { width: 100% !important; height: 100% !important; object-fit: contain !important; will-change: transform; transform-origin: center center; } ' +
+                  'ytm-app-banner, .open-app-button, ytm-promoted-sparkles-web-renderer { display: none !important; }';
+                var styleEl = document.getElementById(styleId);
+                if (!styleEl) {
+                  styleEl = document.createElement('style');
+                  styleEl.id = styleId;
+                  (document.head || document.documentElement).appendChild(styleEl);
+                }
+                if (styleEl.textContent !== css) styleEl.textContent = css;
+
+                if (window.__carpinchoWebTimer) {
+                  clearInterval(window.__carpinchoWebTimer);
+                  window.__carpinchoWebTimer = null;
+                }
+
+                var initialStart = $start;
+                var pendingSeekTarget = null;
+                var pendingSeekAt = 0;
+                var readyNotified = false;
+
+                function getVideo() {
+                  return document.querySelector('#movie_player video') || document.querySelector('video');
+                }
+
+                function isAdPlaying() {
+                  return !!document.querySelector('.ad-showing, .ad-interrupting');
+                }
+
+                window.carpinchoPlay = function() {
+                  var v = getVideo();
+                  if (v && typeof v.play === 'function') v.play().catch(function(){});
+                };
+
+                window.carpinchoPause = function() {
+                  var v = getVideo();
+                  if (v && typeof v.pause === 'function') v.pause();
+                };
+
+                window.carpinchoTogglePause = function() {
+                  var v = getVideo();
+                  if (!v) return;
+                  if (v.paused) v.play().catch(function(){}); else v.pause();
+                };
+
+                window.carpinchoSeekBy = function(delta) {
+                  var v = getVideo();
+                  if (!v) return;
+                  var now = Date.now();
+                  var base = (pendingSeekTarget !== null && (now - pendingSeekAt) < 600)
+                    ? pendingSeekTarget
+                    : (v.currentTime || 0);
+                  var dur = (isFinite(v.duration) && v.duration > 0) ? v.duration : 0;
+                  var next = Math.max(0, base + delta);
+                  if (dur > 0) next = Math.min(dur, next);
+                  pendingSeekTarget = next;
+                  pendingSeekAt = now;
+                  v.currentTime = next;
+                };
+
+                window.carpinchoSetTransform = function(scale, panXPct, panYPct) {
+                  var v = getVideo();
+                  if (!v) return;
+                  v.style.transformOrigin = 'center center';
+                  if (!scale || (scale === 1 && !panXPct && !panYPct)) {
+                    v.style.transform = '';
+                  } else {
+                    v.style.transform = 'translate3d(' + panXPct + '%, ' + panYPct + '%, 0) scale(' + scale + ')';
+                  }
+                };
+
+                function bindVideo(v) {
+                  if (!v || v.__carpinchoBound) return;
+                  v.__carpinchoBound = true;
+                  if (initialStart > 0 && !v.__carpinchoStartApplied && !isAdPlaying() && (v.currentTime || 0) < 2) {
+                    v.__carpinchoStartApplied = true;
+                    try { v.currentTime = initialStart; } catch (e) {}
+                  }
+                  if (typeof v.play === 'function') v.play().catch(function(){});
+                  v.addEventListener('play', function() {
+                    if (!isAdPlaying() && window.CarpinchoYt) window.CarpinchoYt.onStateChange(1);
+                  });
+                  v.addEventListener('pause', function() {
+                    if (!isAdPlaying() && window.CarpinchoYt) window.CarpinchoYt.onStateChange(2);
+                  });
+                  v.addEventListener('waiting', function() {
+                    if (!isAdPlaying() && window.CarpinchoYt) window.CarpinchoYt.onStateChange(3);
+                  });
+                  v.addEventListener('ended', function() {
+                    if (!isAdPlaying() && window.CarpinchoYt) window.CarpinchoYt.onStateChange(0);
+                  });
+                  if (!readyNotified && window.CarpinchoYt) {
+                    readyNotified = true;
+                    window.CarpinchoYt.onReady();
+                  }
+                }
+
+                function tick() {
+                  var v = getVideo();
+                  if (!v) return;
+                  bindVideo(v);
+                  if (!isAdPlaying() && isFinite(v.duration) && v.duration > 0 && window.CarpinchoYt) {
+                    var cur = Math.floor(v.currentTime || 0);
+                    var dur = Math.floor(v.duration || 0);
+                    window.CarpinchoYt.onProgress(cur, dur);
+                  }
+                }
+
+                tick();
+                window.__carpinchoWebTimer = setInterval(tick, 1200);
+              } catch (e) {}
+            })();
+            """.trimIndent()
+    }
 }
