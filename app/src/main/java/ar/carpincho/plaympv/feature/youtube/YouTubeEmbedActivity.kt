@@ -312,6 +312,16 @@ class YouTubeEmbedActivity : ComponentActivity() {
                                 }
                             }
 
+                            override fun onPageCommitVisible(
+                                view: WebView?,
+                                url: String?,
+                            ) {
+                                super.onPageCommitVisible(view, url)
+                                if (modoWebMovil) {
+                                    view?.evaluateJavascript(YouTubeEmbedHelper.construirScriptFiltroAv1(), null)
+                                }
+                            }
+
                             override fun onPageFinished(
                                 view: WebView?,
                                 url: String?,
@@ -772,7 +782,9 @@ class YouTubeEmbedActivity : ComponentActivity() {
         if (!cancelar && modoWebMovil) {
             val xStr = String.format(Locale.US, "%.1f", x)
             val yStr = String.format(Locale.US, "%.1f", y)
-            wv.evaluateJavascript("window.carpinchoTrySeekAt && window.carpinchoTrySeekAt($xStr,$yStr)", null)
+            val wStr = String.format(Locale.US, "%.1f", viewportWidthPx)
+            val hStr = String.format(Locale.US, "%.1f", viewportHeightPx)
+            wv.evaluateJavascript("window.carpinchoTrySeekAt && window.carpinchoTrySeekAt($xStr,$yStr,$wStr,$hStr)", null)
         }
     }
 

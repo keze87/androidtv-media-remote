@@ -208,22 +208,8 @@ class OkHttpLinksClient(
         apiBaseUrl: String,
         id: Int,
     ): HttpResult<LinkItem?> =
-        withContext(Dispatchers.IO) {
-            val url = "${apiBaseUrl.trimEnd('/')}/links/$id/refresh"
-            if (!UrlAuthHelper.esUrlValida(url)) {
-                return@withContext HttpResult.Malformed(IllegalArgumentException("URL inválida"))
-            }
-            val req =
-                Request
-                    .Builder()
-                    .url(url)
-                    .post("{}".toRequestBody(CarpinchoNetwork.JSON_MEDIA_TYPE))
-                    .build()
-            CarpinchoNetwork.executeRequest(httpClient, req, tag = "LinksClient") { resp ->
-                CarpinchoNetwork
-                    .decodeJsonResult<RefreshLinkResponse>(resp.body?.string().orEmpty(), tag = "LinksClient")
-                    .map { it.link }
-            }
+        ejecutarMutacionLink(url = "${apiBaseUrl.trimEnd('/')}/links/$id/refresh") {
+            post("{}".toRequestBody(CarpinchoNetwork.JSON_MEDIA_TYPE))
         }
 
     @Serializable
@@ -236,19 +222,22 @@ class OkHttpLinksClient(
         apiBaseUrl: String,
         id: Int,
         oculto: Boolean,
+    ): HttpResult<LinkItem?> {
+        val bodyJson = json.encodeToString(UpdateHiddenRequest.serializer(), UpdateHiddenRequest(oculto))
+        return ejecutarMutacionLink(url = "${apiBaseUrl.trimEnd('/')}/links/$id") {
+            patch(bodyJson.toRequestBody(CarpinchoNetwork.JSON_MEDIA_TYPE))
+        }
+    }
+
+    private suspend fun ejecutarMutacionLink(
+        url: String,
+        construirMetodo: Request.Builder.() -> Request.Builder,
     ): HttpResult<LinkItem?> =
         withContext(Dispatchers.IO) {
-            val url = "${apiBaseUrl.trimEnd('/')}/links/$id"
             if (!UrlAuthHelper.esUrlValida(url)) {
                 return@withContext HttpResult.Malformed(IllegalArgumentException("URL inválida"))
             }
-            val bodyJson = json.encodeToString(UpdateHiddenRequest.serializer(), UpdateHiddenRequest(oculto))
-            val req =
-                Request
-                    .Builder()
-                    .url(url)
-                    .patch(bodyJson.toRequestBody(CarpinchoNetwork.JSON_MEDIA_TYPE))
-                    .build()
+            val req = Request.Builder().url(url).construirMetodo().build()
             CarpinchoNetwork.executeRequest(httpClient, req, tag = "LinksClient") { resp ->
                 CarpinchoNetwork
                     .decodeJsonResult<RefreshLinkResponse>(resp.body?.string().orEmpty(), tag = "LinksClient")

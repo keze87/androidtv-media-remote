@@ -136,7 +136,9 @@ fun LinksScreen(
                 cargandoThumb = false
                 return@LaunchedEffect
             }
-        val thumbUrl = urlImagenProvider(target)
+        val thumbUrl =
+            urlImagenProvider(target)?.takeIf { it.isNotBlank() }
+                ?: YouTubeEmbedHelper.urlThumbnailFallback(target)
         if (thumbUrl.isNullOrBlank()) {
             cargandoThumb = false
             return@LaunchedEffect

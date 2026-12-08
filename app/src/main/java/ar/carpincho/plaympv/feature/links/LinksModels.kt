@@ -544,13 +544,13 @@ object YouTubeEmbedHelper {
                   }
                 };
 
-                window.carpinchoTrySeekAt = function(xPx, yPx) {
+                window.carpinchoTrySeekAt = function(xPx, yPx, viewW, viewH) {
                   try {
                     var v = getVideo();
                     if (!v || !isFinite(v.duration) || v.duration <= 0) return false;
                     var dpr = window.devicePixelRatio || 1;
-                    var cx = xPx / dpr;
-                    var cy = yPx / dpr;
+                    var cx = (viewW > 0 && window.innerWidth > 0) ? (xPx / viewW) * window.innerWidth : (xPx / dpr);
+                    var cy = (viewH > 0 && window.innerHeight > 0) ? (yPx / viewH) * window.innerHeight : (yPx / dpr);
                     var el = document.elementFromPoint(cx, cy);
                     var selector = '[role="slider"], ytm-progress-bar, .ytm-progress-bar-container, .progress-bar-line, .ytp-progress-bar-container, .ytp-progress-bar';
                     var bar = (el && el.closest) ? el.closest(selector) : null;
