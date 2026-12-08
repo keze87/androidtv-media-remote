@@ -17,6 +17,7 @@ import ar.carpincho.plaympv.core.network.UrlAuthHelper
 import ar.carpincho.plaympv.core.network.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import okhttp3.OkHttpClient
@@ -51,6 +52,12 @@ interface LinksApi {
     suspend fun refrescarLink(
         apiBaseUrl: String,
         id: Int,
+    ): HttpResult<LinkItem?> = HttpResult.Ok(null)
+
+    suspend fun actualizarOculto(
+        apiBaseUrl: String,
+        id: Int,
+        oculto: Boolean,
     ): HttpResult<LinkItem?> = HttpResult.Ok(null)
 
     fun urlImagen(
@@ -211,6 +218,36 @@ class OkHttpLinksClient(
                     .Builder()
                     .url(url)
                     .post("{}".toRequestBody(CarpinchoNetwork.JSON_MEDIA_TYPE))
+                    .build()
+            CarpinchoNetwork.executeRequest(httpClient, req, tag = "LinksClient") { resp ->
+                CarpinchoNetwork
+                    .decodeJsonResult<RefreshLinkResponse>(resp.body?.string().orEmpty(), tag = "LinksClient")
+                    .map { it.link }
+            }
+        }
+
+    @Serializable
+    private data class UpdateHiddenRequest(
+        @SerialName("is_hidden")
+        val isHidden: Boolean,
+    )
+
+    override suspend fun actualizarOculto(
+        apiBaseUrl: String,
+        id: Int,
+        oculto: Boolean,
+    ): HttpResult<LinkItem?> =
+        withContext(Dispatchers.IO) {
+            val url = "${apiBaseUrl.trimEnd('/')}/links/$id"
+            if (!UrlAuthHelper.esUrlValida(url)) {
+                return@withContext HttpResult.Malformed(IllegalArgumentException("URL inválida"))
+            }
+            val bodyJson = json.encodeToString(UpdateHiddenRequest.serializer(), UpdateHiddenRequest(oculto))
+            val req =
+                Request
+                    .Builder()
+                    .url(url)
+                    .patch(bodyJson.toRequestBody(CarpinchoNetwork.JSON_MEDIA_TYPE))
                     .build()
             CarpinchoNetwork.executeRequest(httpClient, req, tag = "LinksClient") { resp ->
                 CarpinchoNetwork

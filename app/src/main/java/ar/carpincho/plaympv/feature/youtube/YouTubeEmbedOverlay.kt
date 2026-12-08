@@ -163,6 +163,12 @@ internal object YouTubeCursorMouse {
         x: Float,
         y: Float,
     ) {
+        val boton =
+            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+                MotionEvent.BUTTON_PRIMARY
+            } else {
+                0
+            }
         val ev =
             crearEvento(
                 downTime = downTime,
@@ -170,9 +176,9 @@ internal object YouTubeCursorMouse {
                 action = action,
                 x = x,
                 y = y,
-                buttonState = 0,
-                toolType = MotionEvent.TOOL_TYPE_FINGER,
-                source = InputDevice.SOURCE_TOUCHSCREEN,
+                buttonState = boton,
+                toolType = MotionEvent.TOOL_TYPE_MOUSE,
+                source = InputDevice.SOURCE_MOUSE,
             )
         webView.dispatchTouchEvent(ev)
         ev.recycle()

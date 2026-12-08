@@ -502,6 +502,36 @@ class LinksViewModel(
             }
     }
 
+    fun alternarOculto(link: LinkItem) {
+        val nuevoOculto = !link.isHidden
+        _uiState.update { state ->
+            state.copy(
+                links = state.links.map { if (it.id == link.id) it.copy(isHidden = nuevoOculto) else it },
+                infoMensaje = if (nuevoOculto) "🙈 Agregado a ocultos" else "👀 Sacado de ocultos",
+            )
+        }
+        val apiBase = _uiState.value.apiBaseUrl
+        if (apiBase.isBlank()) return
+        viewModelScope.launch {
+            val res = linksApi.actualizarOculto(apiBase, link.id, nuevoOculto)
+            val actualizado = res.getOrNull()
+            if (actualizado != null) {
+                _uiState.update { state ->
+                    state.copy(
+                        links = state.links.map { if (it.id == actualizado.id) actualizado else it },
+                    )
+                }
+            } else if (res !is HttpResult.Ok) {
+                _uiState.update { state ->
+                    state.copy(
+                        links = state.links.map { if (it.id == link.id) link else it },
+                        infoMensaje = "🐊 No pude actualizar oculto: ${res.toUserMessage()}",
+                    )
+                }
+            }
+        }
+    }
+
     fun cancelarConfirmacionBorrado() {
         _uiState.update { it.copy(deleteConfirmLink = null, deleteConfirmApiBaseUrl = null) }
     }

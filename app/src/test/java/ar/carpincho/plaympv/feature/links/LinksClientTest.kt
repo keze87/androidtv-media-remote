@@ -100,6 +100,19 @@ class LinksClientTest {
             val delReq = server.takeRequest()
             assertEquals("DELETE", delReq.method)
             assertEquals("/api/links?id=5", delReq.path)
+
+            server.enqueue(
+                MockResponse().setResponseCode(200).setBody(
+                    """{"success":true,"link":{"id":5,"url":"https://youtu.be/xyz","title":"Video 1","is_youtube":1,"youtube_id":"xyz","is_hidden":1}}""",
+                ),
+            )
+            val hideRes = client.actualizarOculto(apiBase, 5, oculto = true)
+            assertTrue(hideRes is ar.carpincho.plaympv.core.network.HttpResult.Ok)
+            assertEquals(true, (hideRes as ar.carpincho.plaympv.core.network.HttpResult.Ok).value?.isHidden)
+            val patchReq = server.takeRequest()
+            assertEquals("PATCH", patchReq.method)
+            assertEquals("/api/links/5", patchReq.path)
+            assertTrue(patchReq.body.readUtf8().contains(""""is_hidden":true"""))
         }
 
     @Test(expected = CancellationException::class)

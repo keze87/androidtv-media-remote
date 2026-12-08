@@ -754,10 +754,6 @@ class YouTubeEmbedActivity : ComponentActivity() {
         cursorTickState.longValue++
 
         val wv = webView ?: return
-        if (!cancelar) {
-            YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, MotionEvent.ACTION_MOVE, x + 1f, y)
-            YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, MotionEvent.ACTION_MOVE, x, y)
-        }
         val action = if (cancelar) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP
         YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, action, x, y)
     }
