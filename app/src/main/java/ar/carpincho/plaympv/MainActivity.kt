@@ -442,6 +442,7 @@ class MainActivity : ComponentActivity() {
                                     startSeg = startSeg,
                                     shuffleActivo = shuffleActivo,
                                     linksApiBaseUrl = linksUiState.apiBaseUrl,
+                                    usarWebMovil = uiState.playerSettings.openYouTubeInMobileWeb,
                                 )
                             linksVm.registrarReproduccionIniciada(link)
                             ytActivityLauncher.launch(intent)

@@ -70,6 +70,7 @@ class MainPlaybackHelperTest {
         val webLink = LinkItem(id = 2, url = "https://example.com/video.mp4", isYouTube = false)
         val settingsDefault = PlayerSettings()
         assertTrue(settingsDefault.openYouTubeInApp)
+        assertTrue(settingsDefault.openYouTubeInMobileWeb)
 
         assertTrue(MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(ytLink, settingsDefault, esAndroidTv = false))
         assertFalse(MainPlaybackHelper.debeAbrirYouTubeEnAppExterna(ytLink, settingsDefault.copy(openYouTubeInApp = false), esAndroidTv = false))

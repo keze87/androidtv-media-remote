@@ -138,4 +138,18 @@ class PlayerSettingsTest {
         assertEquals("#FFFFFFFF", limpio.subColor)
         assertEquals("sans-serif", limpio.subFont)
     }
+
+    @Test
+    fun `openYouTubeInMobileWeb viene activado por defecto y soporta json legacy`() {
+        val defaults = PlayerSettings()
+        assertTrue(defaults.openYouTubeInMobileWeb)
+
+        val legacyJson = """{"demuxerMaxMiB":150,"vo":"gpu","profileFast":true,"useExternalPlayer":false}"""
+        val decodedLegacy = json.decodeFromString<PlayerSettings>(legacyJson)
+        assertTrue(decodedLegacy.openYouTubeInMobileWeb)
+
+        val rawDisabled = json.encodeToString(PlayerSettings.serializer(), PlayerSettings(openYouTubeInMobileWeb = false))
+        val decodedDisabled = json.decodeFromString<PlayerSettings>(rawDisabled)
+        assertEquals(false, decodedDisabled.openYouTubeInMobileWeb)
+    }
 }

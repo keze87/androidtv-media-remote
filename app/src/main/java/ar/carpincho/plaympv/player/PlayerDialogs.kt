@@ -362,6 +362,7 @@ fun PlayerSettingsDialog(
     var forceNative4k by remember { mutableStateOf(inicial.forceNative4kSurface) }
     var autoplayEnabled by remember { mutableStateOf(inicial.autoplayEnabled) }
     var shuffleEnabled by remember { mutableStateOf(inicial.shuffleEnabled) }
+    var openYouTubeInMobileWeb by remember { mutableStateOf(inicial.openYouTubeInMobileWeb) }
     val context = LocalContext.current
     val fuentesSistema = remember { SystemFontScanner.explorarFuentesSistema(context) }
 
@@ -584,6 +585,23 @@ fun PlayerSettingsDialog(
                         }
                     }
                 }
+
+                Text("YouTube · Visor interno", color = CarpinchoColors.TextSecondary, fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CarpinchoTvButton(
+                        onClick = { openYouTubeInMobileWeb = !openYouTubeInMobileWeb },
+                        containerColor = if (openYouTubeInMobileWeb) CarpinchoColors.AmberMiel else CarpinchoColors.BgGrouped,
+                        contentColor = if (openYouTubeInMobileWeb) CarpinchoColors.BgCanvas else CarpinchoColors.TextPrimary,
+                        borderColor = if (openYouTubeInMobileWeb) Color.Transparent else CarpinchoColors.HairlineStrong,
+                        contentPadding = chipPadding,
+                    ) {
+                        Text(
+                            if (openYouTubeInMobileWeb) "Web móvil (registra historial)" else "Embed clásico (IFrame)",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -595,19 +613,21 @@ fun PlayerSettingsDialog(
                 CarpinchoTvButton(
                     onClick = {
                         onGuardar(
-                            PlayerSettings(
-                                demuxerMaxMiB = demuxerMiB,
-                                vo = vo,
-                                profileFast = profileFast,
-                                useExternalPlayer = playerEngine == PlayerEngine.EXTERNAL,
-                                subFontSize = subFontSize,
-                                subColor = subColor,
-                                subFont = subFont,
-                                forceNative4kSurface = forceNative4k,
-                                playerEngine = playerEngine,
-                                autoplayEnabled = autoplayEnabled,
-                                shuffleEnabled = shuffleEnabled,
-                            ).sanitized(),
+                            settingsActual
+                                .copy(
+                                    demuxerMaxMiB = demuxerMiB,
+                                    vo = vo,
+                                    profileFast = profileFast,
+                                    useExternalPlayer = playerEngine == PlayerEngine.EXTERNAL,
+                                    subFontSize = subFontSize,
+                                    subColor = subColor,
+                                    subFont = subFont,
+                                    forceNative4kSurface = forceNative4k,
+                                    playerEngine = playerEngine,
+                                    autoplayEnabled = autoplayEnabled,
+                                    shuffleEnabled = shuffleEnabled,
+                                    openYouTubeInMobileWeb = openYouTubeInMobileWeb,
+                                ).sanitized(),
                         )
                     },
                     containerColor = CarpinchoColors.AmberMiel,
