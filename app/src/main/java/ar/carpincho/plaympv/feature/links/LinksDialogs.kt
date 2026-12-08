@@ -203,6 +203,7 @@ fun LinkContextMenuDialog(
     estaVisto: Boolean,
     onDefinirPosicion: () -> Unit,
     onAlternarVisto: () -> Unit,
+    onAlternarOculto: () -> Unit,
     onActualizarDatos: () -> Unit,
     onEliminar: () -> Unit,
     onCancelar: () -> Unit,
@@ -240,6 +241,15 @@ fun LinkContextMenuDialog(
             ) {
                 Text(
                     text = if (estaVisto) "Desmarcar como visto" else "Marcar como visto",
+                    fontSize = 14.sp,
+                )
+            }
+            CarpinchoTvButton(
+                onClick = onAlternarOculto,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = if (link.isHidden) "Sacar de ocultos" else "Añadir a ocultos",
                     fontSize = 14.sp,
                 )
             }

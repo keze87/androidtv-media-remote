@@ -57,6 +57,8 @@ for i in "${!LABELS[@]}"; do
   echo "$((i + 1))) ${LABELS[$i]}"
 done
 
+set -x
+
 while true; do
   read -rp "Opción [1]: " reply
   reply="${reply:-1}"

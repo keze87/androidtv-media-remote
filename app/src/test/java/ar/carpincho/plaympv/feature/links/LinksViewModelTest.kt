@@ -272,4 +272,20 @@ class LinksViewModelTest {
             )
             assertEquals(null, vm.siguienteLinkPara(visible, shuffle = false))
         }
+
+    @Test
+    fun `alternarOculto actualiza estado local y llama al endpoint`() =
+        runTest {
+            val api = FakeLinksApi()
+            val vm = LinksViewModel(api)
+            vm.conectarAutomaticamente(listOf(ServidorConfig("1", "PC", "192.168.1.99")), "1")
+            advanceUntilIdle()
+
+            val link = vm.uiState.value.links.first()
+            vm.alternarOculto(link)
+            advanceUntilIdle()
+
+            assertEquals(1, vm.uiState.value.ocultosCount)
+            assertEquals(true, vm.uiState.value.links.first { it.id == link.id }.isHidden)
+        }
 }

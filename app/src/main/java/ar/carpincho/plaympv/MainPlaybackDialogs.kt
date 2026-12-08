@@ -242,6 +242,10 @@ internal fun LinksModalsOverlay(
                 modalState.linkParaMenuContextual = null
                 linksVm.marcarComoVisto(linkMenu, visto = !(prog?.completed == true))
             },
+            onAlternarOculto = {
+                modalState.linkParaMenuContextual = null
+                linksVm.alternarOculto(linkMenu)
+            },
             onActualizarDatos = {
                 modalState.linkParaMenuContextual = null
                 linksVm.actualizarDatosLink(linkMenu)
