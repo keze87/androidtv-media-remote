@@ -142,11 +142,20 @@ fun LinksScreen(
             return@LaunchedEffect
         }
         cargandoThumb = true
-        thumbnailBitmap =
+        val versionKey = target.updatedAt ?: target.id.toString()
+        val principal =
             thumbnailManager.obtenerImagenUrl(
                 url = thumbUrl,
-                versionKey = target.updatedAt ?: target.id.toString(),
+                versionKey = versionKey,
             )
+        val fallbackUrl = if (principal == null) YouTubeEmbedHelper.urlThumbnailFallback(target) else null
+        thumbnailBitmap =
+            principal ?: fallbackUrl?.takeIf { it != thumbUrl }?.let { fb ->
+                thumbnailManager.obtenerImagenUrl(
+                    url = fb,
+                    versionKey = versionKey,
+                )
+            }
         cargandoThumb = false
     }
 

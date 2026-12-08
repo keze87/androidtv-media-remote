@@ -224,6 +224,16 @@ class YouTubeEmbedHelperTest {
         assertTrue(script.contains("ad-showing"))
         assertTrue(script.contains("setPlaybackQualityRange"))
         assertTrue(script.contains("ytm-bottom-sheet-renderer"))
+        assertTrue(script.contains("carpinchoTrySeekAt"))
+        assertTrue(script.contains("elementFromPoint"))
+    }
+
+    @Test
+    fun `urlThumbnailFallback devuelve hqdefault para YouTube y null si no tiene youtubeId`() {
+        val yt = LinkItem(id = 1, url = "https://youtu.be/UqtxRQzKpJ0", isYouTube = true, youtubeId = "UqtxRQzKpJ0")
+        val otro = LinkItem(id = 2, url = "https://example.com/a.mp4", isYouTube = false)
+        assertEquals("https://i.ytimg.com/vi/UqtxRQzKpJ0/hqdefault.jpg", YouTubeEmbedHelper.urlThumbnailFallback(yt))
+        assertEquals(null, YouTubeEmbedHelper.urlThumbnailFallback(otro))
     }
 
     @Test

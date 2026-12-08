@@ -769,6 +769,11 @@ class YouTubeEmbedActivity : ComponentActivity() {
         val wv = webView ?: return
         val action = if (cancelar) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP
         YouTubeCursorMouse.despacharTouch(wv, cursorDownTimeMs, action, x, y)
+        if (!cancelar && modoWebMovil) {
+            val xStr = String.format(Locale.US, "%.1f", x)
+            val yStr = String.format(Locale.US, "%.1f", y)
+            wv.evaluateJavascript("window.carpinchoTrySeekAt && window.carpinchoTrySeekAt($xStr,$yStr)", null)
+        }
     }
 
     private fun ajustarZoomVideo(delta: Float) {
