@@ -743,6 +743,7 @@ class YouTubeEmbedActivity : ComponentActivity() {
         val now = SystemClock.uptimeMillis()
         cursorPressed = true
         cursorDownTimeMs = now
+        YouTubeCursorMouse.despacharHoverExit(wv, x, y)
         YouTubeCursorMouse.despacharTouch(wv, now, MotionEvent.ACTION_DOWN, x, y)
     }
 
