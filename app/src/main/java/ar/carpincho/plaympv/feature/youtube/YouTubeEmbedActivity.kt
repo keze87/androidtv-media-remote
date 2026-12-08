@@ -192,6 +192,7 @@ class YouTubeEmbedActivity : ComponentActivity() {
                 val dur = durationSec.coerceAtLeast(0L)
                 ultimaPosSeg = pos
                 if (dur > 0L) {
+                    cargandoState.value = false
                     ultimaDurSeg = dur
                     sincronizarProgreso(force = false)
                 }

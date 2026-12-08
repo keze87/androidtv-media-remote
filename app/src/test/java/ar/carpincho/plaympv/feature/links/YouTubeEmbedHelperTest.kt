@@ -222,5 +222,7 @@ class YouTubeEmbedHelperTest {
         assertTrue(script.contains("CarpinchoYt.onProgress"))
         assertTrue(script.contains("CarpinchoYt.onStateChange"))
         assertTrue(script.contains("ad-showing"))
+        assertTrue(script.contains("setPlaybackQualityRange"))
+        assertTrue(script.contains("ytm-bottom-sheet-renderer"))
     }
 }
