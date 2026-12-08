@@ -225,4 +225,13 @@ class YouTubeEmbedHelperTest {
         assertTrue(script.contains("setPlaybackQualityRange"))
         assertTrue(script.contains("ytm-bottom-sheet-renderer"))
     }
+
+    @Test
+    fun `construirScriptFiltroAv1 bloquea av01 en MediaSource mediaCapabilities y canPlayType`() {
+        val script = YouTubeEmbedHelper.construirScriptFiltroAv1()
+        assertTrue(script.contains("av01"))
+        assertTrue(script.contains("MediaSource.isTypeSupported"))
+        assertTrue(script.contains("mediaCapabilities"))
+        assertTrue(script.contains("canPlayType"))
+    }
 }

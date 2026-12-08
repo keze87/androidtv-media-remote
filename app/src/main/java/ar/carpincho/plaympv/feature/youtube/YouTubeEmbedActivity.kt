@@ -301,12 +301,24 @@ class YouTubeEmbedActivity : ComponentActivity() {
                                 request: WebResourceRequest?,
                             ): Boolean = YouTubeEmbedHelper.debeBloquearNavegacionExternaWeb(request?.url?.toString())
 
+                            override fun onPageStarted(
+                                view: WebView?,
+                                url: String?,
+                                favicon: android.graphics.Bitmap?,
+                            ) {
+                                super.onPageStarted(view, url, favicon)
+                                if (modoWebMovil) {
+                                    view?.evaluateJavascript(YouTubeEmbedHelper.construirScriptFiltroAv1(), null)
+                                }
+                            }
+
                             override fun onPageFinished(
                                 view: WebView?,
                                 url: String?,
                             ) {
                                 CookieManager.getInstance().flush()
                                 if (modoWebMovil) {
+                                    view?.evaluateJavascript(YouTubeEmbedHelper.construirScriptFiltroAv1(), null)
                                     val script = YouTubeEmbedHelper.construirScriptMobileWeb(pendingWebStartSec)
                                     view?.evaluateJavascript(script, null)
                                     cargandoState.value = false

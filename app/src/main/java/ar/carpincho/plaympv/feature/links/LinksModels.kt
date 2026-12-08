@@ -413,6 +413,44 @@ object YouTubeEmbedHelper {
     }
 
     /**
+     * Desactiva AV1 (`av01`) en el navegador para que YouTube entregue VP9 o H.264,
+     * reduciendo frames perdidos en WebViews de Android TV.
+     */
+    fun construirScriptFiltroAv1(): String =
+        """
+        (function() {
+          try {
+            if (window.__carpinchoAv1Filtered) return;
+            window.__carpinchoAv1Filtered = true;
+            var esAv1 = function(t) { return typeof t === 'string' && /av01|av1/i.test(t); };
+            if (window.MediaSource && typeof window.MediaSource.isTypeSupported === 'function') {
+              var origIsSupported = window.MediaSource.isTypeSupported.bind(window.MediaSource);
+              window.MediaSource.isTypeSupported = function(t) {
+                if (esAv1(t)) return false;
+                return origIsSupported(t);
+              };
+            }
+            if (navigator.mediaCapabilities && typeof navigator.mediaCapabilities.decodingInfo === 'function') {
+              var origDecodingInfo = navigator.mediaCapabilities.decodingInfo.bind(navigator.mediaCapabilities);
+              navigator.mediaCapabilities.decodingInfo = function(cfg) {
+                if (cfg && cfg.video && esAv1(cfg.video.contentType)) {
+                  return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
+                }
+                return origDecodingInfo(cfg);
+              };
+            }
+            if (window.HTMLMediaElement && HTMLMediaElement.prototype && typeof HTMLMediaElement.prototype.canPlayType === 'function') {
+              var origCanPlay = HTMLMediaElement.prototype.canPlayType;
+              HTMLMediaElement.prototype.canPlayType = function(t) {
+                if (esAv1(t)) return '';
+                return origCanPlay.call(this, t);
+              };
+            }
+          } catch (e) {}
+        })();
+        """.trimIndent()
+
+    /**
      * Genera el script JS idempotente para `m.youtube.com`: fuerza pantalla completa por CSS,
      * oculta banners de app externa y expone el puente `CarpinchoYt` + controles D-Pad sobre `<video>`.
      */
