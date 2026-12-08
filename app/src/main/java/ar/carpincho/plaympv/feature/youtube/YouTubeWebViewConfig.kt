@@ -9,6 +9,7 @@
 package ar.carpincho.plaympv.feature.youtube
 
 import android.annotation.SuppressLint
+import android.content.pm.ApplicationInfo
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -16,6 +17,9 @@ import android.webkit.WebView
 internal object YouTubeWebViewConfig {
     @SuppressLint("SetJavaScriptEnabled")
     fun configurar(webView: WebView) {
+        if ((webView.context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true)
+        }
         val cookieManager =
             CookieManager.getInstance().apply {
                 setAcceptCookie(true)

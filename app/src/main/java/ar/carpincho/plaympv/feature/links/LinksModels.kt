@@ -424,8 +424,9 @@ object YouTubeEmbedHelper {
                 var styleId = 'carpincho-yt-fullscreen-style';
                 var css =
                   'html, body { margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; overflow: hidden !important; background: #000 !important; } ' +
-                  '#player-container-id, .player-container-sticky, #movie_player, .html5-video-player { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; z-index: 99999 !important; background: #000 !important; } ' +
-                  'video.html5-main-video, #movie_player video { width: 100% !important; height: 100% !important; object-fit: contain !important; will-change: transform; transform-origin: center center; } ' +
+                  '#player-container-id, .player-container-sticky { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; z-index: 99999 !important; background: #000 !important; } ' +
+                  '#player, #movie_player, .html5-video-player, .html5-video-container { position: relative !important; width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; top: 0 !important; left: 0 !important; } ' +
+                  'video.html5-main-video, #movie_player video { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain !important; display: block !important; opacity: 1 !important; visibility: visible !important; transform-origin: center center; } ' +
                   'ytm-app-banner, .open-app-button, ytm-promoted-sparkles-web-renderer { display: none !important; }';
                 var styleEl = document.getElementById(styleId);
                 if (!styleEl) {
@@ -495,6 +496,18 @@ object YouTubeEmbedHelper {
                   }
                 };
 
+                function ensureUnmuted(v) {
+                  if (!v) return;
+                  try {
+                    if (v.muted) v.muted = false;
+                    if (v.volume === 0) v.volume = 1;
+                  } catch (e) {}
+                  var unmuteBtn = document.querySelector('.ytp-unmute, .ytm-unmute, button[aria-label*="sonido" i], button[aria-label*="unmute" i]');
+                  if (unmuteBtn && unmuteBtn.offsetParent !== null) {
+                    try { unmuteBtn.click(); } catch (e) {}
+                  }
+                }
+
                 function bindVideo(v) {
                   if (!v || v.__carpinchoBound) return;
                   v.__carpinchoBound = true;
@@ -502,6 +515,7 @@ object YouTubeEmbedHelper {
                     v.__carpinchoStartApplied = true;
                     try { v.currentTime = initialStart; } catch (e) {}
                   }
+                  ensureUnmuted(v);
                   if (typeof v.play === 'function') v.play().catch(function(){});
                   v.addEventListener('play', function() {
                     if (!isAdPlaying() && window.CarpinchoYt) window.CarpinchoYt.onStateChange(1);
@@ -525,6 +539,7 @@ object YouTubeEmbedHelper {
                   var v = getVideo();
                   if (!v) return;
                   bindVideo(v);
+                  ensureUnmuted(v);
                   if (!isAdPlaying() && isFinite(v.duration) && v.duration > 0 && window.CarpinchoYt) {
                     var cur = Math.floor(v.currentTime || 0);
                     var dur = Math.floor(v.duration || 0);
