@@ -424,7 +424,8 @@ object YouTubeEmbedHelper {
                 var styleId = 'carpincho-yt-fullscreen-style';
                 var css =
                   'html, body { margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; overflow: hidden !important; background: #000 !important; } ' +
-                  '#player-container-id, .player-container-sticky { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; z-index: 99999 !important; background: #000 !important; } ' +
+                  '#player-container-id, .player-container-sticky { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; z-index: 50 !important; background: #000 !important; } ' +
+                  'ytm-bottom-sheet-renderer, .bottom-sheet-container, ytm-popup-container, tp-yt-iron-overlay-backdrop, ytm-dialog, .ytp-settings-menu, .ytp-popup { z-index: 100000 !important; } ' +
                   '#player, #movie_player, .html5-video-player, .html5-video-container { position: relative !important; width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; top: 0 !important; left: 0 !important; } ' +
                   'video.html5-main-video, #movie_player video { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; object-fit: contain !important; display: block !important; opacity: 1 !important; visibility: visible !important; transform-origin: center center; } ' +
                   'ytm-app-banner, .open-app-button, ytm-promoted-sparkles-web-renderer { display: none !important; }';
@@ -508,6 +509,29 @@ object YouTubeEmbedHelper {
                   }
                 }
 
+                function ensureBestQuality() {
+                  if (isAdPlaying()) return;
+                  var mp = document.getElementById('movie_player');
+                  if (!mp || mp.__carpinchoQualitySet) return;
+                  try {
+                    if (typeof mp.getAvailableQualityLevels === 'function') {
+                      var levels = mp.getAvailableQualityLevels() || [];
+                      var best = null;
+                      for (var i = 0; i < levels.length; i++) {
+                        if (levels[i] && levels[i] !== 'auto') {
+                          best = levels[i];
+                          break;
+                        }
+                      }
+                      if (best) {
+                        mp.__carpinchoQualitySet = true;
+                        if (typeof mp.setPlaybackQualityRange === 'function') mp.setPlaybackQualityRange(best, best);
+                        if (typeof mp.setPlaybackQuality === 'function') mp.setPlaybackQuality(best);
+                      }
+                    }
+                  } catch (e) {}
+                }
+
                 function bindVideo(v) {
                   if (!v || v.__carpinchoBound) return;
                   v.__carpinchoBound = true;
@@ -518,6 +542,9 @@ object YouTubeEmbedHelper {
                   ensureUnmuted(v);
                   if (typeof v.play === 'function') v.play().catch(function(){});
                   v.addEventListener('play', function() {
+                    if (!isAdPlaying() && window.CarpinchoYt) window.CarpinchoYt.onStateChange(1);
+                  });
+                  v.addEventListener('playing', function() {
                     if (!isAdPlaying() && window.CarpinchoYt) window.CarpinchoYt.onStateChange(1);
                   });
                   v.addEventListener('pause', function() {
@@ -540,6 +567,7 @@ object YouTubeEmbedHelper {
                   if (!v) return;
                   bindVideo(v);
                   ensureUnmuted(v);
+                  ensureBestQuality();
                   if (!isAdPlaying() && isFinite(v.duration) && v.duration > 0 && window.CarpinchoYt) {
                     var cur = Math.floor(v.currentTime || 0);
                     var dur = Math.floor(v.duration || 0);
