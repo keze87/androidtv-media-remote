@@ -182,25 +182,17 @@ internal object YouTubeCursorMouse {
         webView: WebView,
         x: Float,
         y: Float,
-    ) {
-        val now = SystemClock.uptimeMillis()
-        val ev =
-            crearEvento(
-                downTime = now,
-                eventTime = now,
-                action = MotionEvent.ACTION_HOVER_EXIT,
-                x = x,
-                y = y,
-                buttonState = 0,
-                toolType = MotionEvent.TOOL_TYPE_MOUSE,
-                source = InputDevice.SOURCE_MOUSE,
-            )
-        webView.dispatchGenericMotionEvent(ev)
-        ev.recycle()
-    }
+    ) = despacharEventoHover(webView, MotionEvent.ACTION_HOVER_EXIT, x, y)
 
     fun despacharHover(
         webView: WebView,
+        x: Float,
+        y: Float,
+    ) = despacharEventoHover(webView, MotionEvent.ACTION_HOVER_MOVE, x, y)
+
+    private fun despacharEventoHover(
+        webView: WebView,
+        action: Int,
         x: Float,
         y: Float,
     ) {
@@ -209,7 +201,7 @@ internal object YouTubeCursorMouse {
             crearEvento(
                 downTime = now,
                 eventTime = now,
-                action = MotionEvent.ACTION_HOVER_MOVE,
+                action = action,
                 x = x,
                 y = y,
                 buttonState = 0,
