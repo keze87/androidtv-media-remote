@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
 import ar.carpincho.plaympv.core.ui.CarpinchoHeroCard
+import ar.carpincho.plaympv.core.ui.CarpinchoPingPongText
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvSurface
@@ -613,13 +614,12 @@ internal fun RockolaNowPlayingPanel(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
+                CarpinchoPingPongText(
                     text = track.tituloVisible,
                     color = CarpinchoColors.TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    centrarSiEntra = false,
                 )
                 Text(
                     text = track.artistaVisible,

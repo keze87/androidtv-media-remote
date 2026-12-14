@@ -76,6 +76,7 @@ object CarpinchoNavHelper {
     const val SPLIT_HERO_WEIGHT = 0.43f
     const val MIN_WIDTH_WIDE_SCREEN_DP = 700f
     const val MIN_HEIGHT_COMPACT_DP = 480f
+    const val MIN_COVER_FOGON_DP = 88f
     private const val MIN_WIDTH_FOR_PLAYBACK_TOGGLES_DP = 520f
     private const val CAROUSEL_WIDTH_FRACTION = 0.80f
     private const val CAROUSEL_MIN_CARD_DP = 240f
@@ -157,6 +158,31 @@ object CarpinchoNavHelper {
             esPantallaAncha -> 280f
             else -> 220f
         }
+
+    /**
+     * Calcula el tamaño máximo seguro de carátula en Modo Fogón según el alto disponible,
+     * el chip de estado ("En vivo · Radio" / "DJ Bara") y la escala tipográfica para evitar
+     * que los controles inferiores queden recortados.
+     */
+    fun tamanoCaratulaFogonAdaptativoDp(
+        esPantallaAncha: Boolean,
+        esAlturaCompacta: Boolean,
+        hayLetras: Boolean,
+        maxHeightDp: Float,
+        hayChipEstado: Boolean,
+        fontScale: Float = 1f,
+    ): Float {
+        val baseMax = tamanoCaratulaFogonDp(esPantallaAncha, esAlturaCompacta, hayLetras)
+        val escalaFuente = fontScale.coerceIn(1f, 2f)
+        val alturaTexto = (if (esAlturaCompacta || !esPantallaAncha) 54f else 58f) * escalaFuente
+        val alturaChip = if (hayChipEstado) (22f * escalaFuente + 10f) else 0f
+        val alturaSeekbar = 34f + 16f * escalaFuente
+        val alturaBotonesYEspacios = if (esAlturaCompacta) 114f else 124f
+        val alturaPreviewLetrasCompacto = if (!esPantallaAncha && hayLetras) 130f else 0f
+        val reservado = alturaTexto + alturaChip + alturaSeekbar + alturaBotonesYEspacios + alturaPreviewLetrasCompacto
+        val disponible = (maxHeightDp - reservado).coerceAtLeast(MIN_COVER_FOGON_DP)
+        return minOf(baseMax, disponible)
+    }
 
     /** Solo habilita scroll interno en la columna Fogón cuando vive en split acotado (sin scroll padre). */
     fun permiteScrollInternoFogon(

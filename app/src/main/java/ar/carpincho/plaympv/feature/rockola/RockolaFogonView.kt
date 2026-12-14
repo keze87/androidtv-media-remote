@@ -10,6 +10,7 @@ package ar.carpincho.plaympv.feature.rockola
 
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -71,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
 import ar.carpincho.plaympv.core.ui.CarpinchoNavHelper
+import ar.carpincho.plaympv.core.ui.CarpinchoPingPongText
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.verticalFadingEdge
@@ -91,6 +94,7 @@ internal fun RockolaFogonView(
     onBuscarPosicion: (Double) -> Unit = {},
 ) {
     val hayLetras = uiState.letrasActuales.isNotEmpty()
+    val hayChipEstado = tieneChipEstadoFogon(uiState)
     val estaSonando = uiState.remoteState.currentTrack != null && !uiState.remoteState.paused
     val escalaCaratula by animateFloatAsState(
         targetValue = if (estaSonando || trackHero == null) 1f else 0.92f,
@@ -101,12 +105,22 @@ internal fun RockolaFogonView(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
         val fogonHorizontal = CarpinchoNavHelper.usarFogonHorizontal(maxHeight.value, hayLetras)
-        val coverSize =
-            CarpinchoNavHelper.tamanoCaratulaFogonDp(
-                esPantallaAncha = esPantallaAncha,
-                esAlturaCompacta = esAlturaCompacta,
-                hayLetras = hayLetras,
-            ).dp
+        val fontScale = LocalDensity.current.fontScale
+        val coverSizeObjetivo =
+            CarpinchoNavHelper
+                .tamanoCaratulaFogonAdaptativoDp(
+                    esPantallaAncha = esPantallaAncha,
+                    esAlturaCompacta = esAlturaCompacta,
+                    hayLetras = hayLetras,
+                    maxHeightDp = maxHeight.value,
+                    hayChipEstado = hayChipEstado,
+                    fontScale = fontScale,
+                ).dp
+        val coverSize by animateDpAsState(
+            targetValue = coverSizeObjetivo,
+            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+            label = "fogonCoverSize",
+        )
 
         if (esPantallaAncha && hayLetras) {
             Row(
@@ -175,13 +189,7 @@ internal fun RockolaFogonView(
                 ) {
                     FogonCoverArt(
                         caratulaBitmap = caratulaBitmap,
-                        tituloPrincipal =
-                            when {
-                                uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
-                                uiState.remoteState.isPlayingRadioAnnouncement -> "Transmisión de Cabina"
-                                trackHero != null -> trackHero.tituloVisible
-                                else -> "El Fogón está listo"
-                            },
+                        tituloPrincipal = tituloFogon(uiState, trackHero),
                         coverSize = coverSize,
                         escalaCaratula = escalaCaratula,
                     )
@@ -211,7 +219,10 @@ internal fun RockolaFogonView(
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
-                    modifier = Modifier.widthIn(max = 560.dp),
+                    modifier =
+                        Modifier
+                            .widthIn(max = 560.dp)
+                            .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -220,7 +231,7 @@ internal fun RockolaFogonView(
                         trackHero = trackHero,
                         caratulaBitmap = caratulaBitmap,
                         escalaCaratula = escalaCaratula,
-                        esCompacto = !esPantallaAncha,
+                        esCompacto = esAlturaCompacta || !esPantallaAncha,
                         coverSize = coverSize,
                         scrollable = CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha, hayLetras),
                         playFocus = playFocus,
@@ -263,19 +274,13 @@ private fun FogonPlayerColumn(
     onAlternarPausarAlTerminar: (RockolaTrackItem) -> Unit = {},
     onBuscarPosicion: (Double) -> Unit = {},
 ) {
-    val tituloPrincipal =
-        when {
-            uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
-            uiState.remoteState.isPlayingRadioAnnouncement -> "Transmisión de Cabina"
-            trackHero != null -> trackHero.tituloVisible
-            else -> "El Fogón está listo"
-        }
+    val tituloPrincipal = tituloFogon(uiState, trackHero)
 
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()).padding(vertical = 6.dp) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -354,13 +359,7 @@ private fun FogonControlsAndMeta(
     onAlternarPausarAlTerminar: (RockolaTrackItem) -> Unit = {},
     onBuscarPosicion: (Double) -> Unit = {},
 ) {
-    val tituloPrincipal =
-        when {
-            uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
-            uiState.remoteState.isPlayingRadioAnnouncement -> "Transmisión de Cabina"
-            trackHero != null -> trackHero.tituloVisible
-            else -> "El Fogón está listo"
-        }
+    val tituloPrincipal = tituloFogon(uiState, trackHero)
     val artistaPrincipal =
         when {
             uiState.remoteState.isSynthesizingRadio || uiState.remoteState.isPlayingRadioAnnouncement ->
@@ -393,14 +392,12 @@ private fun FogonControlsAndMeta(
                 )
             }
 
-            Text(
+            CarpinchoPingPongText(
                 text = tituloPrincipal,
                 color = CarpinchoColors.TextPrimary,
                 fontSize = if (esCompacto) 22.sp else 26.sp,
                 fontWeight = FontWeight.Black,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
             Text(
                 text = artistaPrincipal,
@@ -668,4 +665,20 @@ private fun construirTextoKaraoke(
             append(syl.text)
             pop()
         }
+    }
+
+private fun tieneChipEstadoFogon(uiState: RockolaUiState): Boolean =
+    uiState.remoteState.isPlayingRadioAnnouncement ||
+        uiState.remoteState.isSynthesizingRadio ||
+        (uiState.remoteState.djCarpinchoEnabled && uiState.remoteState.currentTrack == null)
+
+private fun tituloFogon(
+    uiState: RockolaUiState,
+    trackHero: RockolaTrackItem?,
+): String =
+    when {
+        uiState.remoteState.isSynthesizingRadio -> "Acomodando los micrófonos..."
+        uiState.remoteState.isPlayingRadioAnnouncement -> "Transmisión de Cabina"
+        trackHero != null -> trackHero.tituloVisible
+        else -> "El Fogón está listo"
     }

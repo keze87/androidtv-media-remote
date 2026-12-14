@@ -99,4 +99,51 @@ class CarpinchoNavHelperTest {
         assertFalse(CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha = false, hayLetras = true))
         assertFalse(CarpinchoNavHelper.permiteScrollInternoFogon(esPantallaAncha = false, hayLetras = false))
     }
+
+    @Test
+    fun `tamanoCaratulaFogonAdaptativoDp achica caratula en TV 1080p cuando aparece chip de radio o falta altura`() {
+        val sinLetrasSinChip =
+            CarpinchoNavHelper.tamanoCaratulaFogonAdaptativoDp(
+                esPantallaAncha = true,
+                esAlturaCompacta = false,
+                hayLetras = false,
+                maxHeightDp = 486f,
+                hayChipEstado = false,
+            )
+        assertTrue("Sin letras en 486dp debe achicarse bajo 280dp para no cortar botones", sinLetrasSinChip < 280f)
+        assertTrue("Debe dejar al menos 232dp para controles", 486f - sinLetrasSinChip >= 232f)
+
+        val conLetrasYChip =
+            CarpinchoNavHelper.tamanoCaratulaFogonAdaptativoDp(
+                esPantallaAncha = true,
+                esAlturaCompacta = false,
+                hayLetras = true,
+                maxHeightDp = 486f,
+                hayChipEstado = true,
+            )
+        assertTrue("Con chip En vivo · Radio en 486dp debe achicarse bajo 248dp", conLetrasYChip < 248f)
+        assertTrue("Debe dejar al menos 264dp para chip + controles", 486f - conLetrasYChip >= 264f)
+
+        val pantallaGrande =
+            CarpinchoNavHelper.tamanoCaratulaFogonAdaptativoDp(
+                esPantallaAncha = true,
+                esAlturaCompacta = false,
+                hayLetras = false,
+                maxHeightDp = 720f,
+                hayChipEstado = true,
+            )
+        assertEquals(280f, pantallaGrande, 0.01f)
+
+        val fuenteGrande =
+            CarpinchoNavHelper.tamanoCaratulaFogonAdaptativoDp(
+                esPantallaAncha = true,
+                esAlturaCompacta = false,
+                hayLetras = true,
+                maxHeightDp = 486f,
+                hayChipEstado = true,
+                fontScale = 1.4f,
+            )
+        assertTrue("Con fontScale 1.4f debe reducir aun mas la caratula", fuenteGrande < conLetrasYChip)
+        assertTrue("Nunca baja del minimo legible", fuenteGrande >= CarpinchoNavHelper.MIN_COVER_FOGON_DP)
+    }
 }
