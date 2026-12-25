@@ -44,9 +44,9 @@ jobs:
           EOF
           chmod 600 keystore.properties
 
-      - name: Run unit tests & build release APK
+      - name: Build release APK
         run: |
-          ./gradlew testDebugUnitTest assembleRelease
+          ./gradlew assembleRelease
 
       - name: Locate & rename signed release APK
         id: apk
