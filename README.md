@@ -90,11 +90,9 @@ app/src/main/java/ar/carpincho/plaympv/
 
 ### Android TV — Downloader by AFTVnews
 
-Si instalás directo desde la TV con **Downloader by AFTVnews**, abrí la app y entrá a:
+Si instalás directo desde la TV con **Downloader by AFTVnews**, abrí la app e ingresá el código:
 
-```
-https://github.com/keze87/androidtv-media-remote/releases
-```
+**`8447653`** *(o entrá a `https://github.com/keze87/androidtv-media-remote/releases`)*
 
 Elegí el último `.apk` para descargarlo e instalarlo con el control remoto (D-Pad).
 
