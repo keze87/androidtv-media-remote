@@ -1,15 +1,74 @@
 #!/usr/bin/env bash
+# ============================================================================
+# Qué hace: Compila el APK release (solo si hubo cambios o con --force) y
+#           después pregunta en qué dispositivo(s) instalar por ADB (USB o TCP).
+# Cómo se usa: ./deploy.sh [--force | -f]
+# ============================================================================
 set -euo pipefail
 
 APK_PATH="app/build/outputs/apk/release/app-release.apk"
+FORCE_BUILD=0
+
+for arg in "$@"; do
+  case "$arg" in
+    -f|--force)
+      FORCE_BUILD=1
+      ;;
+    -h|--help)
+      echo "Uso: ./deploy.sh [--force | -f]"
+      echo "  -f, --force   Fuerza la recompilación del APK release aunque no haya cambios."
+      exit 0
+      ;;
+    *)
+      echo "Opción desconocida: $arg (usá --help para ver las opciones)."
+      exit 1
+      ;;
+  esac
+done
 
 if ! command -v adb >/dev/null 2>&1; then
   echo "Error: 'adb' no está instalado o no se encuentra en el PATH."
   exit 1
 fi
 
+needs_rebuild() {
+  [[ "$FORCE_BUILD" -eq 1 ]] && return 0
+  [[ ! -f "$APK_PATH" ]] && return 0
+
+  local inputs=(
+    app/src
+    app/build.gradle.kts
+    app/proguard-rules.pro
+    build.gradle.kts
+    settings.gradle.kts
+    gradle.properties
+    gradle/libs.versions.toml
+  )
+  [[ -f keystore.properties ]] && inputs+=(keystore.properties)
+
+  local existing=()
+  for path in "${inputs[@]}"; do
+    [[ -e "$path" ]] && existing+=("$path")
+  done
+
+  [[ -n "$(find "${existing[@]}" -type f -newer "$APK_PATH" -print -quit)" ]]
+}
+
+if needs_rebuild; then
+  echo "==> Compilando el módulo :app (Release)..."
+  chmod +x ./gradlew
+  ./gradlew --stacktrace :app:assembleRelease
+else
+  echo "==> Sin cambios desde el último build; reutilizando $APK_PATH (usá --force para recompilar)."
+fi
+
+if [[ ! -f "$APK_PATH" ]]; then
+  echo "Error: No se encontró el APK en $APK_PATH"
+  exit 1
+fi
+
 SERIALS=()
-LABELS=()
+DEVICE_LABELS=()
 
 while IFS= read -r line; do
   [[ -z "$line" || "$line" == "List of devices attached"* ]] && continue
@@ -25,7 +84,7 @@ while IFS= read -r line; do
       tipo="USB"
     fi
     SERIALS+=("$serial")
-    LABELS+=("[$tipo] $serial${model:+ ($model)}")
+    DEVICE_LABELS+=("[$tipo] $serial${model:+ ($model)}")
   fi
 done < <(adb devices -l)
 
@@ -34,20 +93,8 @@ LABELS=()
 
 if (( ${#SERIALS[@]} > 0 )); then
   LABELS+=("Todos los dispositivos conectados (${#SERIALS[@]}) [por defecto]")
+  LABELS+=("${DEVICE_LABELS[@]}")
 fi
-
-for i in "${!SERIALS[@]}"; do
-  serial="${SERIALS[$i]}"
-  model_info=""
-  line=$(adb devices -l | grep -F "$serial" | head -n 1 || true)
-  model=$(grep -oE 'model:[^ ]+' <<< "$line" | cut -d: -f2 || true)
-  if [[ "$serial" == *:* ]]; then
-    tipo="TCP"
-  else
-    tipo="USB"
-  fi
-  LABELS+=("[$tipo] $serial${model:+ ($model)}")
-done
 
 LABELS+=("Conectar nuevo dispositivo por TCP...")
 LABELS+=("Salir")
@@ -56,8 +103,6 @@ echo "Seleccioná el dispositivo destino (Enter para instalar en todos):"
 for i in "${!LABELS[@]}"; do
   echo "$((i + 1))) ${LABELS[$i]}"
 done
-
-set -x
 
 while true; do
   read -rp "Opción [1]: " reply
@@ -102,15 +147,6 @@ while true; do
 done
 
 echo "==> Destinos seleccionados: ${TARGETS[*]}"
-echo "==> Compilando el módulo :app (Release)..."
-chmod +x ./gradlew
-./gradlew --stacktrace :app:assembleRelease
-
-if [[ ! -f "$APK_PATH" ]]; then
-  echo "Error: No se encontró el APK en $APK_PATH"
-  exit 1
-fi
-
 for target in "${TARGETS[@]}"; do
   echo "==> Instalando $APK_PATH en $target..."
   adb -s "$target" install -r "$APK_PATH"
