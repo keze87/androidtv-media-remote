@@ -81,6 +81,8 @@ import ar.carpincho.plaympv.core.media.MediaClassifier
 import ar.carpincho.plaympv.core.media.SubtitleAutoSelector
 import ar.carpincho.plaympv.core.media.SubtitleCandidate
 import ar.carpincho.plaympv.core.media.SubtitleStylePresets
+import ar.carpincho.plaympv.core.media.TrackPreferenceCandidate
+import ar.carpincho.plaympv.core.media.TrackPreferenceHelper
 import ar.carpincho.plaympv.core.network.CarpinchoNetwork
 import ar.carpincho.plaympv.core.ui.CarpinchoWindowHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
@@ -106,6 +108,8 @@ class ExoPlayerActivity : ComponentActivity() {
     private var ultimaPosSeg: Long = 0L
     private var ultimaDurSeg: Long = 0L
     private var urlLimpiaActual: String = ""
+    private var audioTrackKeyActual: String? = null
+    private var subTrackKeyActual: String? = null
     private var indiceActualState = mutableIntStateOf(0)
     private var cerrando = false
 
@@ -144,6 +148,8 @@ class ExoPlayerActivity : ComponentActivity() {
         urlLimpiaActual = cola[startIndex].cleanUrl
 
         val shuffleInicial = intent.getBooleanExtra(PlayerActivity.EXTRA_SHUFFLE_ENABLED, false)
+        audioTrackKeyActual = intent.getStringExtra(PlaybackResultContract.EXTRA_INITIAL_AUDIO_KEY)
+        subTrackKeyActual = intent.getStringExtra(PlaybackResultContract.EXTRA_INITIAL_SUB_KEY)
         val authHeader = intent.getStringExtra(EXTRA_AUTH_HEADER)
         val startPosSeg =
             savedInstanceState?.getLong(STATE_POS_SEG, -1L)?.takeIf { it >= 0L }
@@ -301,6 +307,7 @@ class ExoPlayerActivity : ComponentActivity() {
                 var hasPreviousItem by remember { mutableStateOf(player.hasPreviousMediaItem()) }
                 var mostrarStats by remember { mutableStateOf(false) }
                 var statsLineas by remember { mutableStateOf<List<String>>(emptyList()) }
+                var autoAudioAplicado by remember { mutableStateOf(false) }
                 var autoSubAplicado by remember { mutableStateOf(false) }
                 var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
                 var osdVisible by osdVisibleState
@@ -352,6 +359,9 @@ class ExoPlayerActivity : ComponentActivity() {
                                 val idx = player.currentMediaItemIndex.coerceIn(0, cola.lastIndex)
                                 indiceActual = idx
                                 urlLimpiaActual = cola[idx].cleanUrl
+                                audioTrackKeyActual = null
+                                subTrackKeyActual = null
+                                autoAudioAplicado = false
                                 autoSubAplicado = false
                                 hasNextItem = player.hasNextMediaItem()
                                 hasPreviousItem = player.hasPreviousMediaItem()
@@ -371,10 +381,67 @@ class ExoPlayerActivity : ComponentActivity() {
                             }
 
                             override fun onTracksChanged(tracks: Tracks) {
+                                if (!autoAudioAplicado && !audioTrackKeyActual.isNullOrBlank()) {
+                                    val audioOpciones = ExoPlayerUtils.extraerPistas(tracks, C.TRACK_TYPE_AUDIO)
+                                    if (audioOpciones.isNotEmpty()) {
+                                        autoAudioAplicado = true
+                                        val audioCands =
+                                            audioOpciones.mapIndexed { idx, opt ->
+                                                val fmt = opt.group.getTrackFormat(opt.trackIndex)
+                                                TrackPreferenceCandidate(
+                                                    id = idx.toString(),
+                                                    lang = fmt.language.orEmpty(),
+                                                    title = fmt.label ?: opt.etiqueta,
+                                                )
+                                            }
+                                        TrackPreferenceHelper.encontrarMejorIndice(audioTrackKeyActual, audioCands)?.let { mejorIdx ->
+                                            val elegida = audioOpciones[mejorIdx]
+                                            player.trackSelectionParameters =
+                                                player.trackSelectionParameters
+                                                    .buildUpon()
+                                                    .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                                                    .setOverrideForType(
+                                                        TrackSelectionOverride(elegida.group.mediaTrackGroup, elegida.trackIndex),
+                                                    ).build()
+                                        }
+                                    }
+                                }
                                 if (autoSubAplicado) return
                                 val opciones = ExoPlayerUtils.extraerPistas(tracks, C.TRACK_TYPE_TEXT)
                                 if (opciones.isEmpty()) return
                                 autoSubAplicado = true
+                                if (TrackPreferenceHelper.esDesactivado(subTrackKeyActual)) {
+                                    player.trackSelectionParameters =
+                                        player.trackSelectionParameters
+                                            .buildUpon()
+                                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                                            .build()
+                                    return
+                                }
+                                val subGuardado = subTrackKeyActual
+                                if (!subGuardado.isNullOrBlank()) {
+                                    val subPrefCands =
+                                        opciones.mapIndexed { idx, opt ->
+                                            val fmt = opt.group.getTrackFormat(opt.trackIndex)
+                                            TrackPreferenceCandidate(
+                                                id = idx.toString(),
+                                                lang = fmt.language.orEmpty(),
+                                                title = fmt.label ?: opt.etiqueta,
+                                            )
+                                        }
+                                    val idxGuardado = TrackPreferenceHelper.encontrarMejorIndice(subGuardado, subPrefCands)
+                                    if (idxGuardado != null) {
+                                        val elegida = opciones[idxGuardado]
+                                        player.trackSelectionParameters =
+                                            player.trackSelectionParameters
+                                                .buildUpon()
+                                                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                                                .setOverrideForType(
+                                                    TrackSelectionOverride(elegida.group.mediaTrackGroup, elegida.trackIndex),
+                                                ).build()
+                                        return
+                                    }
+                                }
                                 if (opciones.any { it.seleccionada }) return
 
                                 val actualesCoincidentes =
@@ -641,6 +708,28 @@ class ExoPlayerActivity : ComponentActivity() {
                             player = player,
                             tipo = tipo,
                             onAplicado = {
+                                if (tipo == C.TRACK_TYPE_AUDIO) {
+                                    val opciones = ExoPlayerUtils.extraerPistas(player.currentTracks, C.TRACK_TYPE_AUDIO)
+                                    val idxSel = opciones.indexOfFirst { it.seleccionada }
+                                    if (idxSel >= 0) {
+                                        val opt = opciones[idxSel]
+                                        val fmt = opt.group.getTrackFormat(opt.trackIndex)
+                                        audioTrackKeyActual =
+                                            TrackPreferenceHelper.codificar(fmt.language, fmt.label ?: opt.etiqueta, idxSel.toString())
+                                    }
+                                } else {
+                                    val disabled = C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes
+                                    val opciones = ExoPlayerUtils.extraerPistas(player.currentTracks, C.TRACK_TYPE_TEXT)
+                                    val idxSel = opciones.indexOfFirst { it.seleccionada }
+                                    subTrackKeyActual =
+                                        if (disabled || idxSel < 0) {
+                                            TrackPreferenceHelper.SUB_DISABLED
+                                        } else {
+                                            val opt = opciones[idxSel]
+                                            val fmt = opt.group.getTrackFormat(opt.trackIndex)
+                                            TrackPreferenceHelper.codificar(fmt.language, fmt.label ?: opt.etiqueta, idxSel.toString())
+                                        }
+                                }
                                 tipoModalPistas = null
                                 osdInteractionTick.longValue++
                             },
@@ -730,12 +819,29 @@ class ExoPlayerActivity : ComponentActivity() {
     private fun cerrarReproductor() {
         if (cerrando) return
         cerrando = true
-        PlaybackResultContract.finalizarConResultado(this, ok = true, ultimaPosSeg, ultimaDurSeg, urlLimpiaActual)
+        PlaybackResultContract.finalizarConResultado(
+            activity = this,
+            ok = true,
+            posSeg = ultimaPosSeg,
+            durSeg = ultimaDurSeg,
+            playedUrl = urlLimpiaActual,
+            audioTrackKey = audioTrackKeyActual,
+            subTrackKey = subTrackKeyActual,
+        )
     }
 
     private fun cerrarConError(mensaje: String) {
         if (cerrando) return
         cerrando = true
-        PlaybackResultContract.finalizarConResultado(this, ok = false, ultimaPosSeg, ultimaDurSeg, urlLimpiaActual, mensaje)
+        PlaybackResultContract.finalizarConResultado(
+            activity = this,
+            ok = false,
+            posSeg = ultimaPosSeg,
+            durSeg = ultimaDurSeg,
+            playedUrl = urlLimpiaActual,
+            errorMsg = mensaje,
+            audioTrackKey = audioTrackKeyActual,
+            subTrackKey = subTrackKeyActual,
+        )
     }
 }

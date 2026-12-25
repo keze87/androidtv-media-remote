@@ -20,9 +20,18 @@ object PlaybackProgressPolicy {
         nombre: String,
         urlBase: String,
         ahoraMs: Long,
+        audioTrackKey: String? = null,
+        subTrackKey: String? = null,
     ): VideoProgress? {
+        val audioFinal = audioTrackKey?.takeIf { it.isNotBlank() } ?: previo?.audioTrackKey
+        val subFinal = subTrackKey?.takeIf { it.isNotBlank() } ?: previo?.subTrackKey
+        val previoActualizado =
+            previo?.copy(
+                audioTrackKey = audioFinal,
+                subTrackKey = subFinal,
+            )
         if (posSeg == null || durSeg == null || durSeg <= 0L || posSeg < 0L) {
-            return previo
+            return previoActualizado
         }
         val posAcotada = posSeg.coerceIn(0L, durSeg)
         if (durSeg < MIN_DURATION_FOR_RESUME_SEG) {
@@ -38,8 +47,10 @@ object PlaybackProgressPolicy {
                     nombre = nombre,
                     urlBase = urlBase,
                     updatedAtMs = ahoraMs,
+                    audioTrackKey = audioFinal,
+                    subTrackKey = subFinal,
                 )
-            else -> previo
+            else -> previoActualizado
         }
     }
 

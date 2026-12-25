@@ -52,6 +52,8 @@ import ar.carpincho.plaympv.core.media.QueueEntry
 import ar.carpincho.plaympv.core.media.SubtitleAutoSelector
 import ar.carpincho.plaympv.core.media.SubtitleCandidate
 import ar.carpincho.plaympv.core.media.SubtitleStylePresets
+import ar.carpincho.plaympv.core.media.TrackPreferenceCandidate
+import ar.carpincho.plaympv.core.media.TrackPreferenceHelper
 import ar.carpincho.plaympv.core.ui.CarpinchoWindowHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTheme
 import `is`.xyz.mpv.MPV
@@ -112,6 +114,8 @@ class PlayerActivity : ComponentActivity() {
     private var ultimaPosSeg: Long = 0L
     private var ultimaDurSeg: Long = 0L
     private var urlLimpiaActual: String = ""
+    private var audioTrackKeyActual: String? = null
+    private var subTrackKeyActual: String? = null
     private var archivoCargado = false
     private var esperandoEndFilePorCambio = false
     private var cerrando = false
@@ -152,6 +156,8 @@ class PlayerActivity : ComponentActivity() {
         val initialIndex = parsedQueue.startIndex
 
         val shuffleInicial = intent.getBooleanExtra(EXTRA_SHUFFLE_ENABLED, false)
+        audioTrackKeyActual = intent.getStringExtra(PlaybackResultContract.EXTRA_INITIAL_AUDIO_KEY)
+        subTrackKeyActual = intent.getStringExtra(PlaybackResultContract.EXTRA_INITIAL_SUB_KEY)
 
         val settings =
             PlayerSettings(
@@ -321,6 +327,8 @@ class PlayerActivity : ComponentActivity() {
                     ultimaDurSeg = 0L
                     indiceActual = nuevoIndice
                     urlLimpiaActual = siguiente.cleanUrl
+                    audioTrackKeyActual = null
+                    subTrackKeyActual = null
                     // Evita que la opción `start` del primer ítem aplique al siguiente archivo
                     runCatching { view.mpv.setOptionString("start", "0") }
                     view.playFile(siguiente.playUrl)
@@ -412,20 +420,51 @@ class PlayerActivity : ComponentActivity() {
                                                 view.mpv.command("sub-add", sub.url, "auto", sub.nombre)
                                             }
                                             val actuales = leerPistas(view.mpv)
-                                            val subs = actuales.filter { it.type == "sub" }
-                                            if (subs.isNotEmpty() && subs.none { it.selected }) {
-                                                val candidatos =
-                                                    subs.map { pista ->
-                                                        val coincide = subsDeEsteVideo.any { it.auto && pista.title.contains(it.nombre) }
-                                                        SubtitleCandidate(
-                                                            id = pista.id,
-                                                            lang = pista.lang.orEmpty(),
-                                                            title = pista.title,
-                                                            coincideNombre = coincide,
+                                            val audios = actuales.filter { it.type == "audio" }
+                                            val audioGuardado = audioTrackKeyActual
+                                            if (audios.isNotEmpty() && !audioGuardado.isNullOrBlank()) {
+                                                val audioCands =
+                                                    audios.map {
+                                                        TrackPreferenceCandidate(
+                                                            id = it.id.toString(),
+                                                            lang = it.lang.orEmpty(),
+                                                            title = it.title,
                                                         )
                                                     }
-                                                SubtitleAutoSelector.elegirMejorIndice(candidatos)?.let { idx ->
-                                                    view.mpv.setPropertyInt("sid", subs[idx].id)
+                                                TrackPreferenceHelper.encontrarMejorIndice(audioGuardado, audioCands)?.let { idx ->
+                                                    view.mpv.setPropertyInt("aid", audios[idx].id)
+                                                }
+                                            }
+                                            val subs = actuales.filter { it.type == "sub" }
+                                            val subGuardado = subTrackKeyActual
+                                            if (TrackPreferenceHelper.esDesactivado(subGuardado)) {
+                                                view.mpv.setPropertyString("sid", "no")
+                                            } else if (subs.isNotEmpty()) {
+                                                val subPrefCands =
+                                                    subs.map {
+                                                        TrackPreferenceCandidate(
+                                                            id = it.id.toString(),
+                                                            lang = it.lang.orEmpty(),
+                                                            title = it.title,
+                                                        )
+                                                    }
+                                                val idxGuardado = TrackPreferenceHelper.encontrarMejorIndice(subGuardado, subPrefCands)
+                                                if (idxGuardado != null) {
+                                                    view.mpv.setPropertyInt("sid", subs[idxGuardado].id)
+                                                } else if (subs.none { it.selected }) {
+                                                    val candidatos =
+                                                        subs.map { pista ->
+                                                            val coincide = subsDeEsteVideo.any { it.auto && pista.title.contains(it.nombre) }
+                                                            SubtitleCandidate(
+                                                                id = pista.id,
+                                                                lang = pista.lang.orEmpty(),
+                                                                title = pista.title,
+                                                                coincideNombre = coincide,
+                                                            )
+                                                        }
+                                                    SubtitleAutoSelector.elegirMejorIndice(candidatos)?.let { idx ->
+                                                        view.mpv.setPropertyInt("sid", subs[idx].id)
+                                                    }
                                                 }
                                             }
                                             pistas = leerPistas(view.mpv)
@@ -676,6 +715,20 @@ class PlayerActivity : ComponentActivity() {
                             extrasManuales = extrasManuales,
                             onPistasActualizadas = { nuevas ->
                                 pistas = nuevas
+                                if (tipo == "audio") {
+                                    nuevas.firstOrNull { it.type == "audio" && it.selected }?.let { sel ->
+                                        audioTrackKeyActual =
+                                            TrackPreferenceHelper.codificar(sel.lang, sel.title, sel.id.toString())
+                                    }
+                                } else {
+                                    val subSel = nuevas.firstOrNull { it.type == "sub" && it.selected }
+                                    subTrackKeyActual =
+                                        if (subSel == null) {
+                                            TrackPreferenceHelper.SUB_DISABLED
+                                        } else {
+                                            TrackPreferenceHelper.codificar(subSel.lang, subSel.title, subSel.id.toString())
+                                        }
+                                }
                                 tipoModalPistas = null
                                 osdInteractionTick.longValue++
                             },
@@ -804,13 +857,30 @@ class PlayerActivity : ComponentActivity() {
     private fun cerrarReproductor() {
         if (cerrando) return
         cerrando = true
-        PlaybackResultContract.finalizarConResultado(this, ok = true, ultimaPosSeg, ultimaDurSeg, urlLimpiaActual)
+        PlaybackResultContract.finalizarConResultado(
+            activity = this,
+            ok = true,
+            posSeg = ultimaPosSeg,
+            durSeg = ultimaDurSeg,
+            playedUrl = urlLimpiaActual,
+            audioTrackKey = audioTrackKeyActual,
+            subTrackKey = subTrackKeyActual,
+        )
     }
 
     private fun cerrarConError(mensaje: String) {
         if (cerrando) return
         cerrando = true
-        PlaybackResultContract.finalizarConResultado(this, ok = false, ultimaPosSeg, ultimaDurSeg, urlLimpiaActual, mensaje)
+        PlaybackResultContract.finalizarConResultado(
+            activity = this,
+            ok = false,
+            posSeg = ultimaPosSeg,
+            durSeg = ultimaDurSeg,
+            playedUrl = urlLimpiaActual,
+            errorMsg = mensaje,
+            audioTrackKey = audioTrackKeyActual,
+            subTrackKey = subTrackKeyActual,
+        )
     }
 
     private fun leerPistas(mpv: MPV): List<MpvTrack> = leerPistasMpv(mpv)

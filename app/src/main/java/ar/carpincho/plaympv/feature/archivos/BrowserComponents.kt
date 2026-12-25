@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Casino
@@ -81,6 +82,7 @@ import ar.carpincho.plaympv.core.media.VideoProgress
 import ar.carpincho.plaympv.core.network.UrlAuthHelper
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
 import ar.carpincho.plaympv.core.ui.CarpinchoHeroCard
+import ar.carpincho.plaympv.core.ui.CarpinchoPingPongText
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvSurface
@@ -376,13 +378,12 @@ internal fun BrowserItemsList(
                                     )
                                 }
                                 Spacer(Modifier.width(14.dp))
-                                Text(
+                                CarpinchoPingPongText(
                                     text = item.nombre,
                                     color = CarpinchoColors.TextPrimary,
                                     fontSize = 15.sp,
                                     fontWeight = if (item.tipo == MediaKind.DIRECTORY) FontWeight.Medium else FontWeight.Normal,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    centrarSiEntra = false,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Spacer(Modifier.width(12.dp))
@@ -449,6 +450,13 @@ internal fun HeroPreviewPanel(
             return
         }
 
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         Box(
             modifier =
                 Modifier
@@ -585,12 +593,12 @@ internal fun HeroPreviewPanel(
             }
 
             if (tituloMetadata != null && tituloMetadata != item.nombre) {
-                Text(
+                CarpinchoPingPongText(
                     text = item.nombre,
                     color = CarpinchoColors.TextTertiary,
                     fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.Normal,
+                    centrarSiEntra = false,
                 )
             }
 
@@ -601,6 +609,7 @@ internal fun HeroPreviewPanel(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
         }
     }
 }

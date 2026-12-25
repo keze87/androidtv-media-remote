@@ -639,6 +639,8 @@ class BrowserViewModel(
         durSeg: Long? = null,
         errorMensaje: String? = null,
         playedUrl: String? = null,
+        audioTrackKey: String? = null,
+        subTrackKey: String? = null,
     ) {
         val pending = urlReproduciendoPendiente ?: prefs.cargarReproduccionPendiente()
         val url = playedUrl?.takeIf { it.isNotBlank() } ?: pending ?: return
@@ -657,6 +659,8 @@ class BrowserViewModel(
                     nombre = UrlAuthHelper.extraerNombreArchivo(url),
                     urlBase = base,
                     ahoraMs = clockMs(),
+                    audioTrackKey = audioTrackKey,
+                    subTrackKey = subTrackKey,
                 )
             if (nuevoProgreso != previo) {
                 prefs.guardarProgresoVideo(limpia, nuevoProgreso)

@@ -55,4 +55,52 @@ class PlaybackProgressPolicyTest {
         )
         assertFalse(PlaybackProgressPolicy.esReanudable(VideoProgress(230L, 240L)))
     }
+
+    @Test
+    fun `guarda y actualiza preferencias de audio y subtitulos al volver del reproductor`() {
+        val conPistas =
+            PlaybackProgressPolicy.resolverNuevoProgreso(
+                posSeg = 90L,
+                durSeg = 600L,
+                previo = null,
+                nombre = "peli.mkv",
+                urlBase = "http://host/",
+                ahoraMs = 10_000L,
+                audioTrackKey = "id=2|lang=jpn|title=Japanese",
+                subTrackKey = "id=3|lang=spa|title=Latino",
+            )
+        assertEquals("id=2|lang=jpn|title=Japanese", conPistas?.audioTrackKey)
+        assertEquals("id=3|lang=spa|title=Latino", conPistas?.subTrackKey)
+
+        // Si el reproductor no manda nuevas pistas, conserva las previas
+        val conservadas =
+            PlaybackProgressPolicy.resolverNuevoProgreso(
+                posSeg = 150L,
+                durSeg = 600L,
+                previo = conPistas,
+                nombre = "peli.mkv",
+                urlBase = "http://host/",
+                ahoraMs = 20_000L,
+                audioTrackKey = null,
+                subTrackKey = null,
+            )
+        assertEquals("id=2|lang=jpn|title=Japanese", conservadas?.audioTrackKey)
+        assertEquals("id=3|lang=spa|title=Latino", conservadas?.subTrackKey)
+
+        // Si el usuario desactiva subtítulos ("off") antes de los 5s, actualiza la preferencia sin perder la posición previa
+        val subOff =
+            PlaybackProgressPolicy.resolverNuevoProgreso(
+                posSeg = 2L,
+                durSeg = 600L,
+                previo = conservadas,
+                nombre = "peli.mkv",
+                urlBase = "http://host/",
+                ahoraMs = 25_000L,
+                audioTrackKey = null,
+                subTrackKey = TrackPreferenceHelper.SUB_DISABLED,
+            )
+        assertEquals(150L, subOff?.posSeg)
+        assertEquals("id=2|lang=jpn|title=Japanese", subOff?.audioTrackKey)
+        assertEquals(TrackPreferenceHelper.SUB_DISABLED, subOff?.subTrackKey)
+    }
 }

@@ -90,6 +90,8 @@ object MpvLauncher {
             ),
         shuffleActivo: Boolean = false,
         subtitulosCarpeta: List<ExternalSubtitle> = subtitulosExternos,
+        initialAudioTrackKey: String? = null,
+        initialSubTrackKey: String? = null,
     ): Intent =
         construirIntentReproductorInterno(
             context = context,
@@ -102,6 +104,8 @@ object MpvLauncher {
             cola = cola,
             shuffleActivo = shuffleActivo,
             subtitulosCarpeta = subtitulosCarpeta,
+            initialAudioTrackKey = initialAudioTrackKey,
+            initialSubTrackKey = initialSubTrackKey,
         ) { safe, authHeader ->
             putExtra(PlayerActivity.EXTRA_AUTH_HEADER, authHeader)
             putExtra(PlayerActivity.EXTRA_DEMUXER_MIB, safe.demuxerMaxMiB)
@@ -125,6 +129,8 @@ object MpvLauncher {
             ),
         shuffleActivo: Boolean = false,
         subtitulosCarpeta: List<ExternalSubtitle> = subtitulosExternos,
+        initialAudioTrackKey: String? = null,
+        initialSubTrackKey: String? = null,
     ): Intent =
         construirIntentReproductorInterno(
             context = context,
@@ -137,6 +143,8 @@ object MpvLauncher {
             cola = cola,
             shuffleActivo = shuffleActivo,
             subtitulosCarpeta = subtitulosCarpeta,
+            initialAudioTrackKey = initialAudioTrackKey,
+            initialSubTrackKey = initialSubTrackKey,
         ) { _, authHeader ->
             putExtra(ExoPlayerActivity.EXTRA_AUTH_HEADER, authHeader)
         }
@@ -152,6 +160,8 @@ object MpvLauncher {
         cola: BuiltQueue,
         shuffleActivo: Boolean,
         subtitulosCarpeta: List<ExternalSubtitle>,
+        initialAudioTrackKey: String? = null,
+        initialSubTrackKey: String? = null,
         extrasMotor: Intent.(safe: PlayerSettings, authHeader: String?) -> Unit,
     ): Intent =
         withContext(Dispatchers.IO) {
@@ -195,6 +205,12 @@ object MpvLauncher {
                 putStringArrayListExtra(PlayerActivity.EXTRA_QUEUE_NAMES, queueNames)
                 putExtra(PlayerActivity.EXTRA_QUEUE_START_INDEX, cola.startIndex)
                 putExtra(PlayerActivity.EXTRA_SHUFFLE_ENABLED, shuffleActivo)
+                if (!initialAudioTrackKey.isNullOrBlank()) {
+                    putExtra(PlaybackResultContract.EXTRA_INITIAL_AUDIO_KEY, initialAudioTrackKey)
+                }
+                if (!initialSubTrackKey.isNullOrBlank()) {
+                    putExtra(PlaybackResultContract.EXTRA_INITIAL_SUB_KEY, initialSubTrackKey)
+                }
                 extrasMotor(safe, authHeader)
             }
         }
@@ -256,6 +272,8 @@ object MpvLauncher {
             ),
         shuffleActivo: Boolean = false,
         subtitulosCarpeta: List<ExternalSubtitle> = subtitulosExternos,
+        initialAudioTrackKey: String? = null,
+        initialSubTrackKey: String? = null,
     ): Intent? =
         when (motor) {
             PlayerEngine.EXTERNAL ->
@@ -278,6 +296,8 @@ object MpvLauncher {
                     cola = cola,
                     shuffleActivo = shuffleActivo,
                     subtitulosCarpeta = subtitulosCarpeta,
+                    initialAudioTrackKey = initialAudioTrackKey,
+                    initialSubTrackKey = initialSubTrackKey,
                 )
             PlayerEngine.LIBMPV ->
                 crearIntentEmbebido(
@@ -291,6 +311,8 @@ object MpvLauncher {
                     cola = cola,
                     shuffleActivo = shuffleActivo,
                     subtitulosCarpeta = subtitulosCarpeta,
+                    initialAudioTrackKey = initialAudioTrackKey,
+                    initialSubTrackKey = initialSubTrackKey,
                 )
         }
 }

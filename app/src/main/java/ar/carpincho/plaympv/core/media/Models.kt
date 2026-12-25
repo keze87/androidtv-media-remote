@@ -354,4 +354,6 @@ data class VideoProgress(
     val nombre: String = "",
     val urlBase: String = "",
     val updatedAtMs: Long = 0L,
+    val audioTrackKey: String? = null,
+    val subTrackKey: String? = null,
 )

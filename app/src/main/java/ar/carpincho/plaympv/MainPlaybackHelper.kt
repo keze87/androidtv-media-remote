@@ -31,6 +31,8 @@ internal data class ResultadoReproduccion(
     val error: String?,
     val playedUrl: String?,
     val desdeDragon: Boolean,
+    val audioTrackKey: String? = null,
+    val subTrackKey: String? = null,
 )
 
 internal data class ResultadoYouTubeEmbed(
@@ -51,6 +53,8 @@ internal object MainPlaybackHelper {
         val dur = data?.getLongExtra(PlaybackResultContract.EXTRA_RESULT_DUR_SEG, -1L)?.takeIf { it > 0L }
         val error = data?.getStringExtra(PlaybackResultContract.EXTRA_RESULT_ERROR)
         val playedUrl = data?.getStringExtra(PlaybackResultContract.EXTRA_RESULT_URL)
+        val audioTrackKey = data?.getStringExtra(PlaybackResultContract.EXTRA_RESULT_AUDIO_KEY)
+        val subTrackKey = data?.getStringExtra(PlaybackResultContract.EXTRA_RESULT_SUB_KEY)
         val origin = data?.getStringExtra(PlaybackResultContract.EXTRA_ORIGIN)
         val desdeDragon = if (origin != null) origin == "dragon" else fallbackDesdeDragon
         return ResultadoReproduccion(
@@ -59,6 +63,8 @@ internal object MainPlaybackHelper {
             error = error,
             playedUrl = playedUrl,
             desdeDragon = desdeDragon,
+            audioTrackKey = audioTrackKey,
+            subTrackKey = subTrackKey,
         )
     }
 

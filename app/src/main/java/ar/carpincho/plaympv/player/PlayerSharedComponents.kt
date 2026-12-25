@@ -80,10 +80,14 @@ import java.io.File
 object PlaybackResultContract {
     const val EXTRA_ORIGIN = "extra_player_origin"
     const val EXTRA_FALLBACK_LIBMPV = "extra_fallback_libmpv"
+    const val EXTRA_INITIAL_AUDIO_KEY = "extra_initial_audio_key"
+    const val EXTRA_INITIAL_SUB_KEY = "extra_initial_sub_key"
     const val EXTRA_RESULT_POS_SEG = "extra_result_pos_seg"
     const val EXTRA_RESULT_DUR_SEG = "extra_result_dur_seg"
     const val EXTRA_RESULT_ERROR = "extra_result_error"
     const val EXTRA_RESULT_URL = "extra_result_url"
+    const val EXTRA_RESULT_AUDIO_KEY = "extra_result_audio_key"
+    const val EXTRA_RESULT_SUB_KEY = "extra_result_sub_key"
 
     fun configurarVentanaReproductor(activity: Activity) {
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -100,11 +104,21 @@ object PlaybackResultContract {
         durSeg: Long,
         playedUrl: String,
         errorMsg: String? = null,
+        audioTrackKey: String? = null,
+        subTrackKey: String? = null,
     ) {
         val origin = activity.intent?.getStringExtra(EXTRA_ORIGIN)
         activity.setResult(
             if (ok) Activity.RESULT_OK else Activity.RESULT_CANCELED,
-            buildResultIntent(posSeg, durSeg, errorMsg, playedUrl = playedUrl, origin = origin),
+            buildResultIntent(
+                posSeg = posSeg,
+                durSeg = durSeg,
+                errorMsg = errorMsg,
+                playedUrl = playedUrl,
+                origin = origin,
+                audioTrackKey = audioTrackKey,
+                subTrackKey = subTrackKey,
+            ),
         )
         activity.finish()
     }
@@ -115,6 +129,8 @@ object PlaybackResultContract {
         errorMsg: String? = null,
         playedUrl: String? = null,
         origin: String? = null,
+        audioTrackKey: String? = null,
+        subTrackKey: String? = null,
     ): Intent =
         Intent().apply {
             putExtra(EXTRA_RESULT_POS_SEG, posSeg)
@@ -127,6 +143,12 @@ object PlaybackResultContract {
             }
             if (!origin.isNullOrBlank()) {
                 putExtra(EXTRA_ORIGIN, origin)
+            }
+            if (!audioTrackKey.isNullOrBlank()) {
+                putExtra(EXTRA_RESULT_AUDIO_KEY, audioTrackKey)
+            }
+            if (!subTrackKey.isNullOrBlank()) {
+                putExtra(EXTRA_RESULT_SUB_KEY, subTrackKey)
             }
         }
 }

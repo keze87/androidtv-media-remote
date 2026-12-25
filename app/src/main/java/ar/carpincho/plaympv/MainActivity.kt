@@ -92,6 +92,8 @@ class MainActivity : ComponentActivity() {
                     durSeg = parsed.durSeg,
                     errorMensaje = parsed.error,
                     playedUrl = parsed.playedUrl,
+                    audioTrackKey = parsed.audioTrackKey,
+                    subTrackKey = parsed.subTrackKey,
                 )
             }
         }
@@ -360,6 +362,7 @@ class MainActivity : ComponentActivity() {
                                 val cola = vm.construirColaPara(item, forzarShuffle = forzarShuffle)
                                 val subsCarpeta = vm.subtitulosCarpetaActual()
                                 val shuffleActivo = forzarShuffle || uiState.playerSettings.shuffleEnabled
+                                val progPrevio = vm.progresoPara(item.url)
                                 val intent =
                                     MpvLauncher.construirIntentPorMotor(
                                         context = this@MainActivity,
@@ -374,6 +377,8 @@ class MainActivity : ComponentActivity() {
                                         cola = cola,
                                         shuffleActivo = shuffleActivo,
                                         subtitulosCarpeta = subsCarpeta,
+                                        initialAudioTrackKey = progPrevio?.audioTrackKey,
+                                        initialSubTrackKey = progPrevio?.subTrackKey,
                                     )
                                 lanzarIntentMedia(
                                     intent,
