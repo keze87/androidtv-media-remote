@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.MediaType
@@ -22,6 +23,7 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.SocketTimeoutException
@@ -50,11 +52,23 @@ object CarpinchoNetwork {
             chain.proceed(request)
         }
 
+    private val ipv4FirstDns =
+        object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> = ordenarIpv4Primero(Dns.SYSTEM.lookup(hostname))
+        }
+
     val sharedClient: OkHttpClient =
         OkHttpClient
             .Builder()
+            .dns(ipv4FirstDns)
             .addInterceptor(cleartextGuardInterceptor)
             .build()
+
+    /** Reordena resultados DNS poniendo IPv4 primero y preservando IPv6 como respaldo. */
+    fun ordenarIpv4Primero(direcciones: List<InetAddress>): List<InetAddress> {
+        val (ipv4, otras) = direcciones.partition { it is Inet4Address }
+        return ipv4 + otras
+    }
 
     fun validarCleartextPermitido(url: HttpUrl): Boolean = url.isHttps || esHostPrivadoOLocal(url.host)
 

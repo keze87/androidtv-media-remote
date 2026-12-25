@@ -17,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.net.InetAddress
 
 class CarpinchoNetworkTest {
     @Test
@@ -111,5 +112,16 @@ class CarpinchoNetworkTest {
             bloqueo = e.message?.contains("bloqueado", ignoreCase = true) == true
         }
         assertTrue("El interceptor de red debe bloquear HTTP cleartext hacia hosts públicos", bloqueo)
+    }
+
+    @Test
+    fun `ordenarIpv4Primero prioriza direcciones IPv4 y preserva orden relativo`() {
+        val v6a = InetAddress.getByName("fd7d:511c:c125:10::1")
+        val v4a = InetAddress.getByName("192.168.1.99")
+        val v6b = InetAddress.getByName("fe80::1")
+        val v4b = InetAddress.getByName("192.168.0.99")
+
+        val ordenadas = CarpinchoNetwork.ordenarIpv4Primero(listOf(v6a, v4a, v6b, v4b))
+        assertEquals(listOf(v4a, v4b, v6a, v6b), ordenadas)
     }
 }
