@@ -195,6 +195,18 @@ object CarpinchoNavHelper {
         seccionActiva: AppSection,
         seccionesHabilitadas: Set<AppSection>,
     ): List<AppSection> = AppSection.entries.filter { it == seccionActiva || it in seccionesHabilitadas }
+
+    /**
+     * En vista dividida (`esPantallaAncha`), el primer toque en un archivo no seleccionado solo lo
+     * selecciona para mostrar su miniatura/metadata en el panel lateral; el segundo toque (o OK
+     * en TV, donde el D-Pad ya enfocó el ítem) lo reproduce. Las carpetas se abren directo.
+     */
+    fun debeSeleccionarAntesDeReproducir(
+        esPantallaAncha: Boolean,
+        esCarpeta: Boolean,
+        itemUrl: String,
+        itemEnfocadoUrl: String?,
+    ): Boolean = esPantallaAncha && !esCarpeta && itemUrl != itemEnfocadoUrl
 }
 
 /** Barra superior unificada con switcher de secciones a la izquierda y cápsula de acciones a la derecha. */

@@ -171,4 +171,40 @@ class CarpinchoNavHelperTest {
             ),
         )
     }
+
+    @Test
+    fun `debeSeleccionarAntesDeReproducir selecciona primero en split solo para archivos no enfocados`() {
+        assertTrue(
+            CarpinchoNavHelper.debeSeleccionarAntesDeReproducir(
+                esPantallaAncha = true,
+                esCarpeta = false,
+                itemUrl = "http://host/b.mkv",
+                itemEnfocadoUrl = "http://host/a.mkv",
+            ),
+        )
+        assertFalse(
+            CarpinchoNavHelper.debeSeleccionarAntesDeReproducir(
+                esPantallaAncha = true,
+                esCarpeta = false,
+                itemUrl = "http://host/a.mkv",
+                itemEnfocadoUrl = "http://host/a.mkv",
+            ),
+        )
+        assertFalse(
+            CarpinchoNavHelper.debeSeleccionarAntesDeReproducir(
+                esPantallaAncha = true,
+                esCarpeta = true,
+                itemUrl = "http://host/carpeta/",
+                itemEnfocadoUrl = "http://host/a.mkv",
+            ),
+        )
+        assertFalse(
+            CarpinchoNavHelper.debeSeleccionarAntesDeReproducir(
+                esPantallaAncha = false,
+                esCarpeta = false,
+                itemUrl = "http://host/b.mkv",
+                itemEnfocadoUrl = "http://host/a.mkv",
+            ),
+        )
+    }
 }

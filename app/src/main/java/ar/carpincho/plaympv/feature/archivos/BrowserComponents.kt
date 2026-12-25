@@ -330,6 +330,7 @@ internal fun BrowserItemsList(
             ) {
                 itemsIndexed(items, key = { _, it -> it.url }) { idx, item ->
                     val esReproducible = item.tipo == MediaKind.VIDEO || item.tipo == MediaKind.AUDIO
+                    val estaSeleccionado = item.url == ultimoItemFocoUrl
                     CarpinchoTvSurface(
                         onClick = { onClickItem(item) },
                         onLongClick =
@@ -340,9 +341,19 @@ internal fun BrowserItemsList(
                             },
                         shapeRadius = 14,
                         scaleOnFocus = 1.015f,
-                        containerColor = CarpinchoColors.BgElevated.copy(alpha = 0.72f),
+                        containerColor =
+                            if (estaSeleccionado) {
+                                CarpinchoColors.AmberMielSoft.copy(alpha = 0.35f)
+                            } else {
+                                CarpinchoColors.BgElevated.copy(alpha = 0.72f)
+                            },
                         focusedContainerColor = CarpinchoColors.BgFocusedRow,
-                        borderColor = CarpinchoColors.Hairline,
+                        borderColor =
+                            if (estaSeleccionado) {
+                                CarpinchoColors.AmberMiel.copy(alpha = 0.65f)
+                            } else {
+                                CarpinchoColors.Hairline
+                            },
                         focusedBorderColor = CarpinchoColors.AmberMiel,
                         modifier =
                             Modifier

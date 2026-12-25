@@ -350,7 +350,16 @@ fun BrowserScreen(
                                 },
                                 onFocusItem = { onFocoItem(it.url) },
                                 onClickItem = { item ->
-                                    if (item.tipo == MediaKind.DIRECTORY) onAbrirCarpeta(item) else onReproducirItem(item)
+                                    when {
+                                        item.tipo == MediaKind.DIRECTORY -> onAbrirCarpeta(item)
+                                        CarpinchoNavHelper.debeSeleccionarAntesDeReproducir(
+                                            esPantallaAncha = true,
+                                            esCarpeta = false,
+                                            itemUrl = item.url,
+                                            itemEnfocadoUrl = itemEnfocado?.url,
+                                        ) -> onFocoItem(item.url)
+                                        else -> onReproducirItem(item)
+                                    }
                                 },
                                 onLongClickItem = onLongClickItem,
                                 modifier =
