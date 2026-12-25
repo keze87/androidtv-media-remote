@@ -88,6 +88,16 @@ app/src/main/java/ar/carpincho/plaympv/
 
 > Escaneá el QR con tu cámara o tocá el botón para agregar **Quincho (PlayMPV)** a **Obtainium**.
 
+### Android TV — Downloader by AFTVnews
+
+Si instalás directo desde la TV con **Downloader by AFTVnews**, abrí la app y entrá a:
+
+```
+https://github.com/keze87/androidtv-media-remote/releases
+```
+
+Elegí el último `.apk` para descargarlo e instalarlo con el control remoto (D-Pad).
+
 ---
 
 ## Build, calidad y tests
