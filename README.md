@@ -124,6 +124,12 @@ Elegí el último `.apk` para instalarlo.
 
 ---
 
+## ⚠️ Estado del proyecto
+
+Este proyecto **no tiene soporte** ni se aceptan pedidos de nuevas funcionalidades. Si te sirve o querés sumar algo que te haga falta, sentite más que invitado a hacer un fork y animarte a agregar lo que quieras bajo los términos de la licencia.
+
+---
+
 ## 🤖 Metodología de desarrollo
 
 El código de este proyecto fue generado con asistencia de inteligencia artificial, bajo dirección humana continua en arquitectura, diseño de producto y revisión técnica. No se trata de generación sin control.
