@@ -8,10 +8,10 @@
 
 ## 🧉 Identity & Tone
 
-- User-facing UI copy and logs embrace an authentic, friendly Argentine tone (_"ojo al piojo"_, _"joyita"_, _"cortala de una"_, _"más manija"_).
+- User-facing UI copy, logs, and scripts embrace an authentic, friendly Argentine tone (_"ojo al piojo"_, _"joyita"_, _"cortala de una"_, _"más manija"_).
 - Internal Kotlin code remains clean, modular, and strongly typed by feature.
-- Every file/class must have a KDoc header explaining what it does and how to use it.
-- Comments and commits in Argentine Spanish.
+- Every file/class must have a header KDoc/comment explaining what it does and how to use it.
+- Every comment must be in Argentine Spanish.
 - Carpincho-inspired warm amber/dark colorscheme.
 - Conventional commits with title AND body in Argentine Spanish (friendly Argentine tone); never add `Co-Authored-By` or AI attribution.
 
@@ -33,6 +33,8 @@ Unified Android TV & Mobile media client and remote controller built with **Kotl
   - `archivos/` (default port `17298`): Dufs HTTP/WebDAV browser.
   - `youtube/`: embedded YouTube playback & watch progress sync.
 - **Players** (`player/`): `libmpv` native player (`PlayerActivity`) & Media3 `ExoPlayerActivity`.
+- **ADB Utilities**:
+  - `deploy.sh`: builds release APK (incremental, `--force` to rebuild) and installs over ADB (USB/TCP).
 
 ---
 
@@ -43,7 +45,7 @@ Whenever changes are made to Kotlin/Android code, **always** execute before fina
 1. **Unit Tests**: `./gradlew testDebugUnitTest`
 2. **Lint & Build**: `./gradlew lintDebug assembleDebug`
 3. **Security Hygiene**: Never commit `keystore.properties` or `local.properties`. Use RFC 5737 / generic test IPs and credentials in unit tests.
-4. **Commit**: After completing and verifying each change, create a conventional commit with both title and body in Argentine Spanish.
+4. **Commit**: After completing and verifying each change, create a conventional commit with both title and body in Argentine Spanish (friendly Argentine tone); never add `Co-Authored-By` or AI attribution.
 
 ### Force TDD
 
