@@ -116,7 +116,7 @@ El código de este proyecto fue generado con asistencia de inteligencia artifici
 
 ---
 
-## Atribuciones y Licencias de Terceros
+## 📜 Atribuciones y Licencias de Terceros
 
 Este proyecto se distribuye bajo licencia [MIT](LICENSE) e incluye los siguientes recursos de terceros en el repositorio:
 
