@@ -113,7 +113,7 @@ class DeletionE2ETest {
         assertEquals(0, fakeDufs.recordedRequests.size)
         assertEquals(0, foreignServer.requestCount)
 
-        // Flujo UI completo con segundo gesto de confirmación
+        // Flujo UI completo de borrado en 2 pasos (solicitar confirmación y confirmar con Eliminar)
         val vm = BrowserViewModel(dufsApi = dufsClient, prefs = crearPrefs())
         vm.conectarServidor(
             ServidorConfig(
@@ -145,7 +145,6 @@ class DeletionE2ETest {
                         urlArchivo = urlBorrar,
                         subtituloCustom = "Se borrará del servidor este archivo; no se puede deshacer",
                         detalles = detalles,
-                        requiereSegundoGesto = true,
                         onConfirmar = vm::confirmarBorrado,
                         onCancelar = vm::cancelarConfirmacionBorrado,
                     )
@@ -171,7 +170,6 @@ class DeletionE2ETest {
             .onNodeWithText("Se borrará del servidor este archivo; no se puede deshacer")
             .assertIsDisplayed()
         composeRule.onNodeWithText("Eliminar").performClick()
-        composeRule.onNodeWithText("Confirmar borrado").assertIsDisplayed().performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             fakeDufs.deletedPaths.contains("/sample.mp3")

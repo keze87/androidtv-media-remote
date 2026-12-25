@@ -70,7 +70,6 @@ internal fun DufsModalsOverlay(
             urlArchivo = urlBorrar,
             subtituloCustom = "Se borrará del servidor este archivo; no se puede deshacer",
             detalles = detallesArchivo,
-            requiereSegundoGesto = false,
             onConfirmar = vm::confirmarBorrado,
             onCancelar = vm::cancelarConfirmacionBorrado,
         )

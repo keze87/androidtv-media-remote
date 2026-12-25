@@ -96,6 +96,7 @@ fun BrowserScreen(
     onAbrirRockola: () -> Unit = {},
     onVolverLagunas: () -> Unit,
     onNavegarAtras: () -> Boolean,
+    seccionesDisponibles: Set<AppSection> = AppSection.entries.toSet(),
 ) {
     var mostrarBuscador by remember { mutableStateOf(false) }
     var mostrarMenuOrden by remember { mutableStateOf(false) }
@@ -190,6 +191,7 @@ fun BrowserScreen(
                     onSeleccionarLinks = onAbrirLinks,
                     onSeleccionarRockola = onAbrirRockola,
                     onVolverServidores = onVolverLagunas,
+                    seccionesDisponibles = seccionesDisponibles,
                 ) {
                     BrowserActionsCapsule(
                         uiState = uiState,

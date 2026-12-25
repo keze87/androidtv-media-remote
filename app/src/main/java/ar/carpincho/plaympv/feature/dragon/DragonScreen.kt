@@ -100,6 +100,7 @@ fun DragonScreen(
     onLimpiarInfoMensaje: () -> Unit,
     onActualizarPlayerSettings: (PlayerSettings) -> Unit,
     onNavegarAtras: () -> Boolean,
+    seccionesDisponibles: Set<AppSection> = AppSection.entries.toSet(),
 ) {
     var mostrarBuscador by remember { mutableStateOf(false) }
     var mostrarMenuOrden by remember { mutableStateOf(false) }
@@ -209,6 +210,7 @@ fun DragonScreen(
                     onSeleccionarLinks = onAbrirLinks,
                     onSeleccionarRockola = onAbrirRockola,
                     onVolverServidores = onVolverServidores,
+                    seccionesDisponibles = seccionesDisponibles,
                 ) {
                     DragonActionsCapsule(
                         enDetalleSerie = serieActual != null,

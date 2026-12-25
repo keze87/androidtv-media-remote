@@ -189,6 +189,12 @@ object CarpinchoNavHelper {
         esPantallaAncha: Boolean,
         hayLetras: Boolean,
     ): Boolean = esPantallaAncha && hayLetras
+
+    /** Filtra los accesos directos de la barra según los servicios disponibles y conserva la sección activa. */
+    fun seccionesDisponibles(
+        seccionActiva: AppSection,
+        seccionesHabilitadas: Set<AppSection>,
+    ): List<AppSection> = AppSection.entries.filter { it == seccionActiva || it in seccionesHabilitadas }
 }
 
 /** Barra superior unificada con switcher de secciones a la izquierda y cápsula de acciones a la derecha. */
@@ -203,6 +209,7 @@ fun CarpinchoTopBar(
     onSeleccionarRockola: () -> Unit,
     onVolverServidores: () -> Unit,
     modifier: Modifier = Modifier,
+    seccionesDisponibles: Set<AppSection> = AppSection.entries.toSet(),
     actionsCapsule: @Composable () -> Unit,
 ) {
     if (esPantallaAncha) {
@@ -219,6 +226,7 @@ fun CarpinchoTopBar(
                 onSeleccionarLinks = onSeleccionarLinks,
                 onSeleccionarRockola = onSeleccionarRockola,
                 onVolverServidores = onVolverServidores,
+                seccionesDisponibles = seccionesDisponibles,
             )
             Spacer(Modifier.weight(1f))
             Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -238,6 +246,7 @@ fun CarpinchoTopBar(
                 onSeleccionarLinks = onSeleccionarLinks,
                 onSeleccionarRockola = onSeleccionarRockola,
                 onVolverServidores = onVolverServidores,
+                seccionesDisponibles = seccionesDisponibles,
             )
             Row(
                 modifier =
@@ -280,6 +289,7 @@ fun CarpinchoModeSwitcherHeader(
     onVolverServidores: () -> Unit,
     modifier: Modifier = Modifier,
     onSeleccionarRockola: () -> Unit = {},
+    seccionesDisponibles: Set<AppSection> = AppSection.entries.toSet(),
 ) {
     Row(
         modifier = modifier,
@@ -308,14 +318,15 @@ fun CarpinchoModeSwitcherHeader(
                 )
             }
 
-            val botones =
-                listOf(
-                    Triple(AppSection.FILES, Icons.Rounded.Folder, onSeleccionarArchivos),
-                    Triple(AppSection.DRAGON, Icons.Rounded.Movie, onSeleccionarDragon),
-                    Triple(AppSection.LINKS, Icons.Rounded.Link, onSeleccionarLinks),
-                    Triple(AppSection.ROCKOLA, Icons.Rounded.MusicNote, onSeleccionarRockola),
+            val botonesPorSeccion =
+                mapOf(
+                    AppSection.FILES to (Icons.Rounded.Folder to onSeleccionarArchivos),
+                    AppSection.DRAGON to (Icons.Rounded.Movie to onSeleccionarDragon),
+                    AppSection.LINKS to (Icons.Rounded.Link to onSeleccionarLinks),
+                    AppSection.ROCKOLA to (Icons.Rounded.MusicNote to onSeleccionarRockola),
                 )
-            botones.forEach { (sec, icon, onClick) ->
+            CarpinchoNavHelper.seccionesDisponibles(seccionActiva, seccionesDisponibles).forEach { sec ->
+                val (icon, onClick) = botonesPorSeccion.getValue(sec)
                 val activo = seccionActiva == sec
                 CarpinchoTvButton(
                     onClick = onClick,

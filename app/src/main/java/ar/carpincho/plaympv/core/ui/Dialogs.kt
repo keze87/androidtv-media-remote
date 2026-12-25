@@ -106,10 +106,8 @@ fun DeleteConfirmDialog(
     subtituloCustom: String? = null,
     detalles: List<Pair<String, String>> = emptyList(),
     advertenciaExtra: String? = null,
-    requiereSegundoGesto: Boolean = false,
 ) {
     val focusSeguro = remember { FocusRequester() }
-    var segundoPasoArmado by remember(urlArchivo, nombreVisible) { mutableStateOf(false) }
     val nombre =
         remember(urlArchivo, nombreVisible) {
             nombreVisible?.takeIf { it.isNotBlank() } ?: UrlAuthHelper.extraerNombreArchivo(urlArchivo)
@@ -138,26 +136,9 @@ fun DeleteConfirmDialog(
                     lineHeight = 16.sp,
                 )
             }
-            if (requiereSegundoGesto) {
-                val textoPaso =
-                    if (segundoPasoArmado) {
-                        "Paso 2/2: volvé a tocar 'Confirmar borrado' para eliminar definitivamente."
-                    } else {
-                        "Paso 1/2: tocá 'Eliminar' una vez para habilitar el borrado definitivo."
-                    }
-                Text(
-                    text = textoPaso,
-                    color = if (segundoPasoArmado) CarpinchoColors.CoralDanger else CarpinchoColors.TextSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = if (segundoPasoArmado) FontWeight.SemiBold else FontWeight.Normal,
-                )
-            }
             DeleteConfirmActionsRow(
                 focusSeguro = focusSeguro,
-                requiereSegundoGesto = requiereSegundoGesto,
-                segundoPasoArmado = segundoPasoArmado,
                 onCancelar = onCancelar,
-                onArmar = { segundoPasoArmado = true },
                 onConfirmar = onConfirmar,
             )
         }
@@ -191,10 +172,7 @@ private fun DeleteConfirmDetailsBox(detalles: List<Pair<String, String>>) {
 @Composable
 private fun DeleteConfirmActionsRow(
     focusSeguro: FocusRequester,
-    requiereSegundoGesto: Boolean,
-    segundoPasoArmado: Boolean,
     onCancelar: () -> Unit,
-    onArmar: () -> Unit,
     onConfirmar: () -> Unit,
 ) {
     Row(
@@ -211,18 +189,16 @@ private fun DeleteConfirmActionsRow(
             Text("Conservar", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
         CarpinchoTvButton(
-            onClick = {
-                if (requiereSegundoGesto && !segundoPasoArmado) onArmar() else onConfirmar()
-            },
+            onClick = onConfirmar,
             modifier = Modifier.weight(1f),
-            containerColor = if (segundoPasoArmado) CarpinchoColors.CoralDanger else CarpinchoColors.CoralDangerSoft,
-            contentColor = if (segundoPasoArmado) Color.White else CarpinchoColors.TextPrimary,
+            containerColor = CarpinchoColors.CoralDangerSoft,
+            contentColor = CarpinchoColors.TextPrimary,
             borderColor = CarpinchoColors.CoralDanger.copy(alpha = 0.65f),
             focusedContainerColor = CarpinchoColors.CoralDanger,
             focusedContentColor = Color.White,
         ) {
             Text(
-                text = if (requiereSegundoGesto && segundoPasoArmado) "Confirmar borrado" else "Eliminar",
+                text = "Eliminar",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
             )

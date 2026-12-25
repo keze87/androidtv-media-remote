@@ -109,6 +109,7 @@ fun RockolaScreen(
     onReclamarAudio: () -> Unit = {},
     onManejarTeclaMedia: (Int) -> Boolean = { false },
     onNavegarAtras: () -> Boolean,
+    seccionesDisponibles: Set<AppSection> = AppSection.entries.toSet(),
 ) {
     var mostrarBuscador by remember { mutableStateOf(false) }
     var mostrarMenuOrden by remember { mutableStateOf(false) }
@@ -245,6 +246,7 @@ fun RockolaScreen(
                         onSeleccionarLinks = onAbrirLinks,
                         onSeleccionarRockola = {},
                         onVolverServidores = onVolverServidores,
+                        seccionesDisponibles = seccionesDisponibles,
                         modifier =
                             Modifier
                                 .focusRequester(barraFocus)

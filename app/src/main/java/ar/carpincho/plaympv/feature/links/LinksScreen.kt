@@ -84,6 +84,7 @@ fun LinksScreen(
     onNavegarAtras: () -> Boolean,
     esAndroidTv: Boolean = false,
     onAlternarAbrirYouTubeEnApp: () -> Unit = {},
+    seccionesDisponibles: Set<AppSection> = AppSection.entries.toSet(),
 ) {
     var mostrarBuscador by remember { mutableStateOf(false) }
     var mostrarMenuOrden by remember { mutableStateOf(false) }
@@ -190,6 +191,7 @@ fun LinksScreen(
                     onSeleccionarLinks = {},
                     onSeleccionarRockola = onAbrirRockola,
                     onVolverServidores = onVolverServidores,
+                    seccionesDisponibles = seccionesDisponibles,
                 ) {
                     LinksActionsCapsule(
                         uiState = uiState,

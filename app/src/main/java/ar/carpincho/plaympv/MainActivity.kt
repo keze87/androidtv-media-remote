@@ -486,6 +486,17 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                val dufsDisponible = uiState.urlBase.isNotBlank()
+                val seccionesDisponibles =
+                    buildSet {
+                        if (dufsDisponible) add(ar.carpincho.plaympv.core.ui.AppSection.FILES)
+                        if (dufsDisponible && !uiState.dragonApiBaseDisponible.isNullOrBlank()) {
+                            add(ar.carpincho.plaympv.core.ui.AppSection.DRAGON)
+                        }
+                        if (!uiState.linksApiBaseDisponible.isNullOrBlank()) add(ar.carpincho.plaympv.core.ui.AppSection.LINKS)
+                        if (!uiState.rockolaApiBaseDisponible.isNullOrBlank()) add(ar.carpincho.plaympv.core.ui.AppSection.ROCKOLA)
+                    }
+
                 when (modalState.tabActiva) {
                     AppTab.DUFS -> {
                         when (uiState.screen) {
@@ -568,6 +579,7 @@ class MainActivity : ComponentActivity() {
                                     onAbrirRockola = abrirPestanaRockola,
                                     onVolverLagunas = vm::volverAServidores,
                                     onNavegarAtras = vm::navegarAtras,
+                                    seccionesDisponibles = seccionesDisponibles,
                                 )
                             }
                         }
@@ -637,6 +649,7 @@ class MainActivity : ComponentActivity() {
                             onLimpiarInfoMensaje = dragonVm::limpiarInfoMensaje,
                             onActualizarPlayerSettings = vm::actualizarPlayerSettings,
                             onNavegarAtras = dragonVm::navegarAtras,
+                            seccionesDisponibles = seccionesDisponibles,
                         )
 
                         dragonUiState.descargaListaParaAbrir?.let { (serieLista, fileLista) ->
@@ -713,6 +726,7 @@ class MainActivity : ComponentActivity() {
                                     ),
                                 )
                             },
+                            seccionesDisponibles = seccionesDisponibles,
                         )
 
                         LinksModalsOverlay(
@@ -778,6 +792,7 @@ class MainActivity : ComponentActivity() {
                             onFocoItem = rockolaVm::registrarFoco,
                             onLimpiarInfoMensaje = rockolaVm::limpiarInfoMensaje,
                             onReintentarWs = rockolaVm::reintentarConexionWs,
+                            seccionesDisponibles = seccionesDisponibles,
                             onReclamarAudio = rockolaVm::reclamarControlAudio,
                             onManejarTeclaMedia = rockolaVm::manejarTeclaMedia,
                             onNavegarAtras = rockolaVm::navegarAtras,

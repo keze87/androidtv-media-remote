@@ -146,4 +146,29 @@ class CarpinchoNavHelperTest {
         assertTrue("Con fontScale 1.4f debe reducir aun mas la caratula", fuenteGrande < conLetrasYChip)
         assertTrue("Nunca baja del minimo legible", fuenteGrande >= CarpinchoNavHelper.MIN_COVER_FOGON_DP)
     }
+
+    @Test
+    fun `seccionesDisponibles oculta servicios ausentes y mantiene la seccion activa`() {
+        assertEquals(
+            listOf(AppSection.FILES, AppSection.ROCKOLA),
+            CarpinchoNavHelper.seccionesDisponibles(
+                seccionActiva = AppSection.FILES,
+                seccionesHabilitadas = setOf(AppSection.FILES, AppSection.ROCKOLA),
+            ),
+        )
+        assertEquals(
+            listOf(AppSection.FILES, AppSection.LINKS),
+            CarpinchoNavHelper.seccionesDisponibles(
+                seccionActiva = AppSection.LINKS,
+                seccionesHabilitadas = setOf(AppSection.FILES),
+            ),
+        )
+        assertEquals(
+            AppSection.entries,
+            CarpinchoNavHelper.seccionesDisponibles(
+                seccionActiva = AppSection.FILES,
+                seccionesHabilitadas = AppSection.entries.toSet(),
+            ),
+        )
+    }
 }
