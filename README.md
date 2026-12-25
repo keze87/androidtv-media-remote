@@ -80,7 +80,7 @@ app/src/main/java/ar/carpincho/plaympv/
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522ar.carpincho.plaympv%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fkeze87%252Fandroidtv-media-remote%2522%252C%2522author%2522%253A%2522keze87%2522%252C%2522name%2522%253A%2522Quincho%2520%2528PlayMPV%2529%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522includePrereleases%255C%2522%253Atrue%257D%2522%257D"><img src="docs/obtainium-qr.png" alt="QR para agregar Quincho en Obtainium" width="220" /></a>
 
-> Escaneá el QR o tocá el botón para agregar **Quincho (PlayMPV)** a **Obtainium** con *Include prereleases* ya activado.
+> Escaneá el QR o tocá el botón para agregar **Quincho (PlayMPV)** a **Obtainium**.
 
 ---
 
