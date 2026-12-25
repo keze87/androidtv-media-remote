@@ -94,7 +94,7 @@ Si instalás directo desde la TV con **Downloader by AFTVnews**, abrí la app e 
 
 **`8447653`** *(o entrá a `https://github.com/keze87/androidtv-media-remote/releases`)*
 
-Elegí el último `.apk` para descargarlo e instalarlo con el control remoto (D-Pad).
+Elegí el último `.apk` para instalarlo.
 
 ---
 
