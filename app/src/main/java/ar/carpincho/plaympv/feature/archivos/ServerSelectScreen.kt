@@ -46,6 +46,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,6 +65,10 @@ import ar.carpincho.plaympv.core.ui.theme.CarpinchoAmbientBackground
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvSurface
+import ar.carpincho.plaympv.core.update.AppReleaseInfo
+import ar.carpincho.plaympv.core.update.AppUpdateCheckResult
+import ar.carpincho.plaympv.core.update.AppUpdateInstaller
+import kotlinx.coroutines.launch
 
 @Composable
 fun ServerSelectScreen(
@@ -78,10 +84,55 @@ fun ServerSelectScreen(
     onAbrirRockola: () -> Unit = {},
     onSalirApp: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var mostrarManualDialog by remember { mutableStateOf(false) }
     var editorServidor by remember { mutableStateOf<Pair<Boolean, ServidorConfig?>>(false to null) }
     var servidorAEliminar by remember { mutableStateOf<ServidorConfig?>(null) }
+    var updateInfo by remember { mutableStateOf<AppReleaseInfo?>(null) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
+    var updateMensaje by remember { mutableStateOf<String?>(null) }
     val primerCardFocus = remember { FocusRequester() }
+
+    val actualizacionLabel =
+        when {
+            isCheckingUpdate -> "Buscando..."
+            updateInfo != null -> "Instalar ${updateInfo!!.tagName}"
+            else -> "Actualizar"
+        }
+
+    val ejecutarActualizacion: () -> Unit = {
+        if (!isCheckingUpdate) {
+            val pendiente = updateInfo
+            if (pendiente != null) {
+                isCheckingUpdate = true
+                updateMensaje = "Descargando ${pendiente.tagName}..."
+                scope.launch {
+                    val err = AppUpdateInstaller.downloadAndInstall(context, pendiente)
+                    isCheckingUpdate = false
+                    updateMensaje = err ?: "Instalador abierto para ${pendiente.tagName}"
+                }
+            } else {
+                isCheckingUpdate = true
+                updateMensaje = "Consultando GitHub Releases..."
+                scope.launch {
+                    when (val res = AppUpdateInstaller.checkForUpdate(context)) {
+                        is AppUpdateCheckResult.Available -> {
+                            updateInfo = res.info
+                            updateMensaje = "¡Hay versión nueva (${res.info.tagName})! Tocá Instalar para bajarla."
+                        }
+                        is AppUpdateCheckResult.UpToDate -> {
+                            updateMensaje = "Ya tenés la última versión (${AppUpdateInstaller.currentVersionName(context)})"
+                        }
+                        is AppUpdateCheckResult.Error -> {
+                            updateMensaje = res.message
+                        }
+                    }
+                    isCheckingUpdate = false
+                }
+            }
+        }
+    }
 
     val focusIndex =
         remember(uiState.servidores, uiState.ultimoServidorId) {
@@ -120,6 +171,8 @@ fun ServerSelectScreen(
                                 mostrarManualDialog = true
                             },
                             onAbrirAgregar = { editorServidor = true to null },
+                            actualizacionLabel = actualizacionLabel,
+                            onBuscarActualizacion = ejecutarActualizacion,
                         )
                     }
                 } else {
@@ -132,12 +185,33 @@ fun ServerSelectScreen(
                                     mostrarManualDialog = true
                                 },
                                 onAbrirAgregar = { editorServidor = true to null },
+                                actualizacionLabel = actualizacionLabel,
+                                onBuscarActualizacion = ejecutarActualizacion,
                             )
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(22.dp))
+
+                updateMensaje?.let { msg ->
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .background(CarpinchoColors.BgElevated, RoundedCornerShape(14.dp))
+                                .border(1.dp, CarpinchoColors.AmberMiel.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                    ) {
+                        Text(
+                            text = msg,
+                            color = CarpinchoColors.TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
 
                 if (uiState.conectando && uiState.estadoConexionTexto != null) {
                     Row(

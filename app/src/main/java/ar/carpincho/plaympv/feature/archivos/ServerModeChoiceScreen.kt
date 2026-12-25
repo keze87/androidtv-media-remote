@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.Link
@@ -112,6 +113,8 @@ internal fun ServerHeaderTitle(compacto: Boolean) {
 internal fun ServerHeaderActions(
     onAbrirManual: () -> Unit,
     onAbrirAgregar: () -> Unit,
+    actualizacionLabel: String = "Actualizar",
+    onBuscarActualizacion: (() -> Unit)? = null,
 ) {
     Row(
         modifier =
@@ -141,6 +144,18 @@ internal fun ServerHeaderActions(
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text("Agregar", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+        }
+        if (onBuscarActualizacion != null) {
+            CarpinchoTvButton(
+                onClick = onBuscarActualizacion,
+                containerColor = Color.Transparent,
+                borderColor = Color.Transparent,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Icon(Icons.Rounded.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(actualizacionLabel, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+            }
         }
     }
 }
