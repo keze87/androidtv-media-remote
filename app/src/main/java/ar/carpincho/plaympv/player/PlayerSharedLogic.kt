@@ -24,6 +24,41 @@ data class ParsedPlayerQueue(
     val startIndex: Int,
 )
 
+/** Capítulo detectado por libmpv; `index` es el índice cero-based que acepta la propiedad `chapter`. */
+data class MpvChapter(
+    val index: Int,
+    val title: String,
+    val timeSeconds: Double,
+)
+
+/** Normaliza el listado de capítulos y concentra el formato de tiempo usado por el selector. */
+object MpvChapterHelper {
+    fun parsearEntradas(entradas: List<Map<String, Any?>>): List<MpvChapter> =
+        entradas.mapIndexedNotNull { index, entrada ->
+            val tiempo =
+                (entrada["time"] as? Number)
+                    ?.toDouble()
+                    ?.takeIf { it.isFinite() && it >= 0.0 }
+                    ?: return@mapIndexedNotNull null
+            val titulo = (entrada["title"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
+                ?: "Capítulo ${index + 1}"
+
+            MpvChapter(index = index, title = titulo, timeSeconds = tiempo)
+        }
+
+    fun formatearTiempo(segundos: Double): String {
+        val total = segundos.takeIf { it.isFinite() && it >= 0.0 }?.toLong() ?: 0L
+        val horas = total / 3600L
+        val minutos = (total % 3600L) / 60L
+        val resto = total % 60L
+        return if (horas > 0L) {
+            "$horas:${minutos.toString().padStart(2, '0')}:${resto.toString().padStart(2, '0')}"
+        } else {
+            "$minutos:${resto.toString().padStart(2, '0')}"
+        }
+    }
+}
+
 object PlayerQueueParser {
     fun parsearCola(
         fallbackUrl: String,

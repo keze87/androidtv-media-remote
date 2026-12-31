@@ -89,5 +89,6 @@ class CarpinchoMpvView
             mpv.observeProperty("paused-for-cache", MPV.mpvFormat.MPV_FORMAT_FLAG)
             mpv.observeProperty("aid", MPV.mpvFormat.MPV_FORMAT_INT64)
             mpv.observeProperty("sid", MPV.mpvFormat.MPV_FORMAT_INT64)
+            mpv.observeProperty("chapter", MPV.mpvFormat.MPV_FORMAT_INT64)
         }
     }

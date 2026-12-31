@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -63,6 +64,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.media.SystemFontScanner
+import ar.carpincho.plaympv.core.ui.CarpinchoNavHelper
 import ar.carpincho.plaympv.core.ui.CarpinchoWindowHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoSeekBar
@@ -431,6 +434,7 @@ fun PlayerOsdScaffold(
                 .displayCutoutPadding(),
     ) {
         val esPantallaAncha = maxWidth >= 600.dp
+        val desplazarControles = CarpinchoNavHelper.usarScrollControlesPlayer(maxWidth.value)
         PlayerTopBar(
             titulo = titulo,
             onSalir = onSalir,
@@ -466,8 +470,9 @@ fun PlayerOsdScaffold(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .then(if (!esPantallaAncha) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
-                horizontalArrangement = if (esPantallaAncha) Arrangement.SpaceBetween else Arrangement.spacedBy(10.dp),
+                        .then(if (desplazarControles) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
+                horizontalArrangement =
+                    if (desplazarControles) Arrangement.spacedBy(10.dp) else Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (!esImagen) {
@@ -536,6 +541,15 @@ fun <T> PlayerTrackSelectorDialog(
     listHeightDp: Int? = null,
 ) {
     val primerFocus = remember { FocusRequester() }
+    val primeraOpcionId = opciones.firstOrNull()?.id
+    val altoPantalla = LocalConfiguration.current.screenHeightDp.dp
+    val altoMaximoDialogo = altoPantalla * 0.84f
+    val altoMaximoLista =
+        minOf(
+            listHeightDp?.dp ?: altoPantalla * 0.58f,
+            altoPantalla * 0.58f,
+            (altoMaximoDialogo - 150.dp).coerceAtLeast(32.dp),
+        )
     LaunchedEffect(Unit) {
         runCatching { primerFocus.requestFocus() }
     }
@@ -544,6 +558,7 @@ fun <T> PlayerTrackSelectorDialog(
         Column(
             modifier =
                 (if (dialogWidthDp != null) Modifier.width(dialogWidthDp.dp) else Modifier.fillMaxWidth())
+                    .heightIn(max = altoMaximoDialogo)
                     .background(CarpinchoColors.BgElevated, RoundedCornerShape(22.dp))
                     .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(22.dp))
                     .padding(if (dialogWidthDp != null) 22.dp else 24.dp),
@@ -560,14 +575,17 @@ fun <T> PlayerTrackSelectorDialog(
                 Text("No hay pistas disponibles.", color = CarpinchoColors.TextSecondary, fontSize = 14.sp)
             } else {
                 LazyColumn(
-                    modifier = if (listHeightDp != null) Modifier.height(listHeightDp.dp) else Modifier,
+                    modifier = Modifier.heightIn(max = altoMaximoLista),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (permitirDesactivar) {
                         item {
                             CarpinchoTvButton(
                                 onClick = { onSeleccionar(null) },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .focusRequester(primerFocus),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                             ) {
                                 Text(textoDesactivar, fontSize = 14.sp)
@@ -595,7 +613,16 @@ fun <T> PlayerTrackSelectorDialog(
                             }
                         CarpinchoTvButton(
                             onClick = { onSeleccionar(opcion.payload) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .then(
+                                        if (!permitirDesactivar && opcion.id == primeraOpcionId) {
+                                            Modifier.focusRequester(primerFocus)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                             containerColor = bg,
                             contentColor = fg,
                             borderColor = border,

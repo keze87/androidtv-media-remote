@@ -179,7 +179,12 @@ fun LinksScreen(
                         .fillMaxSize()
                         .padding(
                             horizontal = if (esPantallaAncha) 30.dp else 16.dp,
-                            vertical = if (esPantallaAncha) 20.dp else 12.dp,
+                            vertical =
+                                when {
+                                    esAlturaCompacta -> 6.dp
+                                    esPantallaAncha -> 20.dp
+                                    else -> 12.dp
+                                },
                         ),
             ) {
                 CarpinchoTopBar(
@@ -213,7 +218,7 @@ fun LinksScreen(
                 }
 
                 if (mostrarBuscador) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     val mostrarChips = uiState.links.isNotEmpty() || uiState.filtroTipo != LinksFilter.ALL
                     if (esPantallaAncha) {
                         Row(
@@ -311,7 +316,7 @@ fun LinksScreen(
                 }
 
                 if (uiState.errorMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(
                         texto = uiState.errorMensaje,
                         esError = true,
@@ -319,11 +324,11 @@ fun LinksScreen(
                         onAccion = onReintentarConexion,
                     )
                 } else if (uiState.infoMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(texto = uiState.infoMensaje, esError = false)
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 14.dp))
 
                 Box(modifier = Modifier.weight(1f)) {
                     if ((uiState.conectando || uiState.cargando) && items.isEmpty()) {

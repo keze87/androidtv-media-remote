@@ -101,6 +101,14 @@ class CarpinchoNavHelperTest {
     }
 
     @Test
+    fun `usarRockolaVistaDividida exige ancho y altura suficientes para evitar panel apretado`() {
+        assertFalse(CarpinchoNavHelper.usarRockolaVistaDividida(maxWidthDp = 820f, maxHeightDp = 720f))
+        assertFalse(CarpinchoNavHelper.usarRockolaVistaDividida(maxWidthDp = 1280f, maxHeightDp = 420f))
+        assertTrue(CarpinchoNavHelper.usarRockolaVistaDividida(maxWidthDp = 900f, maxHeightDp = 480f))
+        assertTrue(CarpinchoNavHelper.usarRockolaVistaDividida(maxWidthDp = 1280f, maxHeightDp = 720f))
+    }
+
+    @Test
     fun `tamanoCaratulaFogonAdaptativoDp achica caratula en TV 1080p cuando aparece chip de radio o falta altura`() {
         val sinLetrasSinChip =
             CarpinchoNavHelper.tamanoCaratulaFogonAdaptativoDp(
@@ -207,4 +215,13 @@ class CarpinchoNavHelperTest {
             ),
         )
     }
+
+    @Test
+    fun `usarScrollControlesPlayer evita que la fila OSD se corte en anchos intermedios`() {
+        assertTrue(CarpinchoNavHelper.usarScrollControlesPlayer(maxWidthDp = 700f))
+        assertTrue(CarpinchoNavHelper.usarScrollControlesPlayer(maxWidthDp = 959f))
+        assertFalse(CarpinchoNavHelper.usarScrollControlesPlayer(maxWidthDp = 960f))
+        assertFalse(CarpinchoNavHelper.usarScrollControlesPlayer(maxWidthDp = 1280f))
+    }
+
 }

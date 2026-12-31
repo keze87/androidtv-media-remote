@@ -167,6 +167,7 @@ fun BrowserScreen(
     CarpinchoAmbientBackground(ambientBitmap = thumbnailBitmap) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val esPantallaAncha = maxWidth >= 700.dp
+            val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
             val mostrarControlesPlayback =
                 CarpinchoNavHelper.mostrarControlesPlaybackEnBarra(
                     maxWidthDp = maxWidth.value,
@@ -179,7 +180,12 @@ fun BrowserScreen(
                         .fillMaxSize()
                         .padding(
                             horizontal = if (esPantallaAncha) 30.dp else 16.dp,
-                            vertical = if (esPantallaAncha) 20.dp else 12.dp,
+                            vertical =
+                                when {
+                                    esAlturaCompacta -> 6.dp
+                                    esPantallaAncha -> 20.dp
+                                    else -> 12.dp
+                                },
                         ),
             ) {
                 CarpinchoTopBar(
@@ -212,7 +218,7 @@ fun BrowserScreen(
 
                 // Buscador y filtros en una sola fila en pantalla ancha al tocar Buscar
                 if (mostrarBuscador) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     val mostrarChips = uiState.items.isNotEmpty() || uiState.filtroTipo != MediaFilter.ALL
                     if (esPantallaAncha) {
                         Row(
@@ -312,7 +318,7 @@ fun BrowserScreen(
                 }
 
                 // Fila 3: Ruta (Breadcrumbs) en ancho completo
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                 BreadcrumbsBar(
                     uiState = uiState,
                     barraDireccionesFocus = barraDireccionesFocus,
@@ -322,14 +328,14 @@ fun BrowserScreen(
 
                 // Mensajes de estado o error
                 if (uiState.errorMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(texto = uiState.errorMensaje, esError = true)
                 } else if (uiState.infoMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(texto = uiState.infoMensaje, esError = false)
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 14.dp))
 
                 Box(modifier = Modifier.weight(1f)) {
                     if (esPantallaAncha) {

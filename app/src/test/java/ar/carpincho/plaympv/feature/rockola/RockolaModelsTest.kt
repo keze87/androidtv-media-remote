@@ -331,7 +331,7 @@ class RockolaModelsTest {
     }
 
     @Test
-    fun `debeOcultarBarraPorPerdidaFoco oculta barra en Fogon solo cuando ya tuvo foco y lo pierde`() {
+    fun `debeOcultarBarraPorPerdidaFoco solo oculta al salir de la barra en Fogon`() {
         assertFalse(
             RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
                 enFogon = true,

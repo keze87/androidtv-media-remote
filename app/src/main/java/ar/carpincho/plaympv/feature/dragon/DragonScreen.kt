@@ -198,7 +198,12 @@ fun DragonScreen(
                         .fillMaxSize()
                         .padding(
                             horizontal = if (esPantallaAncha) 30.dp else 16.dp,
-                            vertical = if (esPantallaAncha) 20.dp else 12.dp,
+                            vertical =
+                                when {
+                                    esAlturaCompacta -> 6.dp
+                                    esPantallaAncha -> 20.dp
+                                    else -> 12.dp
+                                },
                         ),
             ) {
                 CarpinchoTopBar(
@@ -224,7 +229,7 @@ fun DragonScreen(
                 }
 
                 if (serieActual == null && mostrarBuscador) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     val categorias = uiState.categoriasDisponibles
                     if (esPantallaAncha) {
                         Row(
@@ -327,7 +332,7 @@ fun DragonScreen(
                         }
                     }
                 } else if (mostrarBuscador) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     run {
                         val fileSortEtiqueta = DragonFileSortMode.fromApiKey(uiState.fileSortActivo).etiqueta
                         Row(
@@ -373,12 +378,12 @@ fun DragonScreen(
                 // Banner de descarga activa
                 val dl = uiState.downloadStatus
                 if (dl != null && dl.state == "downloading") {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     DragonDownloadBanner(status = dl, onDetener = onDetenerDescarga)
                 }
 
                 if (uiState.errorMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(
                         texto = uiState.errorMensaje,
                         esError = true,
@@ -386,12 +391,12 @@ fun DragonScreen(
                         onAccion = if (uiState.apiBaseUrl.isBlank()) onReintentarConexion else null,
                     )
                 } else if (uiState.infoMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(texto = uiState.infoMensaje, esError = false)
                 }
 
                 if (serieActual != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -548,7 +553,7 @@ fun DragonScreen(
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 14.dp))
 
                 Box(modifier = Modifier.weight(1f)) {
                     if ((uiState.conectando || uiState.cargando) && uiState.series.isEmpty()) {

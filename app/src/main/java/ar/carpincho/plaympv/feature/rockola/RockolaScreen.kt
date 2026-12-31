@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -222,6 +223,8 @@ fun RockolaScreen(
                     },
         ) {
             val esPantallaAncha = maxWidth >= 700.dp
+            val esAlturaCompacta = CarpinchoNavHelper.esAlturaCompacta(maxHeight.value)
+            val usarVistaDividida = CarpinchoNavHelper.usarRockolaVistaDividida(maxWidth.value, maxHeight.value)
 
             Column(
                 modifier =
@@ -229,7 +232,12 @@ fun RockolaScreen(
                         .fillMaxSize()
                         .padding(
                             horizontal = if (esPantallaAncha) 30.dp else 16.dp,
-                            vertical = if (esPantallaAncha) 20.dp else 12.dp,
+                            vertical =
+                                when {
+                                    esAlturaCompacta -> 6.dp
+                                    esPantallaAncha -> 20.dp
+                                    else -> 12.dp
+                                },
                         ),
             ) {
                 AnimatedVisibility(
@@ -255,16 +263,18 @@ fun RockolaScreen(
                                     if (state.hasFocus) {
                                         barraTuvoFoco = true
                                     } else if (
-                                        RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
-                                            enFogon = enFogon,
-                                            barraSuperiorVisible = mostrarBarraSuperiorFogon,
-                                            barraTuvoFoco = barraTuvoFoco,
-                                            barraTieneFoco = false,
-                                        )
+                                        !mostrarBuscador &&
+                                            RockolaBackPolicy.debeOcultarBarraPorPerdidaFoco(
+                                                enFogon = enFogon,
+                                                barraSuperiorVisible = mostrarBarraSuperiorFogon,
+                                                barraTuvoFoco = barraTuvoFoco,
+                                                barraTieneFoco = false,
+                                            )
                                     ) {
                                         mostrarBarraSuperiorFogon = false
                                     }
-                                },
+                                }
+                                .focusGroup(),
                     ) {
                         RockolaActionsCapsule(
                             uiState = uiState,
@@ -284,7 +294,7 @@ fun RockolaScreen(
                 }
 
                 if (mostrarBuscador) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -325,7 +335,7 @@ fun RockolaScreen(
                 }
 
                 if (uiState.errorMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(
                         texto = uiState.errorMensaje,
                         esError = true,
@@ -333,14 +343,14 @@ fun RockolaScreen(
                         onAccion = if (uiState.apiBaseUrl.isBlank()) onReintentarConexion else null,
                     )
                 } else if (uiState.infoMensaje != null) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(texto = uiState.infoMensaje, esError = false)
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 14.dp))
 
                 if (uiState.desalojadoDeAudio && !uiState.esLocalPlayer && uiState.apiBaseUrl.isNotBlank()) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 8.dp))
                     Row(
                         modifier =
                             Modifier
@@ -349,13 +359,16 @@ fun RockolaScreen(
                                 .border(1.dp, CarpinchoColors.AmberMiel.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
                             text = "Otro cliente o el servidor tomó el control del audio.",
                             color = CarpinchoColors.AmberMiel,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
                         )
                         CarpinchoTvButton(onClick = onReclamarAudio) {
                             Text("Tomar control del audio", fontSize = 12.sp)
@@ -364,7 +377,7 @@ fun RockolaScreen(
                 }
 
                 if (uiState.wsReconectando && !uiState.wsConectado && uiState.apiBaseUrl.isNotBlank()) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 8.dp))
                     Row(
                         modifier =
                             Modifier
@@ -373,13 +386,16 @@ fun RockolaScreen(
                                 .border(1.dp, CarpinchoColors.AmberMiel.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
                             text = "Reconectando con La Rockola...",
                             color = CarpinchoColors.AmberMiel,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
                         )
                         CarpinchoTvButton(onClick = onReintentarWs) {
                             Text("Reintentar", fontSize = 12.sp)
@@ -392,7 +408,7 @@ fun RockolaScreen(
                         Column(
                             modifier = Modifier.align(Alignment.Center),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (esAlturaCompacta) 6.dp else 10.dp),
                         ) {
                             CircularProgressIndicator(color = CarpinchoColors.AmberMiel)
                             Text(
@@ -421,7 +437,7 @@ fun RockolaScreen(
                             onAlternarPausarAlTerminar = onAlternarPausarAlTerminar,
                             onBuscarPosicion = onBuscarPosicion,
                         )
-                    } else if (esPantallaAncha) {
+                    } else if (usarVistaDividida) {
                         Row(
                             modifier = Modifier.fillMaxSize(),
                             horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -482,7 +498,7 @@ fun RockolaScreen(
                     } else {
                         Column(
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (esAlturaCompacta) 6.dp else 10.dp),
                         ) {
                             if (uiState.remoteState.currentTrack != null) {
                                 RockolaCompactPlayerBar(
@@ -493,30 +509,6 @@ fun RockolaScreen(
                                     onAnterior = onAnterior,
                                 )
                             }
-                            if (uiState.wsReconectando && !uiState.wsConectado && uiState.apiBaseUrl.isNotBlank()) {
-                                Spacer(Modifier.height(8.dp))
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .background(CarpinchoColors.AmberMielSoft, RoundedCornerShape(12.dp))
-                                            .border(1.dp, CarpinchoColors.AmberMiel.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
-                                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Text(
-                                        text = "Reconectando con La Rockola...",
-                                        color = CarpinchoColors.AmberMiel,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium,
-                                    )
-                                    CarpinchoTvButton(onClick = onReintentarWs) {
-                                        Text("Reintentar", fontSize = 12.sp)
-                                    }
-                                }
-                            }
-
                             Box(modifier = Modifier.weight(1f)) {
                                 if (uiState.mostrarCola) {
                                     RockolaQueueList(

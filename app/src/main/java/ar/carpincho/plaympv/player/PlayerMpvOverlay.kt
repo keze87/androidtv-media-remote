@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -29,6 +32,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -38,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +58,7 @@ import java.util.Locale
 internal fun PlayerOsdOverlay(
     titulo: String,
     esImagen: Boolean,
+    hayCapitulos: Boolean,
     posSeg: Long,
     durSeg: Long,
     pausado: Boolean,
@@ -75,6 +81,7 @@ internal fun PlayerOsdOverlay(
     onAbrirEncuadre: () -> Unit,
     onAbrirAudio: () -> Unit,
     onAbrirSubtitulos: () -> Unit,
+    onAbrirCapitulos: () -> Unit,
     onSalir: () -> Unit,
     onSalirFocusChanged: (Boolean) -> Unit,
 ) {
@@ -126,6 +133,11 @@ internal fun PlayerOsdOverlay(
             Icon(Icons.Rounded.Info, contentDescription = "Stats", modifier = Modifier.size(20.dp))
         }
         if (!esImagen) {
+            if (hayCapitulos) {
+                CarpinchoTvButton(onClick = onAbrirCapitulos, contentPadding = osdIconPad) {
+                    Icon(Icons.Rounded.VideoLibrary, contentDescription = "Capítulos", modifier = Modifier.size(20.dp))
+                }
+            }
             CarpinchoTvButton(onClick = onAbrirAudio, contentPadding = osdIconPad) {
                 Icon(Icons.Rounded.Audiotrack, contentDescription = "Audio", modifier = Modifier.size(20.dp))
             }
@@ -134,6 +146,32 @@ internal fun PlayerOsdOverlay(
             }
         }
     }
+}
+
+/** Selector de capítulos que salta directamente al índice de capítulo de libmpv. */
+@Composable
+internal fun MpvChapterSelectorOverlay(
+    capitulos: List<MpvChapter>,
+    indiceActual: Int,
+    onSeleccionar: (MpvChapter) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    PlayerTrackSelectorDialog(
+        titulo = "Capítulos",
+        opciones =
+            capitulos.map { capitulo ->
+                PlayerTrackDialogItem(
+                    id = capitulo.index.toString(),
+                    label = "${MpvChapterHelper.formatearTiempo(capitulo.timeSeconds)} · ${capitulo.title}",
+                    selected = capitulo.index == indiceActual,
+                    payload = capitulo,
+                )
+            },
+        permitirDesactivar = false,
+        textoDesactivar = "",
+        onSeleccionar = { capitulo -> capitulo?.let(onSeleccionar) },
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
@@ -150,11 +188,14 @@ internal fun VideoGeometryDialog(
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val maxDialogHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.84f)
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(max = maxDialogHeight)
+                    .verticalScroll(rememberScrollState())
                     .background(CarpinchoColors.BgElevated, RoundedCornerShape(22.dp))
                     .border(1.dp, CarpinchoColors.HairlineStrong, RoundedCornerShape(22.dp))
                     .padding(24.dp),
@@ -327,3 +368,25 @@ internal fun leerPistasMpv(mpv: MPV): List<MpvTrack> {
         MpvTrack(id = id, type = type, title = label, lang = lang, selected = selected)
     }
 }
+
+/** Lee `chapter-list` como nodos libmpv y descarta entradas incompletas o con tiempo inválido. */
+internal fun leerCapitulosMpv(mpv: MPV): List<MpvChapter> {
+    val node = mpv.getPropertyNode("chapter-list") as? MPVNode.ArrayNode ?: return emptyList()
+    val entradas =
+        node.value.map { item ->
+            val mapa = (item as? MPVNode.MapNode)?.value
+            val tiempo =
+                when (val valor = mapa?.get("time")) {
+                    is MPVNode.DoubleNode -> valor.value
+                    is MPVNode.IntNode -> valor.value.toDouble()
+                    else -> null
+                }
+            val titulo = (mapa?.get("title") as? MPVNode.StringNode)?.value
+            mapOf("time" to tiempo, "title" to titulo)
+        }
+    return MpvChapterHelper.parsearEntradas(entradas)
+}
+
+/** Devuelve el índice actual informado por libmpv, o `-1` cuando todavía no hay capítulo activo. */
+internal fun leerIndiceCapituloActualMpv(mpv: MPV): Int =
+    (mpv.getPropertyNode("chapter") as? MPVNode.IntNode)?.value?.toInt() ?: -1

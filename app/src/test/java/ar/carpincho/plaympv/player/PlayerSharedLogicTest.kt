@@ -149,6 +149,34 @@ class PlayerSharedLogicTest {
     }
 
     @Test
+    fun `MpvChapterHelper parsea capitulos validos y descarta tiempos invalidos`() {
+        val capitulos =
+            MpvChapterHelper.parsearEntradas(
+                listOf(
+                    mapOf("time" to 0.0, "title" to "  Introducción  "),
+                    mapOf("time" to 75.9, "title" to "  "),
+                    mapOf("title" to "Sin tiempo"),
+                    mapOf("time" to -1.0, "title" to "Negativo"),
+                    mapOf("time" to Double.NaN, "title" to "No finito"),
+                    mapOf("time" to 125.0, "title" to "Final"),
+                ),
+            )
+
+        assertEquals(3, capitulos.size)
+        assertEquals(MpvChapter(index = 0, title = "Introducción", timeSeconds = 0.0), capitulos[0])
+        assertEquals(MpvChapter(index = 1, title = "Capítulo 2", timeSeconds = 75.9), capitulos[1])
+        assertEquals(MpvChapter(index = 5, title = "Final", timeSeconds = 125.0), capitulos[2])
+    }
+
+    @Test
+    fun `MpvChapterHelper formatea tiempos cortos y con horas sin perder el cero inicial`() {
+        assertEquals("0:00", MpvChapterHelper.formatearTiempo(0.0))
+        assertEquals("1:05", MpvChapterHelper.formatearTiempo(65.9))
+        assertEquals("1:02:03", MpvChapterHelper.formatearTiempo(3723.0))
+        assertEquals("0:00", MpvChapterHelper.formatearTiempo(Double.NaN))
+    }
+
+    @Test
     fun `PlayerOsdTouchPolicy alterna OSD al tocar video salvo con modal abierto`() {
         assertTrue(PlayerOsdTouchPolicy.alTocarVideo(osdVisible = false, modalAbierto = false))
         assertFalse(PlayerOsdTouchPolicy.alTocarVideo(osdVisible = true, modalAbierto = false))

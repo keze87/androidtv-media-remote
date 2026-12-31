@@ -110,6 +110,7 @@ class PlayerActivity : ComponentActivity() {
     private var osdVisibleState = mutableStateOf(true)
     private var trackModalState = mutableStateOf<String?>(null)
     private var geometryModalState = mutableStateOf(false)
+    private var chaptersModalState = mutableStateOf(false)
     private var salirFocusedState = mutableStateOf(false)
     private var ultimaPosSeg: Long = 0L
     private var ultimaDurSeg: Long = 0L
@@ -240,6 +241,8 @@ class PlayerActivity : ComponentActivity() {
                 var cargando by remember { mutableStateOf(true) }
                 var buffereando by remember { mutableStateOf(false) }
                 var pistas by remember { mutableStateOf<List<MpvTrack>>(emptyList()) }
+                var capitulos by remember { mutableStateOf<List<MpvChapter>>(emptyList()) }
+                var indiceCapituloActual by remember { mutableIntStateOf(-1) }
                 var panscan by remember { mutableDoubleStateOf(0.0) }
                 var zoom by remember { mutableDoubleStateOf(0.0) }
                 var panX by remember { mutableDoubleStateOf(0.0) }
@@ -250,6 +253,7 @@ class PlayerActivity : ComponentActivity() {
                 var osdVisible by osdVisibleState
                 var tipoModalPistas by trackModalState
                 var mostrarEncuadre by geometryModalState
+                var mostrarCapitulos by chaptersModalState
                 val osdTick by osdInteractionTick
 
                 val ordenOriginalEntries =
@@ -262,8 +266,8 @@ class PlayerActivity : ComponentActivity() {
                     }
 
                 // Auto-oculta el OSD después de 4 segundos mientras reproduce
-                LaunchedEffect(osdVisible, pausado, osdTick, tipoModalPistas, mostrarEncuadre) {
-                    if (osdVisible && !pausado && tipoModalPistas == null && !mostrarEncuadre) {
+                LaunchedEffect(osdVisible, pausado, osdTick, tipoModalPistas, mostrarEncuadre, mostrarCapitulos) {
+                    if (osdVisible && !pausado && tipoModalPistas == null && !mostrarEncuadre && !mostrarCapitulos) {
                         delay(4000)
                         osdVisible = false
                     }
@@ -272,6 +276,7 @@ class PlayerActivity : ComponentActivity() {
                 BackHandler {
                     when {
                         mostrarEncuadre -> mostrarEncuadre = false
+                        mostrarCapitulos -> mostrarCapitulos = false
                         tipoModalPistas != null -> tipoModalPistas = null
                         osdVisible -> osdVisible = false
                         else -> cerrarReproductor()
@@ -321,6 +326,9 @@ class PlayerActivity : ComponentActivity() {
                     cargando = true
                     buffereando = false
                     pistas = emptyList()
+                    capitulos = emptyList()
+                    indiceCapituloActual = -1
+                    mostrarCapitulos = false
                     posSeg = 0L
                     durSeg = 0L
                     ultimaPosSeg = 0L
@@ -366,6 +374,7 @@ class PlayerActivity : ComponentActivity() {
                                             durSeg = value.coerceAtLeast(0L)
                                             ultimaDurSeg = durSeg
                                         }
+                                        "chapter" -> indiceCapituloActual = value.toInt()
                                         "aid", "sid" -> pistas = leerPistas(view.mpv)
                                     }
                                 }
@@ -415,6 +424,8 @@ class PlayerActivity : ComponentActivity() {
                                             cargando = false
                                             buffereando = false
                                             view.mpv.setPropertyBoolean("pause", false)
+                                            capitulos = leerCapitulosMpv(view.mpv)
+                                            indiceCapituloActual = leerIndiceCapituloActualMpv(view.mpv)
                                             val subsDeEsteVideo = subtitulosParaArchivo(colaActiva[indiceActual].nombre)
                                             subsDeEsteVideo.filter { it.auto }.forEach { sub ->
                                                 view.mpv.command("sub-add", sub.url, "auto", sub.nombre)
@@ -527,7 +538,7 @@ class PlayerActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                     )
 
-                    val modalAbierto = tipoModalPistas != null || mostrarEncuadre
+                    val modalAbierto = tipoModalPistas != null || mostrarEncuadre || mostrarCapitulos
                     Box(
                         modifier =
                             Modifier
@@ -560,6 +571,7 @@ class PlayerActivity : ComponentActivity() {
                         PlayerOsdOverlay(
                             titulo = tituloMostrar,
                             esImagen = MediaClassifier.clasificarArchivo(itemActual.nombre) == MediaKind.IMAGE,
+                            hayCapitulos = capitulos.isNotEmpty(),
                             posSeg = posSeg,
                             durSeg = durSeg,
                             pausado = pausado,
@@ -643,6 +655,10 @@ class PlayerActivity : ComponentActivity() {
                             },
                             onAbrirSubtitulos = {
                                 tipoModalPistas = "sub"
+                                osdInteractionTick.longValue++
+                            },
+                            onAbrirCapitulos = {
+                                mostrarCapitulos = true
                                 osdInteractionTick.longValue++
                             },
                             onSalir = { cerrarReproductor() },
@@ -735,6 +751,20 @@ class PlayerActivity : ComponentActivity() {
                             onDismiss = { tipoModalPistas = null },
                         )
                     }
+
+                    if (mostrarCapitulos && capitulos.isNotEmpty()) {
+                        MpvChapterSelectorOverlay(
+                            capitulos = capitulos,
+                            indiceActual = indiceCapituloActual,
+                            onSeleccionar = { capitulo ->
+                                runCatching { view.mpv.setPropertyInt("chapter", capitulo.index) }
+                                indiceCapituloActual = capitulo.index
+                                mostrarCapitulos = false
+                                osdInteractionTick.longValue++
+                            },
+                            onDismiss = { mostrarCapitulos = false },
+                        )
+                    }
                 }
             }
         }
@@ -750,7 +780,7 @@ class PlayerActivity : ComponentActivity() {
         event: KeyEvent?,
     ): Boolean {
         osdInteractionTick.longValue++
-        val modalAbierto = trackModalState.value != null || geometryModalState.value
+        val modalAbierto = trackModalState.value != null || geometryModalState.value || chaptersModalState.value
         val accion =
             PlayerKeyHandler.resolverAccion(
                 keyCode = keyCode,

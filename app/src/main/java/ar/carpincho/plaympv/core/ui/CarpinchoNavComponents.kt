@@ -78,6 +78,8 @@ object CarpinchoNavHelper {
     const val MIN_HEIGHT_COMPACT_DP = 480f
     const val MIN_COVER_FOGON_DP = 88f
     private const val MIN_WIDTH_FOR_PLAYBACK_TOGGLES_DP = 520f
+    private const val MIN_WIDTH_ROCKOLA_SPLIT_DP = 900f
+    private const val MIN_WIDTH_PLAYER_OSD_NO_SCROLL_DP = 960f
     private const val CAROUSEL_WIDTH_FRACTION = 0.80f
     private const val CAROUSEL_MIN_CARD_DP = 240f
     private const val CAROUSEL_MAX_CARD_DP = 340f
@@ -109,6 +111,15 @@ object CarpinchoNavHelper {
 
     /** Detecta altura reducida (ej. teléfono en horizontal) para compactar paneles. */
     fun esAlturaCompacta(maxHeightDp: Float): Boolean = maxHeightDp < MIN_HEIGHT_COMPACT_DP
+
+    /** Evita el panel partido de Rockola cuando la carátula y los controles quedarían demasiado angostos. */
+    fun usarRockolaVistaDividida(
+        maxWidthDp: Float,
+        maxHeightDp: Float,
+    ): Boolean = maxWidthDp >= MIN_WIDTH_ROCKOLA_SPLIT_DP && !esAlturaCompacta(maxHeightDp)
+
+    /** Habilita scroll en los controles del reproductor mientras el ancho no alcanza para toda la fila. */
+    fun usarScrollControlesPlayer(maxWidthDp: Float): Boolean = maxWidthDp < MIN_WIDTH_PLAYER_OSD_NO_SCROLL_DP
 
     /** Devuelve el índice dominante del carrusel según el desplazamiento actual. */
     fun indiceVisibleDominante(
