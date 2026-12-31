@@ -402,13 +402,12 @@ internal fun RockolaQueueList(
                             modifier = Modifier.width(34.dp),
                         )
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            CarpinchoPingPongText(
                                 text = track.tituloVisible,
                                 color = CarpinchoColors.TextPrimary,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                centrarSiEntra = false,
                             )
                             Text(
                                 text = track.artistaVisible,

@@ -55,6 +55,7 @@ import ar.carpincho.plaympv.core.media.ThumbnailManager
 import ar.carpincho.plaympv.core.ui.AppSection
 import ar.carpincho.plaympv.core.ui.CarpinchoFilterChip
 import ar.carpincho.plaympv.core.ui.CarpinchoNavHelper
+import ar.carpincho.plaympv.core.ui.CarpinchoPingPongText
 import ar.carpincho.plaympv.core.ui.CarpinchoSearchField
 import ar.carpincho.plaympv.core.ui.CarpinchoStatusBanner
 import ar.carpincho.plaympv.core.ui.CarpinchoTopBar
@@ -412,14 +413,13 @@ fun DragonScreen(
                                 Spacer(Modifier.width(5.dp))
                                 Text("Series", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
-                            Text(
+                            CarpinchoPingPongText(
                                 text = serieActual.tituloVisible,
                                 color = CarpinchoColors.TextPrimary,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
+                                centrarSiEntra = false,
                             )
                         }
 

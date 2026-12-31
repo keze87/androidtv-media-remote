@@ -69,6 +69,7 @@ import ar.carpincho.plaympv.core.media.PlayerSettings
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
 import ar.carpincho.plaympv.core.ui.CarpinchoCatalogCarousel
 import ar.carpincho.plaympv.core.ui.CarpinchoHeroCard
+import ar.carpincho.plaympv.core.ui.CarpinchoPingPongText
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvSurface
@@ -260,13 +261,12 @@ internal fun LinksList(
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            CarpinchoPingPongText(
                                 text = item.tituloVisible,
                                 color = CarpinchoColors.TextPrimary,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                centrarSiEntra = false,
                             )
                             item.author?.takeIf { it.isNotBlank() }?.let { canal ->
                                 Text(

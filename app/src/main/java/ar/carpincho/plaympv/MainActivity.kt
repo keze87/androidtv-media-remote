@@ -9,6 +9,7 @@
  */
 package ar.carpincho.plaympv
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.media.session.MediaSession
@@ -803,6 +804,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (
             tabActivaParaLifecycle == AppTab.ROCKOLA &&
