@@ -36,6 +36,13 @@ object TrackPreferenceHelper {
         ).joinToString("|")
     }
 
+    /** Recupera el id codificado sin asumir que toda preferencia tiene uno. */
+    fun extraerId(preferencia: String?): String? =
+        preferencia
+            ?.takeIf { it.isNotBlank() && it != SUB_DISABLED }
+            ?.let(::parsear)
+            ?.id
+
     /** Indica si la preferencia guardada corresponde a subtítulos explícitamente desactivados. */
     fun esDesactivado(preferencia: String?): Boolean = preferencia == SUB_DISABLED
 

@@ -339,6 +339,8 @@ class DragonViewModel(
                             md5 = serie.md5,
                             fileIndex = file.index,
                             filename = file.filename,
+                            audioIdx = serie.audioIdx,
+                            subIdx = serie.subIdx,
                             playbackTime = 0.0,
                             playbackPct = 0.0,
                             duration = 0.0,
@@ -568,6 +570,8 @@ class DragonViewModel(
         posSeg: Long? = null,
         durSeg: Long? = null,
         errorMensaje: String? = null,
+        audioTrackKey: String? = null,
+        subTrackKey: String? = null,
     ) {
         val pendiente = reproduccionPendiente
         reproduccionPendiente = null
@@ -578,11 +582,26 @@ class DragonViewModel(
         }
 
         val (serie, file) = pendiente ?: return
-        if (posSeg == null || durSeg == null || durSeg <= 0L || posSeg < 0L) return
+        val serieActual = _uiState.value.series.firstOrNull { it.md5 == serie.md5 } ?: serie
+        val pistas =
+            DragonTrackPreferenceHelper.aplicarResultado(
+                audioActual = serieActual.audioIdx,
+                subActual = serieActual.subIdx,
+                audioKey = audioTrackKey,
+                subKey = subTrackKey,
+            )
+        val hayProgresoValido = posSeg != null && durSeg != null && durSeg > 0L && posSeg >= 0L
+        val cambioPistas = pistas.audioIdx != serieActual.audioIdx || pistas.subIdx != serieActual.subIdx
+        if (!hayProgresoValido && !cambioPistas) return
 
-        val pos = posSeg.coerceAtMost(durSeg).toDouble()
-        val dur = durSeg.toDouble()
-        val pct = ((pos / dur) * 100.0).coerceIn(0.0, 100.0)
+        val pos = if (hayProgresoValido) posSeg!!.coerceAtMost(durSeg!!).toDouble() else serieActual.playbackTime
+        val dur = if (hayProgresoValido) durSeg!!.toDouble() else serieActual.duration
+        val pct =
+            if (hayProgresoValido) {
+                ((pos / dur) * 100.0).coerceIn(0.0, 100.0)
+            } else {
+                serieActual.playbackPct
+            }
         val pctRound = pct.roundToInt()
 
         _uiState.update { state ->
@@ -591,8 +610,10 @@ class DragonViewModel(
                     state.series.map { s ->
                         if (s.md5 == serie.md5) {
                             s.copy(
-                                historyIndex = file.index,
-                                lastFilename = file.filename,
+                                audioIdx = pistas.audioIdx,
+                                subIdx = pistas.subIdx,
+                                historyIndex = if (hayProgresoValido) file.index else s.historyIndex,
+                                lastFilename = if (hayProgresoValido) file.filename else s.lastFilename,
                                 playbackTime = pos,
                                 playbackPct = pct,
                                 duration = dur,
@@ -601,7 +622,12 @@ class DragonViewModel(
                             s
                         }
                     },
-                infoMensaje = "🧉 Progreso guardado ($pctRound%)",
+                infoMensaje =
+                    if (hayProgresoValido) {
+                        "🧉 Progreso guardado ($pctRound%)"
+                    } else {
+                        "🎧 Pistas guardadas para la serie"
+                    },
             )
         }
 
@@ -613,8 +639,10 @@ class DragonViewModel(
                     payload =
                         DragonHistoryPayload(
                             md5 = serie.md5,
-                            fileIndex = file.index,
-                            filename = file.filename,
+                            fileIndex = if (hayProgresoValido) file.index else serieActual.historyIndex,
+                            filename = if (hayProgresoValido) file.filename else serieActual.lastFilename,
+                            audioIdx = pistas.audioIdx,
+                            subIdx = pistas.subIdx,
                             playbackTime = pos,
                             playbackPct = pct,
                             duration = dur,

@@ -483,7 +483,8 @@ class DataStoreAppPreferences(
             val mutable = snapshot.toMutablePreferences()
             mutable[KEY_VIDEO_PROGRESS] = encoded
             snapshot = mutable.toPreferences()
+            // La cola debe respetar el mismo orden que las mutaciones del snapshot.
+            updateAsync { it[KEY_VIDEO_PROGRESS] = encoded }
         }
-        updateAsync { it[KEY_VIDEO_PROGRESS] = encoded }
     }
 }

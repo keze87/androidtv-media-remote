@@ -112,6 +112,7 @@ class PlayerActivity : ComponentActivity() {
     private var geometryModalState = mutableStateOf(false)
     private var chaptersModalState = mutableStateOf(false)
     private var salirFocusedState = mutableStateOf(false)
+    private var seekFocusRequestedState = mutableStateOf(false)
     private var ultimaPosSeg: Long = 0L
     private var ultimaDurSeg: Long = 0L
     private var urlLimpiaActual: String = ""
@@ -254,6 +255,7 @@ class PlayerActivity : ComponentActivity() {
                 var tipoModalPistas by trackModalState
                 var mostrarEncuadre by geometryModalState
                 var mostrarCapitulos by chaptersModalState
+                var enfocarSeekbarAlMostrar by seekFocusRequestedState
                 val osdTick by osdInteractionTick
 
                 val ordenOriginalEntries =
@@ -666,6 +668,8 @@ class PlayerActivity : ComponentActivity() {
                                 salirFocusedState.value = it
                                 osdInteractionTick.longValue++
                             },
+                            focusSeekOnShow = enfocarSeekbarAlMostrar,
+                            onSeekFocusHandled = { enfocarSeekbarAlMostrar = false },
                         )
                     }
 
@@ -812,8 +816,18 @@ class PlayerActivity : ComponentActivity() {
                 }
                 PlayerKeyAction.NEXT -> onSkipNextAction?.invoke()
                 PlayerKeyAction.PREVIOUS -> onSkipPrevAction?.invoke()
-                PlayerKeyAction.SHOW_OSD -> osdVisibleState.value = true
-                PlayerKeyAction.HIDE_OSD -> osdVisibleState.value = false
+                PlayerKeyAction.SHOW_OSD -> {
+                    seekFocusRequestedState.value = false
+                    osdVisibleState.value = true
+                }
+                PlayerKeyAction.SHOW_OSD_WITH_SEEK_FOCUS -> {
+                    seekFocusRequestedState.value = true
+                    osdVisibleState.value = true
+                }
+                PlayerKeyAction.HIDE_OSD -> {
+                    seekFocusRequestedState.value = false
+                    osdVisibleState.value = false
+                }
             }
             return true
         }

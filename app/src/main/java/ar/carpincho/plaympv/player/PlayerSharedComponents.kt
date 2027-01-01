@@ -329,12 +329,14 @@ fun PlayerSeekSection(
     posSeg: Long,
     durSeg: Long,
     onSeekAbsolute: (Long) -> Unit,
+    seekFocus: FocusRequester,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         CarpinchoSeekBar(
             posSeg = posSeg,
             durSeg = durSeg,
             onSeekToSeg = onSeekAbsolute,
+            modifier = Modifier.focusRequester(seekFocus),
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -420,11 +422,22 @@ fun PlayerOsdScaffold(
     onSeekAbsolute: (Long) -> Unit,
     onSalir: () -> Unit,
     onSalirFocusChanged: (Boolean) -> Unit,
+    focusSeekOnShow: Boolean = false,
+    onSeekFocusHandled: () -> Unit = {},
+    leadingActions: @Composable RowScope.(focusPlay: FocusRequester, iconPad: PaddingValues) -> Unit = { _, _ -> },
     trailingActions: @Composable RowScope.(focusPlay: FocusRequester, iconPad: PaddingValues) -> Unit,
 ) {
     val focusPlay = remember { FocusRequester() }
+    val focusSeek = remember { FocusRequester() }
     LaunchedEffect(Unit) {
-        runCatching { focusPlay.requestFocus() }
+        if (!focusSeekOnShow) runCatching { focusPlay.requestFocus() }
+    }
+    LaunchedEffect(focusSeekOnShow, esImagen) {
+        if (focusSeekOnShow) {
+            val destino = if (esImagen) focusPlay else focusSeek
+            runCatching { destino.requestFocus() }
+            onSeekFocusHandled()
+        }
     }
 
     BoxWithConstraints(
@@ -462,6 +475,7 @@ fun PlayerOsdScaffold(
                     posSeg = posSeg,
                     durSeg = durSeg,
                     onSeekAbsolute = onSeekAbsolute,
+                    seekFocus = focusSeek,
                 )
             }
 
@@ -475,6 +489,7 @@ fun PlayerOsdScaffold(
                     if (desplazarControles) Arrangement.spacedBy(10.dp) else Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                leadingActions(focusPlay, osdIconPad)
                 if (!esImagen) {
                     PlayerTransportControls(
                         pausado = pausado,

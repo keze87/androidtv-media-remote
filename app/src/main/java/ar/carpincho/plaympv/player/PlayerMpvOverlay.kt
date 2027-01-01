@@ -84,6 +84,8 @@ internal fun PlayerOsdOverlay(
     onAbrirCapitulos: () -> Unit,
     onSalir: () -> Unit,
     onSalirFocusChanged: (Boolean) -> Unit,
+    focusSeekOnShow: Boolean = false,
+    onSeekFocusHandled: () -> Unit = {},
 ) {
     PlayerOsdScaffold(
         titulo = titulo,
@@ -103,6 +105,15 @@ internal fun PlayerOsdOverlay(
         onSeekAbsolute = onSeekAbsolute,
         onSalir = onSalir,
         onSalirFocusChanged = onSalirFocusChanged,
+        focusSeekOnShow = focusSeekOnShow,
+        onSeekFocusHandled = onSeekFocusHandled,
+        leadingActions = { _, osdIconPad ->
+            if (!esImagen && hayCapitulos) {
+                CarpinchoTvButton(onClick = onAbrirCapitulos, contentPadding = osdIconPad) {
+                    Icon(Icons.Rounded.VideoLibrary, contentDescription = "Capítulos", modifier = Modifier.size(20.dp))
+                }
+            }
+        },
     ) { focusPlay, osdIconPad ->
         CarpinchoTvButton(
             onClick = onCiclarZoom,
@@ -133,11 +144,6 @@ internal fun PlayerOsdOverlay(
             Icon(Icons.Rounded.Info, contentDescription = "Stats", modifier = Modifier.size(20.dp))
         }
         if (!esImagen) {
-            if (hayCapitulos) {
-                CarpinchoTvButton(onClick = onAbrirCapitulos, contentPadding = osdIconPad) {
-                    Icon(Icons.Rounded.VideoLibrary, contentDescription = "Capítulos", modifier = Modifier.size(20.dp))
-                }
-            }
             CarpinchoTvButton(onClick = onAbrirAudio, contentPadding = osdIconPad) {
                 Icon(Icons.Rounded.Audiotrack, contentDescription = "Audio", modifier = Modifier.size(20.dp))
             }

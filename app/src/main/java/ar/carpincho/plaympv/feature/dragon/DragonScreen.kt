@@ -376,13 +376,7 @@ fun DragonScreen(
                     }
                 }
 
-                // Banner de descarga activa
                 val dl = uiState.downloadStatus
-                if (dl != null && dl.state == "downloading") {
-                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
-                    DragonDownloadBanner(status = dl, onDetener = onDetenerDescarga)
-                }
-
                 if (uiState.errorMensaje != null) {
                     Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
                     CarpinchoStatusBanner(
@@ -690,6 +684,11 @@ fun DragonScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                }
+
+                if (dl != null && dl.state == "downloading") {
+                    Spacer(Modifier.height(if (esAlturaCompacta) 6.dp else 10.dp))
+                    DragonDownloadBanner(status = dl, onDetener = onDetenerDescarga)
                 }
             }
         }

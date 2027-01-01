@@ -40,6 +40,16 @@ class TrackPreferenceHelperTest {
     }
 
     @Test
+    fun `extraerId recupera solo ids numericos o textuales de la clave guardada`() {
+        assertEquals("17", TrackPreferenceHelper.extraerId("id=17|lang=spa|title=Latino"))
+        assertEquals("0", TrackPreferenceHelper.extraerId("id=0"))
+        assertNull(TrackPreferenceHelper.extraerId("lang=spa|title=Latino"))
+        assertNull(TrackPreferenceHelper.extraerId(TrackPreferenceHelper.SUB_DISABLED))
+        assertNull(TrackPreferenceHelper.extraerId("id=   "))
+        assertNull(TrackPreferenceHelper.extraerId(null))
+    }
+
+    @Test
     fun `encontrarMejorIndice prioriza id luego titulo y luego idioma`() {
         val pistas =
             listOf(

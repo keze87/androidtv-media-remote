@@ -103,6 +103,7 @@ class ExoPlayerActivity : ComponentActivity() {
     private var mediaSession: MediaSession? = null
     private var osdInteractionTick = mutableLongStateOf(0L)
     private var osdVisibleState = mutableStateOf(true)
+    private var seekFocusRequestedState = mutableStateOf(false)
     private var trackModalState = mutableStateOf<Int?>(null)
     private var salirFocusedState = mutableStateOf(false)
     private var ultimaPosSeg: Long = 0L
@@ -311,6 +312,7 @@ class ExoPlayerActivity : ComponentActivity() {
                 var autoSubAplicado by remember { mutableStateOf(false) }
                 var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
                 var osdVisible by osdVisibleState
+                var enfocarSeekbarAlMostrar by seekFocusRequestedState
                 var tipoModalPistas by trackModalState
                 val osdTick by osdInteractionTick
 
@@ -700,6 +702,8 @@ class ExoPlayerActivity : ComponentActivity() {
                                 salirFocusedState.value = it
                                 osdInteractionTick.longValue++
                             },
+                            focusSeekOnShow = enfocarSeekbarAlMostrar,
+                            onSeekFocusHandled = { enfocarSeekbarAlMostrar = false },
                         )
                     }
 
@@ -789,8 +793,18 @@ class ExoPlayerActivity : ComponentActivity() {
                     exoPlayer?.let { p -> if (p.hasPreviousMediaItem()) p.seekToPreviousMediaItem() }
                     osdVisibleState.value = true
                 }
-                PlayerKeyAction.SHOW_OSD -> osdVisibleState.value = true
-                PlayerKeyAction.HIDE_OSD -> osdVisibleState.value = false
+                PlayerKeyAction.SHOW_OSD -> {
+                    seekFocusRequestedState.value = false
+                    osdVisibleState.value = true
+                }
+                PlayerKeyAction.SHOW_OSD_WITH_SEEK_FOCUS -> {
+                    seekFocusRequestedState.value = true
+                    osdVisibleState.value = true
+                }
+                PlayerKeyAction.HIDE_OSD -> {
+                    seekFocusRequestedState.value = false
+                    osdVisibleState.value = false
+                }
             }
             return true
         }

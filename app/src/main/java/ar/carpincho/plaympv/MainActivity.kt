@@ -42,6 +42,7 @@ import ar.carpincho.plaympv.feature.archivos.ServerSelectScreen
 import ar.carpincho.plaympv.feature.dragon.DragonFileItem
 import ar.carpincho.plaympv.feature.dragon.DragonScreen
 import ar.carpincho.plaympv.feature.dragon.DragonTorrentItem
+import ar.carpincho.plaympv.feature.dragon.DragonTrackPreferenceHelper
 import ar.carpincho.plaympv.feature.dragon.DragonViewModel
 import ar.carpincho.plaympv.feature.links.LinkItem
 import ar.carpincho.plaympv.feature.links.LinksScreen
@@ -85,6 +86,8 @@ class MainActivity : ComponentActivity() {
                         posSeg = parsed.posSeg,
                         durSeg = parsed.durSeg,
                         errorMensaje = parsed.error,
+                        audioTrackKey = parsed.audioTrackKey,
+                        subTrackKey = parsed.subTrackKey,
                     )
                 }
             } else if (::viewModelRef.isInitialized) {
@@ -318,6 +321,8 @@ class MainActivity : ComponentActivity() {
                                             settings = settingsDragon,
                                             startPosSeg = startPosSeg,
                                             shuffleActivo = false,
+                                            initialAudioTrackKey = DragonTrackPreferenceHelper.audioKey(serie),
+                                            initialSubTrackKey = DragonTrackPreferenceHelper.subKey(serie),
                                         )
                                     lanzarIntentMedia(
                                         intent,

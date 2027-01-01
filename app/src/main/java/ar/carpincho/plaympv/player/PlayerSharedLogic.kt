@@ -117,6 +117,7 @@ enum class PlayerKeyAction {
     NEXT,
     PREVIOUS,
     SHOW_OSD,
+    SHOW_OSD_WITH_SEEK_FOCUS,
     HIDE_OSD,
 }
 
@@ -138,10 +139,8 @@ object PlayerKeyHandler {
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> PlayerKeyAction.PREVIOUS
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER ->
                 if (!osdVisible) PlayerKeyAction.TOGGLE_PAUSE else null
-            KeyEvent.KEYCODE_DPAD_LEFT ->
-                if (!osdVisible) PlayerKeyAction.SEEK_REWIND else null
-            KeyEvent.KEYCODE_DPAD_RIGHT ->
-                if (!osdVisible) PlayerKeyAction.SEEK_FORWARD else null
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
+                if (!osdVisible) PlayerKeyAction.SHOW_OSD_WITH_SEEK_FOCUS else null
             KeyEvent.KEYCODE_DPAD_UP ->
                 when {
                     !osdVisible -> PlayerKeyAction.SHOW_OSD

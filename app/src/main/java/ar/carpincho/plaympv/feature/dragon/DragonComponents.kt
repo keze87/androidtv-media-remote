@@ -10,6 +10,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -50,14 +58,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -71,12 +80,14 @@ import ar.carpincho.plaympv.core.media.MediaInspector
 import ar.carpincho.plaympv.core.ui.CarpinchoBadgeChip
 import ar.carpincho.plaympv.core.ui.CarpinchoCatalogCarousel
 import ar.carpincho.plaympv.core.ui.CarpinchoHeroCard
+import ar.carpincho.plaympv.core.ui.CarpinchoPingPongText
 import ar.carpincho.plaympv.core.ui.CarpinchoNavHelper
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoColors
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvButton
 import ar.carpincho.plaympv.core.ui.theme.CarpinchoTvSurface
 import ar.carpincho.plaympv.core.ui.theme.verticalFadingEdge
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun DragonActionsCapsule(
@@ -156,13 +167,12 @@ internal fun DragonDownloadBanner(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
+            CarpinchoPingPongText(
                 text = "⬇️ ${status.filename.ifBlank { status.title }} · ${pct.roundToInt()}%",
                 color = CarpinchoColors.TextPrimary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                centrarSiEntra = false,
             )
             Box(
                 modifier =
@@ -181,12 +191,14 @@ internal fun DragonDownloadBanner(
                             .background(CarpinchoColors.AmberMiel),
                 )
             }
-            Text(
+            CarpinchoPingPongText(
                 text =
                     "$descargado / $total · $vel · ${status.numPeers} peers" +
                         if (status.fileReady) " · Listo para reproducir" else "",
                 color = CarpinchoColors.TextSecondary,
                 fontSize = 11.sp,
+                fontWeight = FontWeight.Normal,
+                centrarSiEntra = false,
             )
         }
         CarpinchoTvButton(
@@ -265,13 +277,12 @@ internal fun DragonSeriesList(
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            CarpinchoPingPongText(
                                 text = serie.tituloVisible,
                                 color = CarpinchoColors.TextPrimary,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                centrarSiEntra = false,
                             )
                             val metaLinea =
                                 buildList {
@@ -279,12 +290,12 @@ internal fun DragonSeriesList(
                                     add("${serie.descargadosCount}/${serie.numFiles} descargados")
                                     add(MediaClassifier.formatearTamano(serie.totalSize))
                                 }.joinToString(" · ")
-                            Text(
+                            CarpinchoPingPongText(
                                 text = metaLinea,
                                 color = CarpinchoColors.TextSecondary,
                                 fontSize = 12.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                fontWeight = FontWeight.Normal,
+                                centrarSiEntra = false,
                             )
                         }
                         if (pct > 0) {
@@ -395,13 +406,12 @@ internal fun DragonEpisodesList(
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        CarpinchoPingPongText(
                             text = folder.name,
                             color = CarpinchoColors.TextPrimary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            centrarSiEntra = false,
                         )
                         Text(
                             text = "${folder.itemCount} elemento(s)",
@@ -474,13 +484,12 @@ internal fun DragonEpisodesList(
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        CarpinchoPingPongText(
                             text = ep.filename,
                             color = CarpinchoColors.TextPrimary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            centrarSiEntra = false,
                         )
                         val estadoTxt =
                             when {
@@ -488,10 +497,12 @@ internal fun DragonEpisodesList(
                                 listo -> "Listo en Dufs · ${MediaClassifier.formatearTamano(ep.size)}"
                                 else -> "Tocar para descargar · ${MediaClassifier.formatearTamano(ep.size)}"
                             }
-                        Text(
+                        CarpinchoPingPongText(
                             text = estadoTxt,
                             color = if (descargandoEste) CarpinchoColors.AmberMiel else CarpinchoColors.TextSecondary,
                             fontSize = 12.sp,
+                            fontWeight = FontWeight.Normal,
+                            centrarSiEntra = false,
                         )
                     }
                     if (pct > 0) {
@@ -619,13 +630,12 @@ internal fun DragonSeriesCarousel(
                     }
                 }
 
-                Text(
+                CarpinchoPingPongText(
                     text = serie.tituloVisible,
                     color = CarpinchoColors.TextPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    centrarSiEntra = false,
                 )
 
                 @OptIn(ExperimentalLayoutApi::class)
@@ -652,14 +662,44 @@ internal fun DragonHeroPanel(
     esAlturaCompacta: Boolean = false,
 ) {
     val alturaCaratula = if (esAlturaCompacta) 136.dp else 260.dp
+    val scrollPreview = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var previewEnFoco by remember { mutableStateOf(false) }
+    val pasoScrollPx = with(density) { 144.dp.toPx() }
     CarpinchoHeroCard(
-        modifier = modifier.padding(top = 4.dp),
+        modifier =
+            modifier
+                .padding(top = 4.dp)
+                .then(
+                    if (previewEnFoco) {
+                        Modifier.border(1.5.dp, CarpinchoColors.AmberMiel, RoundedCornerShape(20.dp))
+                    } else {
+                        Modifier
+                    },
+                ).onFocusChanged { previewEnFoco = it.isFocused }
+                .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (event.key) {
+                        Key.DirectionUp -> {
+                            if (!scrollPreview.canScrollBackward) return@onPreviewKeyEvent false
+                            scope.launch { scrollPreview.animateScrollBy(-pasoScrollPx) }
+                            true
+                        }
+                        Key.DirectionDown -> {
+                            if (!scrollPreview.canScrollForward) return@onPreviewKeyEvent false
+                            scope.launch { scrollPreview.animateScrollBy(pasoScrollPx) }
+                            true
+                        }
+                        else -> false
+                    }
+                }.focusable(),
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(scrollPreview),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (serie == null) {
@@ -728,13 +768,12 @@ internal fun DragonHeroPanel(
                 }
             }
 
-            Text(
+            CarpinchoPingPongText(
                 text = serie.tituloVisible,
                 color = CarpinchoColors.TextPrimary,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
+                centrarSiEntra = false,
             )
 
             @OptIn(ExperimentalLayoutApi::class)
@@ -752,12 +791,12 @@ internal fun DragonHeroPanel(
             }
 
             serie.lastFilename?.takeIf { it.isNotBlank() }?.let { ultimo ->
-                Text(
+                CarpinchoPingPongText(
                     text = "Último: $ultimo",
                     color = CarpinchoColors.TextSecondary,
                     fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.Normal,
+                    centrarSiEntra = false,
                 )
             }
 

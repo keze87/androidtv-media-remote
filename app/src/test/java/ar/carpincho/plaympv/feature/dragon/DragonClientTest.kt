@@ -99,11 +99,16 @@ class DragonClientTest {
 
             server.enqueue(MockResponse().setResponseCode(200).setBody("""{"ok":true}"""))
             assertTrue(
-                client.guardarHistorial(apiBase, DragonHistoryPayload(md5 = "m1", fileIndex = 1, playbackTime = 120.0))
-                    is ar.carpincho.plaympv.core.network.HttpResult.Ok,
+                client.guardarHistorial(
+                    apiBase,
+                    DragonHistoryPayload(md5 = "m1", fileIndex = 1, audioIdx = 7, subIdx = -1, playbackTime = 120.0),
+                ) is ar.carpincho.plaympv.core.network.HttpResult.Ok,
             )
             val reqHist = server.takeRequest()
             assertEquals("/api/history/set", reqHist.path)
+            val cuerpoHistorial = reqHist.body.readUtf8()
+            assertTrue(cuerpoHistorial.contains("\"audio_idx\":7"))
+            assertTrue(cuerpoHistorial.contains("\"sub_idx\":-1"))
 
             server.enqueue(MockResponse().setResponseCode(500))
             assertTrue(client.detenerDescarga(apiBase) is ar.carpincho.plaympv.core.network.HttpResult.HttpError)

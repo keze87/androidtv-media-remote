@@ -122,11 +122,11 @@ class PlayerSharedLogicTest {
             PlayerKeyHandler.resolverAccion(KeyEvent.KEYCODE_DPAD_CENTER, osdVisible = false, modalAbierto = false, salirFocused = false),
         )
         assertEquals(
-            PlayerKeyAction.SEEK_REWIND,
+            PlayerKeyAction.SHOW_OSD_WITH_SEEK_FOCUS,
             PlayerKeyHandler.resolverAccion(KeyEvent.KEYCODE_DPAD_LEFT, osdVisible = false, modalAbierto = false, salirFocused = false),
         )
         assertEquals(
-            PlayerKeyAction.SEEK_FORWARD,
+            PlayerKeyAction.SHOW_OSD_WITH_SEEK_FOCUS,
             PlayerKeyHandler.resolverAccion(KeyEvent.KEYCODE_DPAD_RIGHT, osdVisible = false, modalAbierto = false, salirFocused = false),
         )
         assertEquals(
@@ -141,6 +141,9 @@ class PlayerSharedLogicTest {
         // Con OSD visible: D-Pad navega normal salvo DPAD_UP en botón Salir que oculta el OSD
         assertNull(
             PlayerKeyHandler.resolverAccion(KeyEvent.KEYCODE_DPAD_LEFT, osdVisible = true, modalAbierto = false, salirFocused = false),
+        )
+        assertNull(
+            PlayerKeyHandler.resolverAccion(KeyEvent.KEYCODE_DPAD_RIGHT, osdVisible = true, modalAbierto = false, salirFocused = false),
         )
         assertEquals(
             PlayerKeyAction.HIDE_OSD,

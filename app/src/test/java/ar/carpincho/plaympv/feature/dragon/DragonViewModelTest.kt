@@ -263,7 +263,13 @@ class DragonViewModelTest {
             assertEquals("http://192.168.1.10:17298/Videos/Alfa/01.mkv", url)
 
             vm.registrarReproduccionIniciada(serie, ep1)
-            vm.alVolverDeReproductor(posSeg = 300L, durSeg = 1200L, errorMensaje = null)
+            vm.alVolverDeReproductor(
+                posSeg = 300L,
+                durSeg = 1200L,
+                errorMensaje = null,
+                audioTrackKey = "id=7|lang=jpn|title=Japanese",
+                subTrackKey = "id=3|lang=spa|title=Spanish",
+            )
             advanceUntilIdle()
 
             assertEquals(1, api.historialesGuardados.size)
@@ -272,11 +278,42 @@ class DragonViewModelTest {
             assertEquals(1, payload.fileIndex)
             assertEquals(300.0, payload.playbackTime ?: 0.0, 0.1)
             assertEquals(25.0, payload.playbackPct ?: 0.0, 0.1)
+            assertEquals(7, payload.audioIdx)
+            assertEquals(3, payload.subIdx)
+            assertEquals(7, vm.uiState.value.series.first().audioIdx)
+            assertEquals(3, vm.uiState.value.series.first().subIdx)
             assertNotNull(vm.uiState.value.infoMensaje)
 
             vm.detenerDescarga()
             advanceUntilIdle()
             assertEquals(1, api.descargaDetenidaCount)
+        }
+
+    @Test
+    fun `guardar pistas de Dragon es por serie y permite persistirlas sin progreso de episodio`() =
+        runTest(testDispatcher) {
+            val vm = DragonViewModel(api)
+            vm.conectarEnServidor("http://192.168.1.10:17296/api", "mediapc")
+            advanceUntilIdle()
+
+            val serie = vm.uiState.value.series.first()
+            vm.registrarReproduccionIniciada(serie, serie.files[1])
+            vm.alVolverDeReproductor(
+                posSeg = null,
+                durSeg = null,
+                audioTrackKey = "id=5|lang=eng|title=English",
+                subTrackKey = ar.carpincho.plaympv.core.media.TrackPreferenceHelper.SUB_DISABLED,
+            )
+            advanceUntilIdle()
+
+            val actualizada = vm.uiState.value.series.first()
+            val payload = api.historialesGuardados.single()
+            assertEquals("m1", payload.md5)
+            assertNull(payload.fileIndex)
+            assertEquals(5, actualizada.audioIdx)
+            assertEquals(-1, actualizada.subIdx)
+            assertEquals(5, payload.audioIdx)
+            assertEquals(-1, payload.subIdx)
         }
 
     @Test

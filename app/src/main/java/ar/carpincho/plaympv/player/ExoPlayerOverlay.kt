@@ -123,6 +123,8 @@ internal fun ExoOsdOverlay(
     onAbrirSubtitulos: () -> Unit,
     onSalir: () -> Unit,
     onSalirFocusChanged: (Boolean) -> Unit,
+    focusSeekOnShow: Boolean = false,
+    onSeekFocusHandled: () -> Unit = {},
 ) {
     PlayerOsdScaffold(
         titulo = titulo,
@@ -142,6 +144,8 @@ internal fun ExoOsdOverlay(
         onSeekAbsolute = onSeekAbsolute,
         onSalir = onSalir,
         onSalirFocusChanged = onSalirFocusChanged,
+        focusSeekOnShow = focusSeekOnShow,
+        onSeekFocusHandled = onSeekFocusHandled,
     ) { _, osdIconPad ->
         CarpinchoTvButton(
             onClick = onToggleResize,
